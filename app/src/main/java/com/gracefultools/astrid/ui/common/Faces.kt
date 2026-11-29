@@ -35,8 +35,9 @@ import com.gracefultools.astrid.ui.theme.TouchSize
 
 /**
  * A person's face, as iOS draws it everywhere: their photo when there is one, else their initials
- * on the accent colour. [shape] is iOS's — a rounded 8 square on rows and the leading control, a
- * circle in pickers, comments and the sidebar.
+ * on the accent fill in accent-text (core register DS38, ADEV-342; a partner accent may need dark
+ * initials, so never white). Every face goes through here. [shape] is iOS's — a rounded 8 square
+ * on rows and the leading control, a circle in pickers, comments and the sidebar.
  */
 @Composable
 fun Avatar(
