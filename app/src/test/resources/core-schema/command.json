@@ -476,6 +476,28 @@
       ],
       "type": "string"
     },
+    "EstimateSummary": {
+      "description": "The server's evaluation of a task's current estimate, stored beside it: the label to draw and\nthe key the `policy` sort compares. A comparison reads it; nothing here is evaluated on a\nclient.",
+      "properties": {
+        "label": {
+          "description": "`do-now` | `experiment-first` | `needs-review` | `dont`. Text, so a label a newer server\ninvents cannot make the whole task unreadable.",
+          "type": "string"
+        },
+        "sortKey": {
+          "description": "Compared lexicographically, smaller first (`astrid_rules::tradeoff::Evaluation::sort_key`).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "sortKey"
+      ],
+      "type": "object"
+    },
     "GoalDraft": {
       "description": "A goal being written. A row with no `id` is new; the server assigns `g1`, `g2`…",
       "properties": {
@@ -497,6 +519,17 @@
             "null"
           ]
         },
+        "metric": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GoalMetric"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sent back whole by a client that holds it. Left out, the server keeps the stored block."
+        },
         "statement": {
           "type": "string"
         },
@@ -512,9 +545,73 @@
       ],
       "type": "object"
     },
+    "GoalMetric": {
+      "description": "A goal's measure as numbers (ADEV-270 on web, ADEV-275 here). `current` and `measured_at` are the\nserver's: a write never changes them, but a client that holds the block sends it back whole.",
+      "properties": {
+        "baseline": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "current": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direction": {
+          "$ref": "#/$defs/MetricDirection"
+        },
+        "measuredAt": {
+          "description": "ISO timestamp.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MetricSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "staleAfterHours": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "target": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction"
+      ],
+      "type": "object"
+    },
     "GuardrailDraft": {
       "description": "A guardrail being written. No `id` is new (`r1`, `r2`…); no `kind` is `stated`.",
       "properties": {
+        "check": true,
         "id": {
           "type": [
             "string",
@@ -757,6 +854,30 @@
           "description": "How a repeating task here advances when it is completed (web AWTD-1118, spec §10)."
         }
       },
+      "type": "object"
+    },
+    "MetricDirection": {
+      "description": "Which way is better for a goal's metric (ADEV-275; web `GoalMetric.direction`).",
+      "enum": [
+        "up",
+        "down"
+      ],
+      "type": "string"
+    },
+    "MetricSource": {
+      "description": "Where a goal's metric is read from.",
+      "properties": {
+        "connectorId": {
+          "type": "string"
+        },
+        "metricKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "connectorId",
+        "metricKey"
+      ],
       "type": "object"
     },
     "MonthWeekday": {
@@ -1166,6 +1287,25 @@
     },
     "Task": {
       "properties": {
+        "assignedAt": {
+          "description": "When that assignment was made.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assignedBy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/User"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Who gave the task its current assignee (ADEV-393; the server reads it from its\n`TaskEvent` trail). The creator says nothing here: an agent working through its owner's\ncredentials creates tasks as that owner. `None` from a server older than the field."
+        },
         "assignee": {
           "anyOf": [
             {
@@ -1299,6 +1439,17 @@
             "string",
             "null"
           ]
+        },
+        "estimate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EstimateSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the trade-off policy made of the task's current estimate (ADEV-273,\n`docs/GOAL_SIGNALS.md` §5). Absent means unlabelled: no policy, no estimate, or a server\nthat predates it."
         },
         "fields": {
           "additionalProperties": true,
@@ -2688,6 +2839,178 @@
       "required": [
         "kind",
         "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Which of its project's goals a task serves, its own links and its lists' (ADEV-285; web\nADEV-271). Read-only and cached; offline, the cache answers. A refusal (the capability\noff, not granted) is a failure: draw no section.",
+      "properties": {
+        "kind": {
+          "const": "getTaskGoalLinks",
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "taskId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Replace a task's own goal links in one project (`[]` clears them; ADEV-328, web ADEV-276).\n`projectId` only when the task's lists span several projects. Sent at once, never\njournalled: offline or refused (a goal the project does not state, no write access) it\nfails and the cache is left alone. Answers the new links, as `getTaskGoalLinks` does, and\nannounces `taskGoalSignals`.",
+      "properties": {
+        "goalIds": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "const": "setTaskGoalLinks",
+          "type": "string"
+        },
+        "projectId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "taskId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Remove one of a task's own goal links (ADEV-328). One inherited from a list is unlinked on\nthe list. Otherwise as `setTaskGoalLinks`.",
+      "properties": {
+        "goalId": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "unlinkTaskGoal",
+          "type": "string"
+        },
+        "projectId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "taskId",
+        "goalId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The goals a list serves, `{ listId, projectId, links }` (ADEV-328). Cached; offline, the\ncache answers. `projectId` is null for a list in no project.",
+      "properties": {
+        "kind": {
+          "const": "getListGoalLinks",
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "listId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Replace a list's goal links. A list admin only (`403` otherwise); sent at once, never\njournalled (ADEV-328).",
+      "properties": {
+        "goalIds": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "const": "setListGoalLinks",
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "listId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Remove one of a list's goal links. A list admin only (ADEV-328).",
+      "properties": {
+        "goalId": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "unlinkListGoal",
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "listId",
+        "goalId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A task's latest estimate and history, with the trade-off label and its reasons (`label` is\nnull where no policy is stated). Read-only and cached (ADEV-285; web ADEV-278).",
+      "properties": {
+        "kind": {
+          "const": "getTaskEstimate",
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "taskId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A task's experiment links and verification windows, and whether it is in the Pending\nresults column. The service's verdict and numbers as sent. Read-only and cached\n(ADEV-285; web ADEV-279).",
+      "properties": {
+        "kind": {
+          "const": "getTaskExperiment",
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "taskId"
       ],
       "type": "object"
     },

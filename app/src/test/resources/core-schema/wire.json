@@ -975,6 +975,164 @@
       ],
       "type": "string"
     },
+    "Estimate": {
+      "description": "One estimate, as the server answers it. A missing section is \"not estimated\", never zero.",
+      "properties": {
+        "confidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "costMicrocents": true,
+        "createdAt": {
+          "default": "",
+          "type": "string"
+        },
+        "effortHours": true,
+        "goalImpacts": true,
+        "guardrailImpacts": true,
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "description": "`do-now`, `experiment-first`, `needs-review` or `dont`. `None` where no `tradeoff` policy is\nstated (a label this build does not know is kept, and a shell draws no chip for it).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labelReasons": {
+          "description": "Each reason is `{ code, …values }`, worded by the client."
+        },
+        "rationale": {
+          "description": "Plain text: show it as text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reach": true,
+        "risk": true,
+        "rough": {
+          "default": false,
+          "description": "The built-in estimator's answer: show ranges under a \"rough estimate\" tag.",
+          "type": "boolean"
+        },
+        "source": {
+          "default": "",
+          "description": "`builtin_llm`, `service:<key>` or `human`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "EstimateSummary": {
+      "description": "The server's evaluation of a task's current estimate, stored beside it: the label to draw and\nthe key the `policy` sort compares. A comparison reads it; nothing here is evaluated on a\nclient.",
+      "properties": {
+        "label": {
+          "description": "`do-now` | `experiment-first` | `needs-review` | `dont`. Text, so a label a newer server\ninvents cannot make the whole task unreadable.",
+          "type": "string"
+        },
+        "sortKey": {
+          "description": "Compared lexicographically, smaller first (`astrid_rules::tradeoff::Evaluation::sort_key`).",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "sortKey"
+      ],
+      "type": "object"
+    },
+    "ExperimentLink": {
+      "description": "An experiment link or a post-deploy verification window. The service's numbers are kept as\ngiven: Astrid computes no statistics.",
+      "properties": {
+        "connectorId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decideBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "externalKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fetchedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "findings": true,
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "default": "",
+          "description": "`experiment` or `verification`.",
+          "type": "string"
+        },
+        "lastError": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metrics": true,
+        "recommendation": {
+          "description": "`{ action, reason }`."
+        },
+        "stale": {
+          "default": false,
+          "description": "No data since `fetched_at` for 48 hours.",
+          "type": "boolean"
+        },
+        "startedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "default": "",
+          "description": "`pending`, `running`, `concluded`, `stopped` or `unknown`.",
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "description": "`improving`, `flat`, `regressing` or `inconclusive`; `None` until there is one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
     "Failure": {
       "description": "Why a command did not work.\n\nOne shape for every failure — a kind, a message, and the two optional details that some kinds\ncarry — rather than a tagged union whose payload differs per case. The shell reads this in C#,\nwhere a shape that changes per variant is a `switch` over `JsonElement` at every call site.",
       "properties": {
@@ -1184,6 +1342,17 @@
             "null"
           ]
         },
+        "metric": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GoalMetric"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The typed number behind the free text. Absent on a prose goal."
+        },
         "statement": {
           "type": "string"
         },
@@ -1198,6 +1367,112 @@
       "required": [
         "id",
         "statement"
+      ],
+      "type": "object"
+    },
+    "GoalLink": {
+      "description": "Which of its project's goals a task serves, directly or through a list.",
+      "properties": {
+        "goalId": {
+          "type": "string"
+        },
+        "listId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "projectName": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "default": "",
+          "description": "`person`, `agent` or `report`.",
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "via": {
+          "default": "",
+          "description": "`task` for the task's own link, `list` for one inherited from a list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "goalId",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "GoalMetric": {
+      "description": "A goal's measure as numbers (ADEV-270 on web, ADEV-275 here). `current` and `measured_at` are the\nserver's: a write never changes them, but a client that holds the block sends it back whole.",
+      "properties": {
+        "baseline": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "current": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direction": {
+          "$ref": "#/$defs/MetricDirection"
+        },
+        "measuredAt": {
+          "description": "ISO timestamp.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MetricSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "staleAfterHours": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "target": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction"
       ],
       "type": "object"
     },
@@ -1251,6 +1526,9 @@
     "Guardrail": {
       "description": "One guardrail, as the server answers it.",
       "properties": {
+        "check": {
+          "description": "What a program evaluates for an enforced guardrail (a `policy` or `metric` check). Kept as\nthe server sent it: the core does not judge it, and a check type it does not know survives."
+        },
         "id": {
           "type": "string"
         },
@@ -1462,6 +1740,30 @@
         "dueDate",
         "dueTime"
       ],
+      "type": "object"
+    },
+    "ListGoalLinks": {
+      "description": "The goals a list serves (`GET /api/v1/lists/{id}/goal-links`; ADEV-328). `project_id` is\n`None` for a list in no project, which has no goals to link.",
+      "properties": {
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GoalLink"
+          },
+          "type": "array"
+        },
+        "listId": {
+          "default": "",
+          "type": "string"
+        },
+        "projectId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "ListInvite": {
@@ -1817,6 +2119,30 @@
         "isMine",
         "isPending",
         "isSystem"
+      ],
+      "type": "object"
+    },
+    "MetricDirection": {
+      "description": "Which way is better for a goal's metric (ADEV-275; web `GoalMetric.direction`).",
+      "enum": [
+        "up",
+        "down"
+      ],
+      "type": "string"
+    },
+    "MetricSource": {
+      "description": "Where a goal's metric is read from.",
+      "properties": {
+        "connectorId": {
+          "type": "string"
+        },
+        "metricKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "connectorId",
+        "metricKey"
       ],
       "type": "object"
     },
@@ -2465,6 +2791,25 @@
     },
     "Task": {
       "properties": {
+        "assignedAt": {
+          "description": "When that assignment was made.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assignedBy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/User"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Who gave the task its current assignee (ADEV-393; the server reads it from its\n`TaskEvent` trail). The creator says nothing here: an agent working through its owner's\ncredentials creates tasks as that owner. `None` from a server older than the field."
+        },
         "assignee": {
           "anyOf": [
             {
@@ -2598,6 +2943,17 @@
             "string",
             "null"
           ]
+        },
+        "estimate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EstimateSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the trade-off policy made of the task's current estimate (ADEV-273,\n`docs/GOAL_SIGNALS.md` §5). Absent means unlabelled: no policy, no estimate, or a server\nthat predates it."
         },
         "fields": {
           "additionalProperties": true,
@@ -2804,6 +3160,72 @@
       "required": [
         "id"
       ],
+      "type": "object"
+    },
+    "TaskEstimates": {
+      "properties": {
+        "history": {
+          "default": [],
+          "description": "Newest first, at most 20.",
+          "items": {
+            "$ref": "#/$defs/Estimate"
+          },
+          "type": "array"
+        },
+        "latest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Estimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "taskId": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "TaskExperiments": {
+      "properties": {
+        "experiments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExperimentLink"
+          },
+          "type": "array"
+        },
+        "inResultsColumn": {
+          "default": false,
+          "description": "The task sits in the Pending results column.",
+          "type": "boolean"
+        },
+        "taskId": {
+          "default": "",
+          "description": "Not on the server's answer: the core adds it so a cached answer says whose it is.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "TaskGoalLinks": {
+      "properties": {
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GoalLink"
+          },
+          "type": "array"
+        },
+        "taskId": {
+          "default": "",
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "TaskList": {
@@ -3420,6 +3842,9 @@
     "listDefaultPicks": {
       "$ref": "#/$defs/ListDefaultPicks"
     },
+    "listGoalLinks": {
+      "$ref": "#/$defs/ListGoalLinks"
+    },
     "listPicks": {
       "$ref": "#/$defs/ListPicks"
     },
@@ -3456,6 +3881,15 @@
     "task": {
       "$ref": "#/$defs/Task"
     },
+    "taskEstimates": {
+      "$ref": "#/$defs/TaskEstimates"
+    },
+    "taskExperiments": {
+      "$ref": "#/$defs/TaskExperiments"
+    },
+    "taskGoalLinks": {
+      "$ref": "#/$defs/TaskGoalLinks"
+    },
     "taskList": {
       "$ref": "#/$defs/TaskList"
     },
@@ -3489,7 +3923,11 @@
     "listDefaultPicks",
     "reminderPick",
     "githubApp",
-    "projectGoals"
+    "projectGoals",
+    "taskGoalLinks",
+    "listGoalLinks",
+    "taskEstimates",
+    "taskExperiments"
   ],
   "title": "WireModels",
   "type": "object"
