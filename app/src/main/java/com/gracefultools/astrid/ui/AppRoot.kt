@@ -456,6 +456,13 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
             val vm: ProfileViewModel = viewModel(key = "profile", factory = factory { ProfileViewModel(graph.core) })
             com.gracefultools.astrid.ui.account.DeleteAccountScreen(vm, onBack = { nav.popBackStack() }, onSignedOut = onSignedOut)
         }
+        // Agents & Connections, the one settings entry (ADEV-443); it opens the per-agent controls
+        // and the connection editor below for Connect and Manage.
+        composable(com.gracefultools.astrid.ui.agentsconnections.ROUTE_AGENTS_CONNECTIONS) {
+            val vm: com.gracefultools.astrid.ui.agentsconnections.AgentsConnectionsViewModel =
+                viewModel(factory = factory { com.gracefultools.astrid.ui.agentsconnections.AgentsConnectionsViewModel(graph.core) })
+            com.gracefultools.astrid.ui.agentsconnections.AgentsConnectionsScreen(vm, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) })
+        }
         // AI Agents, Connections, and GitHub Issues / Google Tasks sync (AATD-57).
         composable(com.gracefultools.astrid.ui.agents.AgentRoutes.HUB) {
             val vm: com.gracefultools.astrid.ui.agents.AgentsViewModel = viewModel(factory = factory { com.gracefultools.astrid.ui.agents.AgentsViewModel(graph.core) })

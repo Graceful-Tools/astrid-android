@@ -161,4 +161,21 @@
     <string name="settings_appearance_task_details_footer">Kies hoe taakdetails worden weergegeven. Lijst geeft prioriteit en toegewezene een eigen rij. Project is compact en het vakje opent een keuzemenu in plaats van de taak te voltooien.</string>
     <string name="settings_agents_key_placeholder_copilot">Copilot-token</string>
     <string name="settings_agents_key_placeholder_muse">Meta-API-sleutel</string>
+    <!-- Agents & Connections (ADEV-443), from astrid-web settingsPages.agentsConnections. -->
+    <string name="agents_connections_title">Agents &amp; Connections</string>
+    <string name="agents_connections_description">The agents that work for you, the tools that can access %1$s, and the services %1$s can access</string>
+    <string name="agents_connections_connected">Connected</string>
+    <string name="agents_connections_not_connected">Not connected</string>
+    <string name="agents_connections_last_seen">Last seen %1$s</string>
+    <string name="agents_connections_never_seen">Never seen</string>
+    <string name="agents_connections_section_agents">Agents</string>
+    <string name="agents_connections_section_agents_description">Each agent has its own address and one connection. Without the connection it cannot be given tasks.</string>
+    <string name="agents_connections_section_can_access">Can access %1$s</string>
+    <string name="agents_connections_section_can_access_description">Tools that act as you. Revoke any of them here.</string>
+    <string name="agents_connections_section_app_can_access">%1$s can access</string>
+    <string name="agents_connections_section_app_can_access_description">Services %1$s uses for you: GitHub, model provider keys, and servers it calls.</string>
+    <string name="agents_connections_connect">Connect</string>
+    <string name="agents_connections_manage">Manage</string>
+    <string name="agents_connections_add">Add</string>
+    <string name="agents_connections_works_as">Works as %1$s</string>
 </resources>
