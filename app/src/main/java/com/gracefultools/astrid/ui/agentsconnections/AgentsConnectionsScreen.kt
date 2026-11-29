@@ -58,8 +58,8 @@ const val ROUTE_AGENTS_CONNECTIONS = "agents-connections"
  * Agents & Connections (ADEV-443): the three sections of the shared spec (astrid-web
  * `docs/specs/DESIGN_SYSTEM.md` → *Agents & Connections screen*), in their order, never hidden when
  * empty: Agents, Can access the app, the app can access. Every connection is shown once, where the
- * core files it. Connect and Manage open the per-agent controls and the connection editor that
- * Android already has; the catalog-driven Connect flow and Add list come next.
+ * core files it. Connect and Add open the catalog-driven flows ([ConnectionFlowPage]); Manage opens
+ * the per-agent controls and the connection editor that Android already has.
  */
 @Composable
 fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, onOpen: (String) -> Unit) {
@@ -68,6 +68,11 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
     LaunchedEffect(Unit) { vm.load() }
     // Back from Connect or Manage: what changed there shows here.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.load() }
+
+    if (state.flow != null) {
+        ConnectionFlowPage(vm, state, onOpen)
+        return
+    }
 
     HubPage(stringResource(R.string.agents_connections_title), onBack) {
         Caption(stringResource(R.string.agents_connections_description, app), modifier = Modifier.fillMaxWidth())
@@ -88,7 +93,8 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
             footer = stringResource(R.string.agents_connections_section_agents_description),
         ) {
             state.agents.forEach { row ->
-                AgentRow(row, app) { onOpen(AgentRoutes.HUB) }
+                // Connect asks who runs it; Manage keeps the per-agent controls.
+                AgentRow(row, app) { if (row.connected) onOpen(AgentRoutes.HUB) else vm.startConnect(row.key) }
                 FormDivider()
             }
             state.customAgents.forEach { connection ->
@@ -108,7 +114,7 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
                 ConnectionRow(connection) { onOpen(AgentRoutes.CONNECTIONS) }
                 FormDivider()
             }
-            ActionRow(stringResource(R.string.agents_connections_add), Icons.Filled.Add) { onOpen(AgentRoutes.CONNECTIONS) }
+            ActionRow(stringResource(R.string.agents_connections_add), Icons.Filled.Add) { vm.startAdd(DIRECTION_INBOUND) }
         }
 
         FormSection(
@@ -128,7 +134,7 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
                 ConnectionRow(connection) { onOpen(AgentRoutes.CONNECTIONS) }
                 FormDivider()
             }
-            ActionRow(stringResource(R.string.agents_connections_add), Icons.Filled.Add) { onOpen(AgentRoutes.HUB) }
+            ActionRow(stringResource(R.string.agents_connections_add), Icons.Filled.Add) { vm.startAdd(DIRECTION_OUTBOUND) }
         }
     }
 }

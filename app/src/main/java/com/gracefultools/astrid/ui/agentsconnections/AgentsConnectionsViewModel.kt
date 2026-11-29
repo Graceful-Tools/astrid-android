@@ -6,6 +6,7 @@ import com.gracefultools.astrid.core.CoreRules
 import com.gracefultools.astrid.core.command
 import com.gracefultools.astrid.ui.agents.AgentHubAnswer
 import com.gracefultools.astrid.ui.agents.HubCredential
+import com.gracefultools.astrid.ui.agents.MintedClient
 import com.gracefultools.astrid.ui.agents.decode
 import com.gracefultools.astrid.ui.agents.reason
 import com.gracefultools.astrid.ui.agents.requiresWebSession
@@ -21,6 +22,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import java.time.Instant
 
 /** One of the core's `agentRows` (ADEV-441): the agent rows in page order, and their identities. */
@@ -60,7 +65,33 @@ data class AgentRowView(
     val connected: Boolean = false,
     val lastSeen: String? = null,
     val connections: List<Connection> = emptyList(),
-)
+    /** The modes the hub allows this row. Without `api`, "Astrid runs it" is not offered. */
+    val modes: List<String> = emptyList(),
+    /** The provider-key service "Astrid runs it" uses, and whether the row runs on Copilot's grant instead. */
+    val service: String = "",
+    val oauth: Boolean = false,
+    val keyStored: Boolean = false,
+) {
+    val astridCanRun: Boolean get() = "api" in modes
+}
+
+/** The Connect flow's stages: who runs it, then what that choice needs. */
+enum class ConnectStage { CHOOSE, SELF, ASTRID }
+
+/** The Add flow's stages (web's `AddStage`). */
+sealed interface AddStage {
+    data object Pick : AddStage
+    data object SomethingElse : AddStage
+    data class WorksAs(val entryId: String) : AddStage
+    /** `mailbox` is the agent it works as, or null when it works as the user. */
+    data class Steps(val entryId: String, val mailbox: String?) : AddStage
+}
+
+/** The flow open over the screen, if any: Connect from an agent row, or Add from a section. */
+sealed interface ConnectionFlow {
+    data class ConnectAgent(val rowKey: String, val stage: ConnectStage = ConnectStage.CHOOSE) : ConnectionFlow
+    data class Add(val direction: String, val stage: AddStage = AddStage.Pick, val query: String = "") : ConnectionFlow
+}
 
 data class AgentsConnectionsState(
     val isLoading: Boolean = true,
@@ -73,6 +104,15 @@ data class AgentsConnectionsState(
     val appCanAccess: List<Connection> = emptyList(),
     /** Provider keys Astrid holds: rows under "Astrid can access" (spec: a key is never a second agent row). */
     val providerKeys: List<HubCredential> = emptyList(),
+    /** The core's catalog, less what this server's capabilities turn off. */
+    val catalog: List<CatalogEntry> = emptyList(),
+    val flow: ConnectionFlow? = null,
+    val flowBusy: Boolean = false,
+    val flowError: String? = null,
+    /** The access key just made: shown once. */
+    val minted: MintedClient? = null,
+    /** The result of the last key test in a flow. */
+    val keyWorks: Boolean? = null,
 )
 
 /**
@@ -91,18 +131,43 @@ class AgentsConnectionsViewModel(
 
     fun load() = work {
         _state.update { it.copy(isLoading = it.agents.isEmpty(), error = null, requiresWebSession = false) }
+        reload()
+    }
+
+    /** Re-read the rows; an open flow, its key and its result stay as they are. */
+    private suspend fun reload() {
         // Each half may fail alone: a page that refused to draw the agents because the connection
         // list failed would hide the thing somebody came to fix.
         val hub = runCatching { decode(AgentHubAnswer.serializer(), core.run(command("agents"))) }
         val connections = runCatching { decode(ConnectionsAnswer.serializer(), core.run(command("connections"))) }
+        val integrations = runCatching { integrations(core.run(command("refreshCapabilities"))) }.getOrDefault(emptyMap())
         val failure = hub.exceptionOrNull() ?: connections.exceptionOrNull()
         try {
             val built = build(hub.getOrDefault(AgentHubAnswer()), connections.getOrNull()?.connections.orEmpty(), clock())
-            _state.update { built.copy(isLoading = false, error = failure?.reason(), requiresWebSession = failure?.requiresWebSession() == true) }
+            val catalog = catalog().offered(integrations)
+            _state.update {
+                built.copy(
+                    isLoading = false,
+                    error = failure?.reason(),
+                    requiresWebSession = failure?.requiresWebSession() == true,
+                    catalog = catalog,
+                    flow = it.flow,
+                    flowBusy = it.flowBusy,
+                    flowError = it.flowError,
+                    minted = it.minted,
+                    keyWorks = it.keyWorks,
+                )
+            }
         } catch (rules: Throwable) {
             _state.update { it.copy(isLoading = false, error = rules.reason()) }
         }
     }
+
+    /** `refreshCapabilities`' `integrations` switches. */
+    private fun integrations(answer: JsonElement): Map<String, Boolean> =
+        ((answer as? JsonObject)?.get("integrations") as? JsonObject).orEmpty().mapNotNull { (key, value) ->
+            (value as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull()?.let { key to it }
+        }.toMap()
 
     private fun build(hub: AgentHubAnswer, connections: List<Connection>, now: Instant): AgentsConnectionsState {
         val filed = connections.groupBy { section(it) }
@@ -112,7 +177,8 @@ class AgentsConnectionsViewModel(
         val credentials = hub.credentials.associateBy { it.serviceId }
 
         val agents = rows().map { row ->
-            val mode = hub.agents.firstOrNull { it.id == row.modeMailbox }?.mode ?: "off"
+            val agent = hub.agents.firstOrNull { it.id == row.modeMailbox }
+            val mode = agent?.mode ?: "off"
             val attached = on(row.key)
             val credentialConfigured = if (row.oauth) hub.copilot.connected else credentials[row.service]?.configured == true
             val status = status(mode, credentialConfigured, attached, webhookActive, now)
@@ -125,6 +191,11 @@ class AgentsConnectionsViewModel(
                 connected = status.connected,
                 lastSeen = status.lastSeen,
                 connections = attached,
+                // A row the hub does not list is offered nothing beyond "I run it".
+                modes = agent?.modes ?: listOf("polling", "off"),
+                service = row.service,
+                oauth = row.oauth,
+                keyStored = credentialConfigured,
             )
         }
         return AgentsConnectionsState(
@@ -136,7 +207,135 @@ class AgentsConnectionsViewModel(
         )
     }
 
+    // ── Connect and Add (slice 2) ─────────────────────────────────────────────────────────────
+
+    // web's ConnectionFlows.tsx: a tool needs no code here, adding a catalog entry in the core adds
+    // it to the list, to its steps and to its link.
+
+    fun entry(id: String): CatalogEntry? = _state.value.catalog.firstOrNull { it.id == id }
+
+    fun startAdd(direction: String) = open(ConnectionFlow.Add(direction))
+
+    fun startConnect(rowKey: String) = open(ConnectionFlow.ConnectAgent(rowKey))
+
+    private fun open(flow: ConnectionFlow) =
+        _state.update { it.copy(flow = flow, flowError = null, minted = null, keyWorks = null) }
+
+    fun closeFlow() = _state.update { it.copy(flow = null, flowError = null, minted = null, keyWorks = null) }
+
+    private fun updateAdd(change: (ConnectionFlow.Add) -> ConnectionFlow.Add) = _state.update { state ->
+        val add = state.flow as? ConnectionFlow.Add ?: return@update state
+        state.copy(flow = change(add), flowError = null, minted = null, keyWorks = null)
+    }
+
+    fun search(query: String) = updateAdd { it.copy(query = query) }
+
+    fun pick(entryId: String) {
+        val entry = entry(entryId) ?: return
+        updateAdd { it.copy(stage = entry.firstStage()) }
+    }
+
+    fun openSomethingElse() = updateAdd { it.copy(stage = AddStage.SomethingElse) }
+
+    fun worksAs(mailbox: String?) = updateAdd { add ->
+        val stage = add.stage as? AddStage.WorksAs ?: return@updateAdd add
+        add.copy(stage = AddStage.Steps(stage.entryId, mailbox))
+    }
+
+    /** One stage back; from the first stage, the flow closes. */
+    fun back() {
+        when (val flow = _state.value.flow) {
+            is ConnectionFlow.Add -> if (flow.stage == AddStage.Pick) closeFlow() else updateAdd { it.copy(stage = AddStage.Pick) }
+            is ConnectionFlow.ConnectAgent ->
+                if (flow.stage == ConnectStage.CHOOSE) closeFlow()
+                else _state.update { it.copy(flow = flow.copy(stage = ConnectStage.CHOOSE), flowError = null, keyWorks = null) }
+            null -> Unit
+        }
+    }
+
+    /** The open Add flow's list: its direction's entries that match the search, less "Something else". */
+    fun listed(): List<CatalogEntry> = search(somethingElse = false)
+
+    /** What "Something else" holds: only inbound has one. */
+    fun elsewhere(): List<CatalogEntry> = search(somethingElse = true)
+
+    private fun search(somethingElse: Boolean): List<CatalogEntry> {
+        val add = _state.value.flow as? ConnectionFlow.Add ?: return emptyList()
+        if (somethingElse && add.direction != DIRECTION_INBOUND) return emptyList()
+        return _state.value.catalog.filter { it.direction == add.direction && it.somethingElse == somethingElse && it.matches(add.query) }
+    }
+
+    /** The tool whose steps "I run it" shows: the one that signs in as the row's own (polling) identity. */
+    fun connectEntry(rowKey: String): CatalogEntry? = _state.value.catalog.forAgent(identity(rowKey, "polling"))
+
+    /**
+     * "I run it" or "Astrid runs it", stored as the row's mode, as web's `onChoose` and the hub's
+     * `selectOwnership` store it: re-choosing "I run it" keeps a webhook, entering it writes polling.
+     */
+    fun chooseOwnership(astrid: Boolean) = work {
+        val flow = _state.value.flow as? ConnectionFlow.ConnectAgent ?: return@work
+        val row = _state.value.agents.firstOrNull { it.key == flow.rowKey } ?: return@work
+        val mode = when {
+            astrid -> "api".takeIf { row.astridCanRun && row.mode != "api" }
+            row.mode == "polling" || row.mode == "webhook" -> null
+            else -> if ("polling" in row.modes) "polling" else "webhook"
+        }
+        if (astrid && !row.astridCanRun) return@work
+        _state.update { it.copy(flow = flow.copy(stage = if (astrid) ConnectStage.ASTRID else ConnectStage.SELF)) }
+        if (mode != null) flowAction { core.run(command("setAgentMode", "agent" to row.modeMailbox, "mode" to mode)) }
+    }
+
+    /** An access-key entry's one click: a key for the agent it works as, shown once. */
+    fun mintKey() = work {
+        val stage = (_state.value.flow as? ConnectionFlow.Add)?.stage as? AddStage.Steps ?: return@work
+        val entry = entry(stage.entryId) ?: return@work
+        val preset = entry.credential?.preset ?: return@work
+        val agent = stage.mailbox ?: entry.agents.firstOrNull() ?: "claude"
+        flowAction(reload = false) {
+            val minted = decode(MintedClient.serializer(), core.run(command("mintTransportCredentials", "preset" to preset, "agent" to agent)))
+            _state.update { it.copy(minted = minted) }
+        }
+    }
+
+    fun dismissMinted() = _state.update { it.copy(minted = null) }
+
+    /** The provider-key entry for a service: its key placeholder and where to get one. */
+    fun keyEntry(service: String): CatalogEntry? =
+        _state.value.catalog.firstOrNull { it.method == METHOD_PROVIDER_KEY && it.service == service }
+
+    /** "Astrid runs it" and a provider key from Add: save the pasted key, then the rows re-read. */
+    fun saveKey(service: String, key: String) = work {
+        val trimmed = key.trim()
+        if (trimmed.isEmpty()) return@work
+        flowAction { core.run(command("saveAgentCredential", "serviceId" to service, "key" to trimmed)) }
+    }
+
+    fun testKey(service: String) = work {
+        flowAction(reload = false) {
+            val works = ((core.run(command("testAgentCredential", "serviceId" to service)) as? JsonObject)?.get("works") as? JsonPrimitive)
+                ?.contentOrNull?.toBooleanStrictOrNull() ?: false
+            _state.update { it.copy(keyWorks = works) }
+        }
+    }
+
+    private suspend fun flowAction(reload: Boolean = true, block: suspend () -> Unit) {
+        _state.update { it.copy(flowBusy = true, flowError = null) }
+        try {
+            block()
+            if (reload) reload()
+        } catch (failure: Throwable) {
+            _state.update { it.copy(flowError = failure.reason()) }
+        } finally {
+            _state.update { it.copy(flowBusy = false) }
+        }
+    }
+
     // ── The core's rules (synchronous: pure functions over what the screen already holds) ─────
+
+    private fun catalog(): List<CatalogEntry> = decode(
+        ListSerializer(CatalogEntry.serializer()),
+        CoreRules.ask(command("connectionCatalog", "app" to Brand.appName, "agentDomain" to Brand.agentEmailDomain)),
+    )
 
     private fun rows(): List<AgentRowSpec> = decode(ListSerializer(AgentRowSpec.serializer()), CoreRules.ask(command("agentRows")))
 
