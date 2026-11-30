@@ -161,4 +161,45 @@
     <string name="settings_appearance_task_details_footer">Elige cómo se muestran los detalles de la tarea. Lista da a la prioridad y al responsable sus propias filas. Proyecto es compacto y la casilla abre un selector en lugar de completar la tarea.</string>
     <string name="settings_agents_key_placeholder_copilot">Token de Copilot</string>
     <string name="settings_agents_key_placeholder_muse">Clave de API de Meta</string>
+    <!-- Agents & Connections (ADEV-443), from astrid-web settingsPages.agentsConnections. -->
+    <string name="agents_connections_title">Agents &amp; Connections</string>
+    <string name="agents_connections_description">The agents that work for you, the tools that can access %1$s, and the services %1$s can access</string>
+    <string name="agents_connections_connected">Connected</string>
+    <string name="agents_connections_not_connected">Not connected</string>
+    <string name="agents_connections_last_seen">Last seen %1$s</string>
+    <string name="agents_connections_never_seen">Never seen</string>
+    <string name="agents_connections_section_agents">Agents</string>
+    <string name="agents_connections_section_agents_description">Each agent has its own address and one connection. Without the connection it cannot be given tasks.</string>
+    <string name="agents_connections_section_can_access">Can access %1$s</string>
+    <string name="agents_connections_section_can_access_description">Tools that act as you. Revoke any of them here.</string>
+    <string name="agents_connections_section_app_can_access">%1$s can access</string>
+    <string name="agents_connections_section_app_can_access_description">Services %1$s uses for you: GitHub, model provider keys, and servers it calls.</string>
+    <string name="agents_connections_connect">Connect</string>
+    <string name="agents_connections_manage">Manage</string>
+    <string name="agents_connections_add">Add</string>
+    <string name="agents_connections_works_as">Works as %1$s</string>
+    <!-- Agents & Connections flows (ADEV-443), from astrid-web settingsPages.agentsConnections. -->
+    <string name="agents_connections_something_else">Something else</string>
+    <string name="agents_connections_something_else_description">A script, a server, a custom agent or your own app.</string>
+    <string name="agents_connections_test">Test</string>
+    <string name="agents_connections_snippet">Paste this</string>
+    <string name="agents_connections_open_github">Go to GitHub</string>
+    <string name="agents_connections_connect_agent_title">Connect %1$s</string>
+    <string name="agents_connections_connect_agent_description">%1$s works as %2$s. Who runs it?</string>
+    <string name="agents_connections_self_description">Your own %1$s tool does the work and reaches into %2$s.</string>
+    <string name="agents_connections_astrid_description">%1$s does the work with a key you give it.</string>
+    <string name="agents_connections_no_steps">No setup steps are available for %1$s here.</string>
+    <string name="agents_connections_key_in_use">A key for %1$s is already under \"%2$s can access\". %2$s will use it.</string>
+    <string name="agents_connections_key_needed">%2$s needs a key for %1$s. Paste one to connect it.</string>
+    <string name="agents_connections_add_connect">Connect %1$s</string>
+    <string name="agents_connections_add_title_inbound">Add a tool that can access %1$s</string>
+    <string name="agents_connections_add_title_outbound">Add a service %1$s can access</string>
+    <string name="agents_connections_add_description_inbound">Pick the tool you want to connect to %1$s.</string>
+    <string name="agents_connections_add_description_outbound">Pick the service you want %1$s to use.</string>
+    <string name="agents_connections_search">Search tools</string>
+    <string name="agents_connections_add_empty">Nothing matches. Try \"Something else\".</string>
+    <string name="agents_connections_works_as_title">Does %1$s work as you or as an agent?</string>
+    <string name="agents_connections_works_as_me">Works as me</string>
+    <string name="agents_connections_works_as_me_description">It can do what you can do, and its actions show as yours.</string>
+    <string name="agents_connections_works_as_agent_description">Its actions show as this agent, and the connection is filed on the agent.</string>
 </resources>

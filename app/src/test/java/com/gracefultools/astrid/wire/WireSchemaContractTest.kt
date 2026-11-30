@@ -104,6 +104,16 @@ class WireSchemaContractTest {
     }
 
     @Test
+    fun a_rule_whose_input_is_a_named_type_takes_its_fields_adev_443() {
+        // `agentRowStatus` is `{"$ref": "#/$defs/StatusInput", properties: {kind}}`.
+        val source = """core.run(command("agentRowStatus", "mode" to m, "now" to n, "nope" to x))"""
+        assertEquals(
+            listOf("Fake.kt:1: \"agentRowStatus\" has no field \"nope\""),
+            WireSchemaGate.requestProblems(WireSchemaGate.calls("Fake.kt", source), WireSchemaGate.variants(command, rule)),
+        )
+    }
+
+    @Test
     fun the_scanner_reads_multi_line_calls_with_nested_parens_and_strings_aatd_94() {
         val source = """
             fun command(kind: String, vararg fields: Pair<String, Any?>) = TODO()

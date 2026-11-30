@@ -39,14 +39,19 @@ object WireSchemaGate {
     /**
      * The request variants of `command.json`/`rule.json` documents, kind → the fields it declares.
      * A kind both doors know takes the fields of both: `command(…)` builds requests for either.
+     * A variant whose input is a named type (`"$ref": "#/$defs/StatusInput"`, serde's flatten) takes
+     * that type's fields too (ADEV-443: `agentRowStatus`).
      */
     fun variants(vararg documents: JsonObject): Map<String, Set<String>> {
         val out = mutableMapOf<String, Set<String>>()
         for (doc in documents) {
+            val defs = doc["\$defs"]?.jsonObject
             for (variant in doc.getValue("oneOf") as JsonArray) {
                 val props = variant.jsonObject.getValue("properties").jsonObject
                 val kind = props.getValue("kind").jsonObject.getValue("const").jsonPrimitive.content
-                out[kind] = out[kind].orEmpty() + (props.keys - "kind")
+                val referenced = variant.jsonObject["\$ref"]?.jsonPrimitive?.content?.removePrefix("#/\$defs/")
+                    ?.let { defs?.get(it)?.jsonObject?.get("properties")?.jsonObject?.keys }.orEmpty()
+                out[kind] = out[kind].orEmpty() + (props.keys - "kind") + referenced
             }
         }
         return out

@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
@@ -45,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gracefultools.astrid.BuildConfig
 import com.gracefultools.astrid.R
 import com.gracefultools.astrid.model.SettingChoice
+import com.gracefultools.astrid.ui.agentsconnections.ROUTE_AGENTS_CONNECTIONS
 import com.gracefultools.astrid.ui.common.AppErrorBanner
 import com.gracefultools.astrid.ui.common.AstridTextButton
 import com.gracefultools.astrid.ui.common.coreLabel
@@ -112,9 +112,8 @@ fun SettingsScreen(
         }
 
         FormSection(stringResource(R.string.settings_exploratory_features)) {
-            NavRow(stringResource(R.string.settings_agents_title), Icons.Filled.Memory) { onOpen("agents") }
-            FormDivider()
-            NavRow(stringResource(R.string.settings_connections_title), Icons.Filled.Link) { onOpen("connections") }
+            // One entry for agents and connections, as web, iOS and Mac (ADEV-443).
+            NavRow(stringResource(R.string.agents_connections_title), Icons.Filled.Memory) { onOpen(ROUTE_AGENTS_CONNECTIONS) }
             if (state.serverOffersGithub && canOpen(ROUTE_GITHUB)) {
                 FormDivider()
                 NavRow(stringResource(R.string.settings_github_issues), Icons.Filled.Code, iconTint = AstridTheme.colors.tokens.categoryPurpleInk) { onOpen(ROUTE_GITHUB) }
