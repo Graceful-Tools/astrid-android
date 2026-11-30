@@ -181,7 +181,11 @@ class AgentsConnectionsViewModel(
             val mode = agent?.mode ?: "off"
             val attached = on(row.key)
             val credentialConfigured = if (row.oauth) hub.copilot.connected else credentials[row.service]?.configured == true
-            val status = status(mode, credentialConfigured, attached, webhookActive, now)
+            // As web's agent-hub.tsx: the newest work evidence over every mailbox the row answers as.
+            val lastWorkedAt = (row.mailboxes.ifEmpty { listOf(row.modeMailbox) })
+                .mapNotNull { hub.lastWorkedAt["$it@${Brand.agentEmailDomain}"] }
+                .maxByOrNull { Instant.parse(it) }
+            val status = status(mode, credentialConfigured, attached, webhookActive, lastWorkedAt, now)
             AgentRowView(
                 key = row.key,
                 label = row.label,
@@ -347,8 +351,15 @@ class AgentsConnectionsViewModel(
         CoreRules.ask(command("agentSection", "connectionKind" to connection.kind, "actsAs" to connection.actsAs, "agentDomain" to Brand.agentEmailDomain)),
     )
 
-    /** `lastWorkedAt` (ADEV-437's work evidence) is not in the core's `agents` answer yet, so it is absent. */
-    private fun status(mode: String, credentialConfigured: Boolean, attached: List<Connection>, webhookActive: Boolean, now: Instant): AgentRowStatusAnswer =
+    /** `lastWorkedAt` is ADEV-437's work evidence, which the core's `agents` answer carries since ADEV-459. */
+    private fun status(
+        mode: String,
+        credentialConfigured: Boolean,
+        attached: List<Connection>,
+        webhookActive: Boolean,
+        lastWorkedAt: String?,
+        now: Instant,
+    ): AgentRowStatusAnswer =
         decode(
             AgentRowStatusAnswer.serializer(),
             CoreRules.ask(
@@ -358,6 +369,7 @@ class AgentsConnectionsViewModel(
                     "credentialConfigured" to credentialConfigured,
                     "attached" to attached.map { mapOf("status" to it.status, "lastUsedAt" to it.lastUsedAt) },
                     "webhookActive" to webhookActive,
+                    "lastWorkedAt" to lastWorkedAt,
                     "now" to now.toString(),
                 ),
             ),

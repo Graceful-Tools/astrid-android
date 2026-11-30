@@ -26,6 +26,8 @@ data class AgentHubAnswer(
     val agents: List<HubAgent> = emptyList(),
     val credentials: List<HubCredential> = emptyList(),
     val copilot: CopilotStatus = CopilotStatus(),
+    /** Agent address → the last time one of the user's connections worked as it (ADEV-437, core ADEV-459). */
+    val lastWorkedAt: Map<String, String?> = emptyMap(),
 )
 
 /** `webhookSettings` — every key optional but `configured`, as iOS's `WebhookSettings`. */

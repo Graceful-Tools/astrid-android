@@ -83,6 +83,28 @@ class AgentsConnectionsViewModelTest {
     }
 
     @Test
+    fun `ADEV-443 a polling agent that worked recently is Connected with no filed connection, as on web`() = runTest {
+        // The core's `agents` answer carries the server's work evidence (ADEV-437 / core ADEV-459):
+        // Claude worked two days ago through the owner's own connection, which is filed elsewhere.
+        val worked = hub.replace(
+            "\"copilot\":{\"connected\":false}",
+            "\"copilot\":{\"connected\":false}, \"lastWorkedAt\":{\"claude@$domain\":\"2026-11-27T10:00:00Z\"}",
+        )
+        val noClaudeToken = connections.replace("\"actsAs\":\"claude@$domain\",", "")
+        val state = AgentsConnectionsViewModel(
+            FakeCore().apply { answer("agents", worked); answer("connections", noClaudeToken) },
+            UnconfinedTestDispatcher(),
+            clock = { now },
+        ).apply { load() }.state.value
+        val claude = state.agents.first { it.key == "claude" }
+        assertTrue(claude.connections.isEmpty())
+        assertTrue(claude.connected)
+        assertEquals("2026-11-27T10:00:00Z", claude.lastSeen)
+        // Evidence for one agent says nothing about another.
+        assertFalse(state.agents.first { it.key == "gemini" }.connected)
+    }
+
+    @Test
     fun `ADEV-443 a provider key Astrid holds is listed under Astrid can access`() = runTest {
         assertEquals(listOf("claude"), vm().state.value.providerKeys.map { it.serviceId })
     }
