@@ -44,7 +44,13 @@ data class TaskRow(
     val remote: RemoteChip? = null,
     /** The reader's local day the task was completed, `YYYY-MM-DD` (core `completedOn`); null while open. */
     val completedOn: String? = null,
+    /** Why an open Inbox card needs a person (core ADEV-513); null on every other card. */
+    val attention: CardAttention? = null,
 )
+
+/** `reason` is `agent_stalled` or `agent_wake_capped` (the core sends only reasons it knows); `at` an ISO instant. */
+@Serializable
+data class CardAttention(val reason: String = "", val at: String? = null)
 
 @Serializable
 data class RemoteChip(val label: String = "", val url: String? = null)

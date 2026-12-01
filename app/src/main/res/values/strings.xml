@@ -89,6 +89,9 @@
     <!-- The Done card's completed-date pill: the check is part of the copy (U+2713, never U+2714 or an emoji). iOS board.card.completed_pill / completed_on. -->
     <string name="board_card_completed_pill">✓ on %1$s</string>
     <string name="board_card_completed_on">Completed %1$s</string>
+    <string name="board_card_attention_label">Needs you</string>
+    <string name="board_card_attention_agent_stalled">Agent stopped without finishing · %1$s</string>
+    <string name="board_card_attention_agent_wake_capped">Agents kept waking each other · %1$s</string>
     <!-- Lists: iOS navigation.add_list / lists.* -->
     <string name="navigation_add_list">Add List</string>
     <string name="lists_new_name">List name</string>

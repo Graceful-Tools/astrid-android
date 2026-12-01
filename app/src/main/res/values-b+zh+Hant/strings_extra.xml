@@ -202,4 +202,8 @@
     <string name="agents_connections_works_as_me">Works as me</string>
     <string name="agents_connections_works_as_me_description">It can do what you can do, and its actions show as yours.</string>
     <string name="agents_connections_works_as_agent_description">Its actions show as this agent, and the connection is filed on the agent.</string>
+    <!-- Why an escalated Inbox card needs you (ADEV-509), from astrid-web tasks.board.attention*. -->
+    <string name="board_card_attention_label">需要你處理</string>
+    <string name="board_card_attention_agent_stalled">代理未完成就停止了 · %1$s</string>
+    <string name="board_card_attention_agent_wake_capped">代理不斷互相喚醒 · %1$s</string>
 </resources>
