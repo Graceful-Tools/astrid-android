@@ -202,4 +202,5 @@
     <string name="agents_connections_works_as_me">Works as me</string>
     <string name="agents_connections_works_as_me_description">It can do what you can do, and its actions show as yours.</string>
     <string name="agents_connections_works_as_agent_description">Its actions show as this agent, and the connection is filed on the agent.</string>
+    <string name="project_goals_counts">目標:%1$d · 護欄:%2$d</string>
 </resources>

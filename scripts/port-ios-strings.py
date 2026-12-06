@@ -126,7 +126,8 @@ for ios_lang, qualifier in LANGS.items():
             stale.append(f'values-{qualifier}/strings.xml')
         continue
     os.makedirs(out_dir, exist_ok=True)
-    open(out_path, 'w', encoding='utf-8').write(text)
+    # LF on every host (ADEV-427): the repo stores LF, and Windows' default would write CRLF.
+    open(out_path, 'w', encoding='utf-8', newline='\n').write(text)
     print(f'{ios_lang:8} {count}/{len(entries)}')
 if check:
     for path in stale:

@@ -775,7 +775,6 @@
     <string name="project_goals_add_guardrail">添加护栏</string>
     <string name="project_goals_remove">移除</string>
     <string name="project_goals_save_failed">无法保存目标与护栏。请重试。</string>
-    <string name="project_goals_counts">目标:%1$d · 护栏:%2$d</string>
     <string name="project_goals_target_value">目标值:%1$s</string>
     <string name="project_goals_current_value">当前:%1$s</string>
     <string name="actions_save">保存</string>

@@ -775,7 +775,6 @@
     <string name="project_goals_add_guardrail">가드레일 추가</string>
     <string name="project_goals_remove">제거</string>
     <string name="project_goals_save_failed">목표와 가드레일을 저장하지 못했습니다. 다시 시도하세요.</string>
-    <string name="project_goals_counts">목표: %1$d · 가드레일: %2$d</string>
     <string name="project_goals_target_value">목표치: %1$s</string>
     <string name="project_goals_current_value">현재: %1$s</string>
     <string name="actions_save">저장</string>
