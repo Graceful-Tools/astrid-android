@@ -1,0 +1,7 @@
+# LF in every checkout, Windows included (ADEV-644). With core.autocrlf=true a Windows checkout is
+# CRLF: contracts/tests/wire_schema.rs compares the schema byte for byte, and bash runs scripts/*.sh
+# with a `\r` on every line. Binary files are left alone (git's own detection, as before).
+* text=auto eol=lf
+
+# cmd reads a batch file's labels unreliably without CRLF; gradlew.bat has always been committed so.
+*.bat text eol=crlf
