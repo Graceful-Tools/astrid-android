@@ -67,6 +67,125 @@
       ],
       "type": "object"
     },
+    "Autonomy": {
+      "description": "What an agent may do about one action class. Ordered from most to least autonomous, so the\nstricter of two is the greater.",
+      "oneOf": [
+        {
+          "const": "allowed",
+          "description": "Do it.",
+          "type": "string"
+        },
+        {
+          "const": "ask",
+          "description": "Ask the escalation target first, and do it once a person approves.",
+          "type": "string"
+        },
+        {
+          "const": "never",
+          "description": "Never; a person does it.",
+          "type": "string"
+        }
+      ]
+    },
+    "AutonomyOverride": {
+      "description": "[`AutonomyPolicy`], each field optional.",
+      "properties": {
+        "deploy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "experimentStart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "experimentStop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "merge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "migrate": {
+          "$ref": "#/$defs/MigrationOverride"
+        },
+        "promoteIdea": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "release": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spend": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "AutonomyPreset": {
+      "description": "The autonomy presets (ADEV-593; web ADEV-432, `docs/specs/PROJECT_SETTINGS.md` §4): a shortcut\nover the nine per-action answers. Nothing is stored for a preset. It is derived from the nine\nvalues, so agents read exactly what they read without one, and \"Custom\" is [`preset_of`]\nfinding no match, never something a client works out for itself.",
+      "oneOf": [
+        {
+          "const": "person",
+          "description": "A person does it: all nine `never`.",
+          "type": "string"
+        },
+        {
+          "const": "ask",
+          "description": "Ask first: all nine `ask`.",
+          "type": "string"
+        },
+        {
+          "const": "own",
+          "description": "On their own: all nine `allowed`, except destructive migrations and spending money, which\nstay `never`.",
+          "type": "string"
+        }
+      ]
+    },
     "ChatChannel": {
       "properties": {
         "createdAt": {
@@ -476,6 +595,57 @@
       ],
       "type": "string"
     },
+    "Escalation": {
+      "description": "Who receives a question or an approval request (O5).",
+      "oneOf": [
+        {
+          "description": "The owner of the list the task is on.",
+          "properties": {
+            "to": {
+              "const": "listOwner",
+              "type": "string"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Whoever created the task; the list owner when that is unknown.",
+          "properties": {
+            "to": {
+              "const": "taskCreator",
+              "type": "string"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "These people (by user id), in order; the first is handed the task.",
+          "properties": {
+            "to": {
+              "const": "people",
+              "type": "string"
+            },
+            "userIds": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "to",
+            "userIds"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "EstimateSummary": {
       "description": "The server's evaluation of a task's current estimate, stored beside it: the label to draw and\nthe key the `policy` sort compares. A comparison reads it; nothing here is evaluated on a\nclient.",
       "properties": {
@@ -496,6 +666,32 @@
         "label",
         "sortKey"
       ],
+      "type": "object"
+    },
+    "ExperimentFirstOverride": {
+      "description": "[`ExperimentFirst`], each field optional.",
+      "properties": {
+        "confidenceBelow": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Level"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "riskAtLeast": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Level"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "type": "object"
     },
     "GoalDraft": {
@@ -534,6 +730,13 @@
           "type": "string"
         },
         "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetDate": {
+          "description": "`YYYY-MM-DD`. The server replaces goals whole, so a client that does not send the date back\nerases it (ADEV-588).",
           "type": [
             "string",
             "null"
@@ -586,6 +789,13 @@
           "format": "double",
           "type": [
             "number",
+            "null"
+          ]
+        },
+        "state": {
+          "description": "`ok` or `breached`, for a source that answers a state (ADEV-445). The server's: a write\nnever changes it and it is kept on omit, so this is a read field. Kept as the server sent\nit, so a state a newer server adds survives.",
+          "type": [
+            "string",
             "null"
           ]
         },
@@ -645,6 +855,32 @@
       ],
       "type": "string"
     },
+    "GuardrailOverride": {
+      "description": "[`GuardrailThresholds`], each field optional.",
+      "properties": {
+        "refuseAtBreachProbability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Probability"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewAtBreachProbability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Probability"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "KnownLink": {
       "description": "One local task's remote twin.",
       "properties": {
@@ -664,6 +900,15 @@
         "containerId"
       ],
       "type": "object"
+    },
+    "Level": {
+      "description": "A three-step scale: risk, and confidence.",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "type": "string"
     },
     "ListAgentConfig": {
       "description": "`{ enabledTypes, defaultAgentId, allowMemberAssignment }` — the shape the server stores and,\nsince 2026-08-29, emits as `aiAgentConfig` beside the plain `aiAgentsEnabled` array. It carries\nthe default agent the array cannot express.",
@@ -880,6 +1125,32 @@
       ],
       "type": "object"
     },
+    "MigrationOverride": {
+      "description": "[`MigrationAutonomy`], each field optional.",
+      "properties": {
+        "additive": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destructive": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Autonomy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
     "MonthWeekday": {
       "properties": {
         "weekOfMonth": {
@@ -910,6 +1181,38 @@
         "remoteId",
         "containerId"
       ],
+      "type": "object"
+    },
+    "PolicyOverride": {
+      "description": "What a project or a list stores: any subset of a [`Policy`]. An absent key inherits.\n\nFor the two routing fields `null` is a value — \"any agent\" — so it overrides an inherited one;\nonly an absent key inherits.",
+      "properties": {
+        "autonomy": {
+          "$ref": "#/$defs/AutonomyOverride"
+        },
+        "escalation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Escalation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routing": {
+          "$ref": "#/$defs/RoutingOverride"
+        },
+        "tradeoff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TradeoffOverride"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "type": "object"
     },
     "Preferences": {
@@ -971,6 +1274,11 @@
         "PUBLIC"
       ],
       "type": "string"
+    },
+    "Probability": {
+      "description": "A probability: a number from 0 to 1. Anything else is refused when the policy is read.",
+      "format": "double",
+      "type": "number"
     },
     "Project": {
       "properties": {
@@ -1235,6 +1543,53 @@
       ],
       "type": "string"
     },
+    "RiskOverride": {
+      "description": "[`RiskThresholds`], each field optional.",
+      "properties": {
+        "refuseAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Level"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Level"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "RoutingOverride": {
+      "description": "[`Routing`], each field absent (inherit), `null` (any) or set.",
+      "properties": {
+        "agents": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "assignTo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "SecureFile": {
       "description": "A file held by the server's secure-file store. The wire names differ from the field names, and\nthose aliases are the whole reason this type is hand-mapped.",
       "properties": {
@@ -1350,7 +1705,7 @@
           ]
         },
         "attentionReason": {
-          "description": "Why the server put this task in front of a person (stuck task escalation, astrid-web\n`docs/specs/STUCK_TASK_ESCALATION.md`): `agent_stalled` | `agent_wake_capped`. The server\ndecides and clears it; a client only draws it, and only on an open Inbox card. A string,\nnot an enum, so a reason a newer server adds survives the cache. `None` from a server\nolder than the field, and for every task nobody escalated.",
+          "description": "Why the server put this task in front of a person (stuck task escalation, astrid-web\n`docs/specs/STUCK_TASK_ESCALATION.md`): `agent_stalled` | `agent_wake_capped` |\n`agent_question` (an agent's hand-back, ADEV-516). The server decides and clears it; a client only draws it, and only on an open Inbox card. A string,\nnot an enum, so a reason a newer server adds survives the cache. `None` from a server\nolder than the field, and for every task nobody escalated.",
           "type": [
             "string",
             "null"
@@ -2189,6 +2544,40 @@
         }
       ]
     },
+    "TradeoffOverride": {
+      "description": "What a project or a list stores under `tradeoff`: any subset of a [`TradeoffPolicy`].",
+      "properties": {
+        "experimentFirst": {
+          "$ref": "#/$defs/ExperimentFirstOverride"
+        },
+        "goalOrder": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "guardrail": {
+          "$ref": "#/$defs/GuardrailOverride"
+        },
+        "minConfidenceToAct": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Level"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskOverride"
+        }
+      },
+      "type": "object"
+    },
     "TriggerKind": {
       "description": "Which kind of thing a trigger asks for.",
       "enum": [
@@ -2810,7 +3199,7 @@
       "type": "object"
     },
     {
-      "description": "The goals of the project a list is in. `projectId` and `projectName` are null for a list in\nno project. Read-only: there is no list write.",
+      "description": "The goals of the project a list is in. `projectId` and `projectName` are null for a list in\nno project. Written by `setListGoals`.",
       "properties": {
         "kind": {
           "const": "getListGoals",
@@ -2846,6 +3235,266 @@
         "kind": {
           "const": "setProjectGoals",
           "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Replace the goals and guardrails of the project a list is in, from the list (ADEV-588; web\nADEV-476). On a list in no project the first save that states anything gives it a\ngoals-only project, and the answer's `projectId` then fills in. Journalled and answered\nlike `setProjectGoals`; a `403` or `400` is a plain failure. Answers as `getListGoals`.",
+      "properties": {
+        "goals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GoalDraft"
+          },
+          "type": "array"
+        },
+        "guardrails": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GuardrailDraft"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "const": "setListGoals",
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "listId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A project's connectors to outside services, cached (ADEV-590; web ADEV-277). Answers\n`{ projectId, connectors }`; offline, the cache answers. A refusal (an agent, not an owner\nor admin, the capability off) is a failure: draw no section. A connector never carries its\ncredential, only `hasCredential`.",
+      "properties": {
+        "kind": {
+          "const": "getProjectConnectors",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Connect a service to a project. `endpointUrl` and `credential` only when the service asks\nfor them (`projectSourceConnectFields`). Online only and never journalled: a credential\nis not kept in the journal. Answers the new connector; a refusal is a plain failure.",
+      "properties": {
+        "credential": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "endpointUrl": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "connectProjectSource",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "serviceKey": {
+          "type": "string"
+        },
+        "sourceKind": {
+          "description": "`metric`, `experiment` or `estimator`. Not `kind`, which names the command; it is the\nconnector's `kind` on the wire.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId",
+        "sourceKind",
+        "serviceKey"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Call a connector's service once and record how it went. With a `metricKey` the reading for\nthat key comes back. Online only. A service that did not answer is `ok: false`, not a\nfailed command. Answers `{ ok, error, reading, connector }`.",
+      "properties": {
+        "connectorId": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "testProjectConnector",
+          "type": "string"
+        },
+        "metricKey": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId",
+        "connectorId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Remove a connector. Online only. Answers the project's remaining connectors, as\n`getProjectConnectors` does.",
+      "properties": {
+        "connectorId": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "removeProjectConnector",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId",
+        "connectorId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A list's orchestration policy (ADEV-590; web AWTD-1693): `{ listId, projectId, list,\nproject, effective, engine, canEdit }`. `effective.tradeoff` absent means no layer states a\ntrade-off. Cached; offline, the cache answers, and with none cached it fails.",
+      "properties": {
+        "kind": {
+          "const": "getListOrchestrationPolicy",
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "listId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Save a project's `tradeoff` policy (the \"How ideas are judged\" switch and thresholds); a\nmissing or null `tradeoff` switches it off. Only that key is written: the project's other\npolicy keys are kept as stored. Online only. Answers `{ projectId, project, effective,\nengine, canEdit }`. A `403` (an agent, not an owner or admin) or a `400` (a threshold the\nrules do not know) is a plain failure.",
+      "properties": {
+        "kind": {
+          "const": "setProjectTradeoff",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "tradeoff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TradeoffOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind",
+        "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Save a list's own agent-policy override (ADEV-593; web's list settings). `policy` replaces\nthe stored override whole (`null` clears it: the list follows its project); `preset`\n(`person`, `ask` or `own`) is written over its nine autonomy values first. Online only.\nAnswers what `getListOrchestrationPolicy` does, with `preset` (`custom` when the effective\nnine values match none). A `403` or a `400` is a plain failure.",
+      "properties": {
+        "kind": {
+          "const": "setListOrchestrationPolicy",
+          "type": "string"
+        },
+        "listId": {
+          "type": "string"
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AutonomyPreset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind",
+        "listId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Save a project's whole agent-policy override, \"This project\" in list settings (ADEV-593).\nSame arguments and rules as `setListOrchestrationPolicy`; answers `{ projectId, project,\neffective, preset, engine, canEdit }`.",
+      "properties": {
+        "kind": {
+          "const": "setProjectOrchestrationPolicy",
+          "type": "string"
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AutonomyPreset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "projectId": {
           "type": "string"
@@ -7426,7 +8075,7 @@
       "type": "object"
     },
     {
-      "description": "Edit a board's name, description and colour (ADEV-69; web `PATCH /api/v1/projects/{id}`,\nthe owner or a project admin). Only the fields named are sent and changed; an empty\n`description` clears it. The cache takes the edit first and is put back if the server\nrefuses (403 `PROJECT_RENAME_FORBIDDEN`, 400 `PROJECT_COLOR_INVALID` /\n`PROJECT_NAME_REQUIRED`). Online only. Answers the board as cached.",
+      "description": "Edit a board's name, description, colour and task-id key (ADEV-69, ADEV-586; web\n`PATCH /api/v1/projects/{id}`, the owner or a project admin; `key` is the owner's alone).\nOnly the fields named are sent and changed; an empty `description` clears it. The cache\ntakes the edit first and is put back if the server refuses (403 `PROJECT_RENAME_FORBIDDEN`\nor the owner-only key 403, 400 `PROJECT_COLOR_INVALID` / `PROJECT_NAME_REQUIRED`, 409 for\na key already taken). Online only. Answers the board as cached.",
       "properties": {
         "color": {
           "default": null,
@@ -7436,6 +8085,13 @@
           ]
         },
         "description": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
           "default": null,
           "type": [
             "string",

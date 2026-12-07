@@ -303,6 +303,14 @@
       ],
       "type": "object"
     },
+    "ColumnKind": {
+      "enum": [
+        "inbox",
+        "status",
+        "done"
+      ],
+      "type": "string"
+    },
     "Comment": {
       "properties": {
         "attachmentName": {
@@ -802,6 +810,14 @@
       },
       "type": "object"
     },
+    "GoalDirection": {
+      "description": "Which way a goal's metric is better. Serialises as web's `GoalMetric[\"direction\"]`.",
+      "enum": [
+        "up",
+        "down"
+      ],
+      "type": "string"
+    },
     "GoalImpact": {
       "description": "An estimate's effect on one goal.",
       "properties": {
@@ -833,6 +849,49 @@
         "low",
         "high"
       ],
+      "type": "object"
+    },
+    "GoalSignals": {
+      "description": "`goalSignals` from `/api/v1/capabilities`. Anything missing or malformed offers nothing.",
+      "properties": {
+        "customEndpoints": {
+          "default": null,
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "estimators": {
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/SourceService"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "experimentSources": {
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/SourceService"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "metricSources": {
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/SourceService"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "GuardrailImpact": {
@@ -1202,6 +1261,27 @@
         "id"
       ],
       "type": "object"
+    },
+    "ListKind": {
+      "description": "What kind of list the settings are for.",
+      "oneOf": [
+        {
+          "enum": [
+            "regular"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "savedFilter",
+          "description": "A virtual list, a saved filter: a query, not a place.",
+          "type": "string"
+        },
+        {
+          "const": "status",
+          "description": "A board column's own list.",
+          "type": "string"
+        }
+      ]
     },
     "ListMember": {
       "description": "Someone's membership of a list. Presence IS membership; the role only refines what it allows.",
@@ -2232,6 +2312,22 @@
       ],
       "type": "object"
     },
+    "SourceService": {
+      "description": "A service a source may be connected to, as `/api/v1/capabilities` lists it.",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "name"
+      ],
+      "type": "object"
+    },
     "StatusChange": {
       "description": "What a write asks for, as far as the Waiting rules care.\n\nEvery `Option<Option<_>>` reads: `None` — absent, unchanged; `Some(None)` — cleared;\n`Some(Some(_))` — set. On the wire that is a missing key, `null`, and a value.",
       "properties": {
@@ -2383,7 +2479,7 @@
           ]
         },
         "attentionReason": {
-          "description": "Why the server put this task in front of a person (stuck task escalation, astrid-web\n`docs/specs/STUCK_TASK_ESCALATION.md`): `agent_stalled` | `agent_wake_capped`. The server\ndecides and clears it; a client only draws it, and only on an open Inbox card. A string,\nnot an enum, so a reason a newer server adds survives the cache. `None` from a server\nolder than the field, and for every task nobody escalated.",
+          "description": "Why the server put this task in front of a person (stuck task escalation, astrid-web\n`docs/specs/STUCK_TASK_ESCALATION.md`): `agent_stalled` | `agent_wake_capped` |\n`agent_question` (an agent's hand-back, ADEV-516). The server decides and clears it; a client only draws it, and only on an open Inbox card. A string,\nnot an enum, so a reason a newer server adds survives the cache. `None` from a server\nolder than the field, and for every task nobody escalated.",
           "type": [
             "string",
             "null"
@@ -4702,6 +4798,133 @@
       "type": "object"
     },
     {
+      "description": "What a list's Recently completed window picker offers, with the list's own window ticked —\n[`crate::rows::recently_completed_picks`] (ADEV-577). `window` absent is the legacy\n24-hour default.",
+      "properties": {
+        "kind": {
+          "const": "recentlyCompletedPicks",
+          "type": "string"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecentlyCompletedWindow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The tabs, sections and rows of a list's settings, in the order every client draws them —\n[`crate::rows::list_settings::layout`] (ADEV-528). In every build, the browser's too, so web\ndraws the same layout client-side (ADEV-535).",
+      "properties": {
+        "canEditSettings": {
+          "default": false,
+          "type": "boolean"
+        },
+        "filtersAsTab": {
+          "default": false,
+          "type": "boolean"
+        },
+        "hasBoard": {
+          "default": false,
+          "type": "boolean"
+        },
+        "inProject": {
+          "default": false,
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "listSettings",
+          "type": "string"
+        },
+        "listKind": {
+          "$ref": "#/$defs/ListKind",
+          "default": "regular"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Which services a project may connect, by kind of source, from `/api/v1/capabilities`'\n`goalSignals` — [`crate::rows::list_settings::source_offering`] (ADEV-475, ADEV-528).",
+      "properties": {
+        "kind": {
+          "const": "projectSourceOffering",
+          "type": "string"
+        },
+        "signals": {
+          "$ref": "#/$defs/GoalSignals"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "What connecting `serviceKey` asks for — [`crate::rows::list_settings::connect_fields`].",
+      "properties": {
+        "kind": {
+          "const": "projectSourceConnectFields",
+          "type": "string"
+        },
+        "serviceKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "serviceKey"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Which way a goal's metric is better, from its target against its reading —\n[`crate::rows::list_settings::infer_goal_direction`] (ADEV-595). Web's `inferDirection`.",
+      "properties": {
+        "current": {
+          "default": null,
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "projectGoalDirection",
+          "type": "string"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GoalDirection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "target": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "type": "object"
+    },
+    {
       "description": "Read `AWTD-1007` into its parts, or `null` when it is not an identifier —\n[`crate::identifier::parse_identifier`]. iOS's `Board/TaskIdentifiers.swift` (task\n`75a27f7f`), which a search box calls as the person types, so it has to be synchronous.\n\n`null` is an answer, not a failure: a title is a normal thing to type into that box.",
       "properties": {
         "kind": {
@@ -5498,6 +5721,27 @@
       },
       "required": [
         "kind"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Which state symbol leads a board column's header, or null for none -\n[`crate::board::board_column_symbol`] (ADEV-512; register row DS41). `id` and `kind` are\na column's, as [`Rule::Board`] answers them (`kind` is the request's tag, so the column's\nkind is `columnKind`).",
+      "properties": {
+        "columnKind": {
+          "$ref": "#/$defs/ColumnKind"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "boardColumnSymbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "columnKind"
       ],
       "type": "object"
     }
