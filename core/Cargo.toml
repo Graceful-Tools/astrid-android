@@ -19,11 +19,11 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-astrid-core = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "2c590dfb7ab791c37d0c0d2bf2f6006b0e2ea9bf" }
+astrid-core = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "9fa3c82b8661f242c270d38f19ec84040d0efb7d" }
 # The binding crate, from the same revision. Default features keep SQLite compiled in (an NDK link
 # finds no libsqlite3); `contracts/` adds `require-base-url`.
-astrid-uniffi = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "2c590dfb7ab791c37d0c0d2bf2f6006b0e2ea9bf" }
-uniffi = "0.32"
+astrid-uniffi = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "9fa3c82b8661f242c270d38f19ec84040d0efb7d" }
+uniffi = "0.33"
 
 [profile.release]
 # Size over the last few percent of speed (AATD-91): arm64 shipped 13.51 MB at opt-level 3, 11.38 MB

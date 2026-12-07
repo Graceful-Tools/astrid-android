@@ -212,7 +212,7 @@ fun BoardContent(
             ) {
                 val fromDone = columns.firstOrNull { it.id == lifted.from }?.kind == "done"
                 val completedLabel = if (fromDone) completedOnLabel(lifted.card.completedOn) else null
-                TaskRowView(lifted.card, onLeading = {}, onOpen = {}, underTitle = completedLabel?.let { label -> { CompletedPill(label) } })
+                TaskRowView(lifted.card, onLeading = {}, onOpen = {}, underTitle = underTitle(lifted.card, completedLabel))
             }
         }
         state.error?.let { message ->
@@ -306,7 +306,7 @@ private fun ColumnView(
                     val completedLabel = if (column.kind == "done") completedOnLabel(card.completedOn) else null
                     TaskRowView(
                         card, onLeading = { onComplete(card) }, onOpen = { onOpenTask(card.id) }, modifier = Modifier.fillMaxWidth(), isSelected = card.id == selectedTaskId,
-                        underTitle = completedLabel?.let { label -> { CompletedPill(label) } },
+                        underTitle = underTitle(card, completedLabel),
                     )
                     DropdownMenu(menuFor == card.id, onDismissRequest = { onMenu(null) }) {
                         others.forEach { target ->
@@ -320,6 +320,13 @@ private fun ColumnView(
         }
         if (column.kind != "done") ColumnQuickAdd(column.id, onAddCard)
     }
+}
+
+/** A card's line under its title: the Done pill, or why an escalated Inbox card needs a person (ADEV-509). */
+private fun underTitle(card: TaskRow, completedLabel: String?): (@Composable () -> Unit)? = when {
+    completedLabel != null -> { { CompletedPill(completedLabel) } }
+    card.attention != null -> { { BoardAttentionLine(card.attention) } }
+    else -> null
 }
 
 /** The Done column's completed date, in the reader's locale (see [completedPillLabel]); the pill words it. */
