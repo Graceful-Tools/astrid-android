@@ -33,9 +33,11 @@ lacks "$p" astridHandoffClientId
 
 # Everything written is LF, whatever the profile's checkout (ADEV-674: astrid-web on Windows is
 # CRLF, and Python on Windows writes CRLF in text mode), or brands/acme reads as stale there.
-sed 's/$/\r/' "$work/acme.brand.json" > "$work/crlf.brand.json"
+awk '{ printf "%s\r\n", $0 }' "$work/acme.brand.json" > "$work/crlf.brand.json"   # BSD sed has no \r
 "$root/scripts/make-brand-variant.sh" "$work/crlf.brand.json" --out "$work/crlf" >/dev/null
-! grep -rlq $'\r' "$work/crlf" || fail "ADEV-674 wrote CRLF: $(grep -rl $'\r' "$work/crlf" | head -3)"
+for f in $(find "$work/crlf" -type f); do  # counted with tr: Git for Windows' grep never sees a CR
+  [[ "$(tr -cd '\r' < "$f" | wc -c)" -eq 0 ]] || fail "ADEV-674 wrote CRLF: ${f#"$work"/}"
+done
 
 python3 -I - "$work/acme.brand.json" <<'PY'
 import json, sys
