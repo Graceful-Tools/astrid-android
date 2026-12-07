@@ -37,4 +37,13 @@ run --update >/dev/null || fail "--update should repair it"
 cmp -s "$src" "$tmp/vendored.kt" || fail "--update should copy the core's file"
 rm "$tmp/drawable/checkbox_box.xml"; run --update >/dev/null || fail "--update should restore the art"
 cmp -s app/src/main/res/drawable/checkbox_box.xml "$tmp/drawable/checkbox_box.xml" || fail "--update should copy the core's art"
+
+# Cargo's checkout of the core is CRLF on Windows (Git for Windows' system core.autocrlf, ADEV-674):
+# the same file with CR line endings is still the core's, and --update writes it LF.
+for f in "$tmp/core/design/generated/android/AstridTokens.kt" "$tmp/core/design/generated/android/drawable/"*.xml; do
+  sed 's/$/\r/' "$f" > "$f.crlf" && mv "$f.crlf" "$f"
+done
+run >/dev/null || fail "ADEV-674 a CRLF checkout of the core's file was read as a different file"
+run --update >/dev/null && cmp -s "$src" "$tmp/vendored.kt" || fail "ADEV-674 --update from a CRLF checkout did not write LF"
+cmp -s app/src/main/res/drawable/checkbox_box.xml "$tmp/drawable/checkbox_box.xml" || fail "ADEV-674 --update wrote CRLF art"
 echo "check-design-tokens: ok"

@@ -223,4 +223,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    # Its report prints ✓ and ✗: on Windows a redirected stdout is cp1252, which has neither, and
+    # python3 -I ignores PYTHONUTF8 (ADEV-674).
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv[1:]))
