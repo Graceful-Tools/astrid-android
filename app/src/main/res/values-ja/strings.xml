@@ -775,7 +775,6 @@
     <string name="project_goals_add_guardrail">ガードレールを追加</string>
     <string name="project_goals_remove">削除</string>
     <string name="project_goals_save_failed">目標とガードレールを保存できませんでした。もう一度お試しください。</string>
-    <string name="project_goals_counts">目標: %1$d · ガードレール: %2$d</string>
     <string name="project_goals_target_value">目標値: %1$s</string>
     <string name="project_goals_current_value">現在: %1$s</string>
     <string name="actions_save">保存</string>
