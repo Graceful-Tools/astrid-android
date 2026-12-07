@@ -206,4 +206,5 @@
     <string name="board_card_attention_label">Braucht dich</string>
     <string name="board_card_attention_agent_stalled">Agent hat ohne Abschluss aufgehört · %1$s</string>
     <string name="board_card_attention_agent_wake_capped">Agenten haben sich gegenseitig geweckt · %1$s</string>
+    <string name="project_goals_counts">Ziele: %1$d · Leitplanken: %2$d</string>
 </resources>

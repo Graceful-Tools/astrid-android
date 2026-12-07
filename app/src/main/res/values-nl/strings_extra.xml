@@ -206,4 +206,5 @@
     <string name="board_card_attention_label">Heeft je nodig</string>
     <string name="board_card_attention_agent_stalled">Agent stopte zonder af te ronden · %1$s</string>
     <string name="board_card_attention_agent_wake_capped">Agents bleven elkaar wekken · %1$s</string>
+    <string name="project_goals_counts">Doelen: %1$d · Vangrails: %2$d</string>
 </resources>

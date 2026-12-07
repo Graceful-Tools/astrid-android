@@ -25,6 +25,10 @@ port() { python3 -I -B "$repo/scripts/port-ios-strings.py" --ios "$ios" "$@"; }
 port >/dev/null
 de="$res/values-de/strings.xml"
 grep -q 'Erledigen Sie es!' "$de" || fail "the port did not write the German translation"
+# ADEV-427: LF on every host. On Windows Python wrote CRLF, which --check (reading with universal
+# newlines) never saw, so one `git add` there rewrote every line of all 11 files.
+# Count bytes rather than grep: Git for Windows' grep strips the CR before it matches.
+[[ "$(tr -d '\r' < "$de" | wc -c)" == "$(wc -c < "$de")" ]] || fail "the port wrote CRLF line endings; the repo stores LF"
 
 # AATD-96: a port that is current passes.
 out="$(port --check 2>&1)" || fail "a current port failed --check: $out"

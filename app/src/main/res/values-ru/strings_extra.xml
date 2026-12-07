@@ -206,4 +206,5 @@
     <string name="board_card_attention_label">Нужно ваше участие</string>
     <string name="board_card_attention_agent_stalled">Агент остановился, не закончив · %1$s</string>
     <string name="board_card_attention_agent_wake_capped">Агенты будили друг друга · %1$s</string>
+    <string name="project_goals_counts">Цели: %1$d · Ограничения: %2$d</string>
 </resources>

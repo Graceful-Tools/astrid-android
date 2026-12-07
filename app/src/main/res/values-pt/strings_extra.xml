@@ -206,4 +206,5 @@
     <string name="board_card_attention_label">Precisa de você</string>
     <string name="board_card_attention_agent_stalled">O agente parou sem terminar · %1$s</string>
     <string name="board_card_attention_agent_wake_capped">Os agentes ficaram acordando uns aos outros · %1$s</string>
+    <string name="project_goals_counts">Objetivos: %1$d · Limites: %2$d</string>
 </resources>

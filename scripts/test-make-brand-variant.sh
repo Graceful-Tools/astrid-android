@@ -31,6 +31,14 @@ has "$p" "astridAccentColor=#a855f7"
 lacks "$p" astridInboundTaskEmail                    # blank stays out: the build uses Astrid's
 lacks "$p" astridHandoffClientId
 
+# Everything written is LF, whatever the profile's checkout (ADEV-674: astrid-web on Windows is
+# CRLF, and Python on Windows writes CRLF in text mode), or brands/acme reads as stale there.
+awk '{ printf "%s\r\n", $0 }' "$work/acme.brand.json" > "$work/crlf.brand.json"   # BSD sed has no \r
+"$root/scripts/make-brand-variant.sh" "$work/crlf.brand.json" --out "$work/crlf" >/dev/null
+for f in $(find "$work/crlf" -type f); do  # counted with tr: Git for Windows' grep never sees a CR
+  [[ "$(tr -cd '\r' < "$f" | wc -c)" -eq 0 ]] || fail "ADEV-674 wrote CRLF: ${f#"$work"/}"
+done
+
 python3 -I - "$work/acme.brand.json" <<'PY'
 import json, sys
 p = json.load(open(sys.argv[1]))
@@ -101,8 +109,26 @@ echo '{"env":{"BRAND_ANDROID_APP_LINKS":"not a package:AA"}}' > "$work/bad.brand
 ! "$root/scripts/make-brand-variant.sh" "$work/bad.brand.json" --out "$work/bad" 2>/dev/null \
   || fail "a malformed application id was accepted"
 
+# --- which resizer (ADEV-674): a bare `convert` is not ImageMagick -------------------------------
+# On Windows `convert` is System32's FAT-to-NTFS disk converter, and the script then ran an
+# `identify` that does not exist. scripts/image-tool.sh is the one place a resizer is chosen.
+stubs() {  # $1 a fresh dir, then the commands it holds; prints what image-tool.sh picks with only them
+  mkdir -p "$1"; local d="$1"; shift
+  for c in "$@"; do printf '#!/bin/sh\nexit 0\n' > "$d/$c"; chmod +x "$d/$c"; done
+  PATH="$d" "$BASH" "$root/scripts/image-tool.sh" 2>/dev/null || true
+}
+[[ -z "$(stubs "$work/t1" convert)" ]] || fail "ADEV-674 a bare convert (Windows' disk converter) was taken as ImageMagick"
+[[ "$(stubs "$work/t2" magick convert)" == magick ]] || fail "ADEV-674 ImageMagick 7's magick was not preferred"
+[[ "$(stubs "$work/t3" sips magick)" == sips ]] || fail "ADEV-674 sips was not preferred"
+case "$OSTYPE" in
+  msys*|cygwin*|win*) want="" ;;   # ImageMagick 7 on Windows is magick; convert there is the disk tool
+  *) want=convert ;;
+esac
+[[ "$(stubs "$work/t4" convert identify)" == "$want" ]] || fail "ADEV-674 convert with identify beside it: want '$want'"
+[[ -z "$(stubs "$work/t5")" ]] || fail "ADEV-674 an empty PATH picked a resizer"
+
 # --- artwork from one source (AATD-90, third slice) ---------------------------------------------
-if command -v sips >/dev/null || command -v magick >/dev/null || command -v convert >/dev/null; then
+if "$root/scripts/image-tool.sh" >/dev/null 2>&1; then
   png() {  # $1 path, $2 size, $3 r g b a: a solid square PNG, no image library needed
     python3 -I - "$@" <<'PNG'
 import struct, sys, zlib

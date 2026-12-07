@@ -96,12 +96,13 @@ if [[ "$mode" != "--quick" ]]; then
     || { echo "the example brand's https links are not autoVerify (AATD-76)" >&2; exit 1; }
   # A brand's generated artwork merges over the app's (AATD-90): icons from one 1024-px source, a
   # silhouette and the character. Needs sips or ImageMagick to make it; skipped where neither exists.
-  if command -v sips >/dev/null || command -v magick >/dev/null || command -v convert >/dev/null; then
+  # scripts/image-tool.sh picks it (ADEV-674: on Windows a bare convert is the disk converter).
+  if resizer="$(scripts/image-tool.sh)"; then
     step "gradle: a brand's generated icons and character art merge"
     art="$(mktemp -d)"; trap 'rm -rf "$art" brands/.artcheck' EXIT
     python3 -I -c 'import json,sys; p=json.load(open(sys.argv[1])); p["android"]={"appIcon":"icon.png","monochromeIcon":"mono.png","characterImage":"character.png","iconBackground":"#123456"}; json.dump(p,open(sys.argv[2],"w"))' \
       brands/acme/profile.brand.json "$art/artcheck.brand.json"
-    scale() { if command -v sips >/dev/null; then sips -z 1024 1024 "$1" --out "$2" >/dev/null; else "$(command -v magick || command -v convert)" "$1" -resize 1024x1024! "$2"; fi; }
+    scale() { if [[ "$resizer" == sips ]]; then sips -z 1024 1024 "$1" --out "$2" >/dev/null; else "$resizer" "$1" -resize 1024x1024! "$2"; fi; }
     scale app/src/main/res/drawable-nodpi/astrid_character.png "$art/icon.png"
     scale app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png "$art/mono.png"
     cp app/src/main/res/drawable-nodpi/ai_claude.png "$art/character.png"

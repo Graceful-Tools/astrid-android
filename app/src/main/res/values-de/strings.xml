@@ -775,7 +775,6 @@
     <string name="project_goals_add_guardrail">Leitplanke hinzufügen</string>
     <string name="project_goals_remove">Entfernen</string>
     <string name="project_goals_save_failed">Ziele und Leitplanken konnten nicht gespeichert werden. Bitte erneut versuchen.</string>
-    <string name="project_goals_counts">Ziele: %1$d · Leitplanken: %2$d</string>
     <string name="project_goals_target_value">Zielwert: %1$s</string>
     <string name="project_goals_current_value">Aktuell: %1$s</string>
     <string name="actions_save">Speichern</string>

@@ -38,8 +38,9 @@ art=(checkbox_box.xml checkbox_check.xml checkbox_repeat.xml)
 
 if [[ "${1:-}" == "--update" ]]; then
   [[ -n "$core" && -f "$core/$generated" ]] || { echo "no pinned core checkout: run scripts/build-core.sh first" >&2; exit 1; }
-  cp "$core/$generated" "$vendored"
-  for f in "${art[@]}"; do cp "$core/$generated_drawables/$f" "$drawables/$f"; done
+  # LF: Cargo's checkout of the core is CRLF on Windows (Git for Windows' system autocrlf, ADEV-674).
+  tr -d '\r' < "$core/$generated" > "$vendored"
+  for f in "${art[@]}"; do tr -d '\r' < "$core/$generated_drawables/$f" > "$drawables/$f"; done
   echo "copied $generated and $generated_drawables from $core"
 fi
 
@@ -56,7 +57,7 @@ check() {
     exit 1
   fi
   if [[ -n "$core" && -f "$core/$source" ]]; then
-    cmp -s "$core/$source" "$file" \
+    cmp -s <(tr -d '\r' < "$core/$source") "$file" \
       || { echo "$file is not the pinned core's $source: scripts/check-design-tokens.sh --update" >&2; exit 1; }
   fi
 }
