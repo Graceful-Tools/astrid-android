@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -71,14 +72,24 @@ fun FiltersPanel(vm: FiltersViewModel, modifier: Modifier = Modifier, extra: @Co
             }
         }
         extra()
+        // The list default view's one control (ADEV-699), only for whom core allows it.
+        if (state.offersMakeDefault) {
+            Text(
+                stringResource(R.string.lists_make_default_view), style = TextStyles.body, color = colors.accentInk,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.large)).background(cardColor())
+                    .clickable { vm.makeDefault() }.padding(Spacing.s16).testTag(MAKE_DEFAULT_TAG),
+            )
+        }
         Text(
             stringResource(R.string.lists_clear_all_filters), style = TextStyles.body,
-            color = if (state.isFiltered) AstridTheme.colors.errorInk else colors.textMuted,
+            color = if (state.canClear) AstridTheme.colors.errorInk else colors.textMuted,
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.large)).background(cardColor())
-                .clickable(enabled = state.isFiltered) { vm.clearAll() }.padding(Spacing.s16),
+                .clickable(enabled = state.canClear) { vm.clearAll() }.padding(Spacing.s16),
         )
     }
 }
+
+const val MAKE_DEFAULT_TAG = "filters-make-default"
 
 @Composable
 private fun cardColor(): Color = AstridTheme.colors.sheet

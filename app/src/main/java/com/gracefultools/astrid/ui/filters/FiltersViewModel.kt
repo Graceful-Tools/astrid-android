@@ -20,7 +20,15 @@ data class FilterPick(val field: String = "", val value: String = "", val titleK
 data class FilterGroup(val field: String = "", val titleKey: String = "", val picks: List<FilterPick> = emptyList())
 
 @Serializable
-data class FilterOptions(val listId: String = "", val isFiltered: Boolean = false, val groups: List<FilterGroup> = emptyList())
+data class FilterOptions(
+    val listId: String = "",
+    val isFiltered: Boolean = false,
+    val groups: List<FilterGroup> = emptyList(),
+    /** Core ADEV-694: may this person make their view the list's default (owner or admin). */
+    val canSetDefaultView: Boolean = false,
+    /** Core ADEV-694: is this person looking at the list's default, with no view of their own. */
+    val followsDefaultView: Boolean = false,
+)
 
 data class FiltersState(
     val groups: List<FilterGroup> = emptyList(),
@@ -29,7 +37,23 @@ data class FiltersState(
     /** A list's own switches (not My Tasks'): subtasks inline, and a saved filter. */
     val showSubtasks: Boolean = true,
     val isSavedFilter: Boolean = false,
-)
+    /**
+     * The one control the list default view adds (ADEV-699): "Make this the default for everyone".
+     * Core decides who may (`canSetDefaultView`). It is not offered to someone already looking at
+     * the default.
+     */
+    val offersMakeDefault: Boolean = false,
+    /**
+     * Whether the list's payload says anything about a default view (`followsDefaultView` present).
+     * When it does, Clear All Filters returns to the default. When it says nothing (a server from
+     * before the default), clearing stays what it was.
+     */
+    val knowsDefaultView: Boolean = false,
+    val followsDefaultView: Boolean = false,
+) {
+    /** Clear All Filters does something: filters to clear, or a view of one's own to leave for the default. */
+    val canClear: Boolean get() = isFiltered || (knowsDefaultView && !followsDefaultView)
+}
 
 /**
  * iOS's ListSortFiltersTab and MyTasksFilterSheet, one model for both (AATD-41): the core answers
@@ -48,10 +72,25 @@ class FiltersViewModel(
 
     fun load() = work {
         runCatching { CoreJson.decodeFromJsonElement(FilterOptions.serializer(), core.run(command("filterOptions", "listId" to listId))) }
-            .onSuccess { options -> _state.update { it.copy(groups = options.groups, isFiltered = options.isFiltered) } }
+            .onSuccess { options ->
+                _state.update {
+                    it.copy(
+                        groups = options.groups,
+                        isFiltered = options.isFiltered,
+                        offersMakeDefault = options.canSetDefaultView && !options.followsDefaultView,
+                        followsDefaultView = options.followsDefaultView,
+                    )
+                }
+            }
         if (listId != MY_TASKS) runCatching { core.run(command("list", "listId" to listId)) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.let { list ->
             fun flag(name: String) = (list[name] as? kotlinx.serialization.json.JsonPrimitive)?.content
-            _state.update { it.copy(showSubtasks = flag("showSubtasks") != "false", isSavedFilter = flag("isVirtual") == "true") }
+            _state.update {
+                it.copy(
+                    showSubtasks = flag("showSubtasks") != "false",
+                    isSavedFilter = flag("isVirtual") == "true",
+                    knowsDefaultView = flag("followsDefaultView") != null,
+                )
+            }
         }
     }
 
@@ -70,6 +109,12 @@ class FiltersViewModel(
         load()
     }
 
+    /** "Make this the default for everyone" (ADEV-699): core `setListDefaultView`, journaled offline. */
+    fun makeDefault() = work {
+        run(command("setListDefaultView", "listId" to listId))
+        load()
+    }
+
     private companion object { const val MY_TASKS = "virtual:my-tasks" }
 
     fun pick(field: String, value: String) = work {
@@ -77,8 +122,17 @@ class FiltersViewModel(
         load()
     }
 
-    /** iOS's "Clear All Filters": every filter back to its first choice ("any"); the sort stays. */
+    /**
+     * iOS's "Clear All Filters". On a list that knows a default view it drops this person's own view
+     * and follows the list's default (core `returnToListDefaultView`, ADEV-699). Otherwise every
+     * filter goes back to its first choice ("any") and the sort stays, as before.
+     */
     fun clearAll() = work {
+        if (_state.value.knowsDefaultView) {
+            run(command("returnToListDefaultView", "listId" to listId))
+            load()
+            return@work
+        }
         for (group in _state.value.groups) {
             if (group.field == "sortBy") continue
             val first = group.picks.firstOrNull() ?: continue
@@ -87,9 +141,11 @@ class FiltersViewModel(
         load()
     }
 
-    private suspend fun set(field: String, value: String) {
+    private suspend fun set(field: String, value: String) = run(command("setFilter", "listId" to listId, "field" to field, "value" to value))
+
+    private suspend fun run(request: kotlinx.serialization.json.JsonObject) {
         try {
-            core.run(command("setFilter", "listId" to listId, "field" to field, "value" to value))
+            core.run(request)
         } catch (failure: CoreFailure) {
             if (!failure.isStillPending) _state.update { it.copy(error = failure.message) }
         }

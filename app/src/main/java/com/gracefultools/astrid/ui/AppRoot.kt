@@ -255,7 +255,9 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     // Pinned beside the list, messages are not a step of the rotator (iOS a34d0163).
                     includesMessages = hasChannel && !pinned,
                     onViewMode = { next -> selected?.let { viewModes[it.id] = next } },
-                    onListSettings = selected?.takeIf { it.isVirtual != true && featured == null }?.let { list -> { nav.navigate("list/${list.id}") } },
+                    onListSettings = selected?.takeIf {
+                        com.gracefultools.astrid.ui.lists.ListSettingsEntry.opens(it.id, isMyTasks = isMyTasks, isFeatured = featured != null)
+                    }?.let { list -> { nav.navigate("list/${list.id}") } },
                     board = {
                         androidx.compose.foundation.layout.Column {
                             // The project's goals and guardrails, folded; nothing when it has none (ADEV-184).

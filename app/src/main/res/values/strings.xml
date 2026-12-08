@@ -1068,4 +1068,6 @@
     <string name="agents_connections_works_as_me">Works as me</string>
     <string name="agents_connections_works_as_me_description">It can do what you can do, and its actions show as yours.</string>
     <string name="agents_connections_works_as_agent_description">Its actions show as this agent, and the connection is filed on the agent.</string>
+    <!-- ADEV-699: the list default view's one control (core ADEV-694), in Sort & Filters. -->
+    <string name="lists_make_default_view">Make this the default for everyone</string>
 </resources>
