@@ -39,7 +39,8 @@ acquire --pid <your claude pid> --harness claude-code` (not `$$` — that pid is
 ## Approvals
 
 **Always ask before:** publishing to Google Play, signing a release with a real key, deleting files.
-**Autonomous:** analysis, builds, tests, implementation, commits, docs, pushing `main` (a push
-publishes nothing to users).
+**Autonomous:** analysis, builds, tests, implementation, commits, docs, pushing a branch and opening
+its PR (a push publishes nothing to users). `main` takes no direct push (ruleset `socket_gate`,
+2026-11-27): everything lands through a PR that someone else merges.
 
 *This file is for Codex. Claude Code reads [CLAUDE.md](./CLAUDE.md) (same content).*

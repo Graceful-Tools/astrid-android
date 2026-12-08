@@ -70,7 +70,8 @@ answer a prompt); by hand the loop uses `acceptEdits`. Re-run `install.sh` after
    the working-tree lock (astrid-web `scripts/fixall-session.ts`, keyed to this checkout);
    stand down while anyone works this Mac (`fixall-pause.ts yield` — an interactive session's lock
    in any repo, or `npm run fixall:pause` in astrid-web); dirty tree, unmerged branch, or unpushed
-   commits on `main`; a dirty `../astrid-core`; a 5-minute load average over cores × 4.
+   commits on `main` (commits on `main` that a pushed branch already holds are not: `main` is reset to
+   `origin/main`); a dirty `../astrid-core`; a 5-minute load average over cores × 4.
    Three skips in a row are reported **once**, as a comment on the top Ready task.
 2. Fast-forward `main`; restart if the loop itself changed.
 3. Release Doing claims idle for 3 hours (`release-stuck-doing.ts --list <board>`).
