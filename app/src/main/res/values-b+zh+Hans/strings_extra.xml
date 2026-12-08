@@ -207,4 +207,5 @@
     <string name="board_card_attention_agent_stalled">代理未完成就停止了 · %1$s</string>
     <string name="board_card_attention_agent_wake_capped">代理不断互相唤醒 · %1$s</string>
     <string name="project_goals_counts">目标:%1$d · 护栏:%2$d</string>
+    <string name="lists_make_default_view">设为所有人的默认视图</string>
 </resources>

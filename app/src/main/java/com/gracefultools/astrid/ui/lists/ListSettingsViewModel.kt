@@ -32,8 +32,9 @@ import kotlinx.serialization.json.put
 data class BoardFailure(val creating: Boolean, val message: String)
 
 /**
- * iOS ListSettingsModal's tabs. Insights is for everyone who can see the list (saved filters never
- * reach this screen); Admin only for those who may manage it.
+ * iOS ListSettingsModal's tabs. Insights is for everyone who can see the list (saved filters reach
+ * this screen too since ADEV-699, so people can be added to them); Admin only for those who may
+ * manage it.
  */
 enum class ListSettingsTab { FILTERS, MEMBERS, INSIGHTS, ADMIN }
 
