@@ -24,10 +24,12 @@
 // still stands, so the shim stays.
 //
 // Do not "simplify" this away by pointing launchd straight at the shell script.
-import { spawnSync } from 'node:child_process'
+//
+// It also chains runs: after a run that did work it starts the next one at once instead of
+// leaving the machine idle until the next tick. See scripts/lib/fixall-chain.mjs.
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { runChain } from './lib/fixall-chain.mjs'
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'fixall-loop.sh')
-const { status } = spawnSync('/bin/zsh', ['-l', script, ...process.argv.slice(2)], { stdio: 'inherit' })
-process.exit(status ?? 1)
+process.exitCode = await runChain({ command: '/bin/zsh', args: ['-l', script, ...process.argv.slice(2)] })
