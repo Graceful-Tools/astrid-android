@@ -345,6 +345,17 @@ run
 last_is "RESULT: SKIPPED — main has 1 commit(s) origin/main lacks" "unpushed commits on main are work in progress"
 sgit reset -q --hard origin/main
 
+# main refuses direct pushes (ruleset socket_gate), so a run that fast-forwarded main before the
+# push was refused leaves commits on main that also went out on its PR branch. Those are safe on
+# origin: reset main instead of skipping every tick (2026-12-08: ADEV-699 stalled the loop 3½ hours).
+clean; sgit checkout -q -b agent/claude-code/pushed-pr; echo z > "$REPO/z.txt"; sgit add z.txt; sgit commit -q -m "pushed to a PR branch"
+sgit push -q origin agent/claude-code/pushed-pr 2>/dev/null; sgit checkout -q main; sgit merge -q --ff-only agent/claude-code/pushed-pr
+run
+last_is "RESULT: OK" "commits on main that are already on a pushed branch are no reason to skip"
+if [ "$(sgit rev-parse main)" = "$(sgit rev-parse origin/main)" ] && echo "$OUT" | grep -qF "already on origin/agent/claude-code/pushed-pr"; then ok
+else bad "…main is reset to origin/main, saying which branch keeps the commits" "$OUT"; fi
+sgit reset -q --hard origin/main; sgit branch -q -D agent/claude-code/pushed-pr
+
 # ── The core ────────────────────────────────────────────────────────────────
 clean; echo dirty > "$CORE_DIR/core-wip.txt"
 run

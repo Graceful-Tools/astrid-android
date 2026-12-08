@@ -250,7 +250,18 @@ $(echo "$DIRTY" | head -20)
     git -c core.fsmonitor=false fetch -q origin main 2>/dev/null
     AHEAD=$(git rev-list --count origin/main..HEAD 2>/dev/null)
     if [ -n "$AHEAD" ] && [ "$AHEAD" -gt 0 ]; then
-      skip_tracked "main has $AHEAD commit(s) origin/main lacks — someone's work in progress"
+      # main takes no direct push (ruleset socket_gate, 2026-11-27), so a run that fast-forwarded
+      # main before its push was refused leaves commits here that also went out on its PR branch.
+      # Those are safe on origin, so main goes back to origin/main instead of every tick skipping
+      # (2026-12-08: ADEV-699's run stalled the loop 3½ hours). Commits on no pushed branch are
+      # still someone's work in progress.
+      git -c core.fsmonitor=false fetch -q origin 2>/dev/null
+      KEEPER=$(git branch -r --contains HEAD 2>/dev/null | grep -v -e ' -> ' -e '^ *origin/main$' | head -1 | tr -d ' ')
+      if [ -n "$KEEPER" ] && git reset -q --keep origin/main; then
+        echo "  main had $AHEAD commit(s) already on $KEEPER — reset main to origin/main"
+      else
+        skip_tracked "main has $AHEAD commit(s) origin/main lacks — someone's work in progress"
+      fi
     fi
   fi
   GUARDS_CONFIRMED_CLEAN=1

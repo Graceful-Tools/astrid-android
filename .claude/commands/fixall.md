@@ -14,7 +14,12 @@ each task. Everything in [fixstuff.md](./fixstuff.md) → *What is different her
   resumes a handback (`attention.tasks[].resume`) is claimed with `claim-fixall-task.ts <taskId>
   resume <commentWatermark> --agent claude --list <id> --resume-context '<resume JSON>'`
   (FIXALL_WORKFLOW.md → *A human reply resumes an explicit handback*).
-- **Done = merged to `main` with `npm run predeploy` green on the merged tree.** Push once, at the
-  end of the run, and say "on main", never "shipped".
+- **Done = merged to `main` with `npm run predeploy` green on the merged tree.** Say "on main",
+  never "shipped".
+- **`main` takes no direct push** since 2026-11-27 (ruleset `socket_gate`: its required check runs on
+  pull requests only, so `git push origin main` fails with GH013). Work each task on a branch,
+  `agent/claude-code/<TASK-ID>-<slug>`, and never commit to or fast-forward local `main`. Push the
+  branch once, at the end of the run, and leave the task in Doing with `AWAITING-DEPLOY: <sha>`: the
+  loop opens the PR (`open-fixall-prs.ts`). Someone else merges it; never merge your own PR.
 - **Always ask before:** a Play upload, signing with the real key, deleting files.
 - If every Ready task is blocked and the inbox is empty, say so and stop.
