@@ -94,6 +94,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -185,6 +186,7 @@ fun TaskListScreen(
                 title, titleSuffix, onMenu, viewMode, hasBoard, includesMessages, onViewMode, onFilter, onListSettings,
                 showsRotator = !featured, onCopyList = onCopyList, copyingList = state.copyingList,
                 boardFullScreen = boardFullScreen, onToggleBoardFullScreen = onToggleBoardFullScreen,
+                filtersOn = state.filtersOn,
             )
             when (viewMode) {
                 ViewMode.BOARD -> Box(Modifier.weight(1f)) { board() }
@@ -244,6 +246,7 @@ private fun ListHeader(
     copyingList: Boolean = false,
     boardFullScreen: Boolean? = null,
     onToggleBoardFullScreen: () -> Unit = {},
+    filtersOn: Boolean = false,
 ) {
     val colors = AstridTheme.colors
     val openSidebar = stringResource(R.string.navigation_open_sidebar)
@@ -298,19 +301,32 @@ private fun ListHeader(
             HeaderButton(
                 if (boardFullScreen) Icons.Outlined.CloseFullscreen else Icons.Outlined.OpenInFull,
                 stringResource(if (boardFullScreen) R.string.board_exit_full_screen else R.string.board_full_screen),
-                onToggleBoardFullScreen,
+                onClick = onToggleBoardFullScreen,
             )
         }
-        if (onFilter != null) HeaderButton(Icons.Outlined.FilterList, stringResource(R.string.my_tasks_filters_title), onFilter)
-        else if (onListSettings != null) HeaderButton(Icons.Outlined.Settings, stringResource(R.string.lists_list_settings), onListSettings)
+        // ADEV-739: the trailing button, shared by the list and the board, says when filters are on —
+        // tinted accent and heard as "Filtered" (Windows ADEV-704; the word is the core's filter.button.active).
+        val filtered = if (filtersOn) stringResource(R.string.core_filter_button_active) else null
+        if (onFilter != null) HeaderButton(Icons.Outlined.FilterList, stringResource(R.string.my_tasks_filters_title), filtered, "filtersButton", onFilter)
+        else if (onListSettings != null) HeaderButton(Icons.Outlined.Settings, stringResource(R.string.lists_list_settings), filtered, "listSettingsButton", onListSettings)
     }
 }
 
 @Composable
-private fun HeaderButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+private fun HeaderButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    /** A state to show and say (ADEV-739): accent tint, read after the label. Null is the plain button. */
+    stateWords: String? = null,
+    tag: String? = null,
+    onClick: () -> Unit,
+) {
+    val colors = AstridTheme.colors
     Icon(
-        icon, label, tint = AstridTheme.colors.textPrimary,
-        modifier = Modifier.padding(start = Spacing.s8).size(CircleSize.sm).clip(CircleShape).clickable(onClick = onClick).padding(Gap.s5),
+        icon, label, tint = if (stateWords != null) colors.accentInk else colors.textPrimary,
+        modifier = Modifier.padding(start = Spacing.s8).size(CircleSize.sm).clip(CircleShape).clickable(onClick = onClick).padding(Gap.s5)
+            .then(if (stateWords != null) Modifier.semantics { stateDescription = stateWords } else Modifier)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
     )
 }
 

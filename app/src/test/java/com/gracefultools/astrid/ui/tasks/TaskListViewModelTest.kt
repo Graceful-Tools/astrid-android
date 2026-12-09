@@ -106,6 +106,78 @@ class TaskListViewModelTest {
 
     private fun FakeCore.reads() = kinds().count { it == "rowsForList" }
 
+    private fun filterOptions(listId: String, on: Boolean) = """{"listId":"$listId","isFiltered":$on,"groups":[]}"""
+
+    @Test
+    fun `ADEV-739 the header says filters are on when the core's filterOptions says the list is filtered`() = runTest {
+        val core = FakeCore().apply {
+            answer("rowsForList", rows)
+            answer("filterOptions", filterOptions("l1", on = true))
+        }
+        val vm = vm(core)
+        vm.open("l1")
+        assertTrue(vm.state.value.filtersOn)
+        assertEquals(JsonPrimitive("l1"), core.last("filterOptions")!!["listId"])
+    }
+
+    @Test
+    fun `ADEV-739 an unfiltered list carries no mark, and a list that cannot answer carries none either`() = runTest {
+        val core = FakeCore().apply {
+            answer("rowsForList", rows)
+            answer("filterOptions", filterOptions("l1", on = false))
+        }
+        val vm = vm(core)
+        vm.open("l1")
+        assertFalse(vm.state.value.filtersOn)
+        core.answer("filterOptions") { throw CoreFailure(FailureKind.REFUSED, "no such list") }
+        vm.open("l2")
+        assertFalse(vm.state.value.filtersOn)
+    }
+
+    @Test
+    fun `ADEV-739 coming back from list settings re-reads the mark, because a local setFilter raises no change`() = runTest {
+        val core = FakeCore().apply {
+            answer("rowsForList", rows)
+            answer("filterOptions", filterOptions("l1", on = false))
+        }
+        val vm = vm(core)
+        vm.open("l1")
+        core.answer("filterOptions", filterOptions("l1", on = true))
+        vm.refreshFilterMark()
+        assertTrue(vm.state.value.filtersOn)
+        // …and cleared again
+        core.answer("filterOptions", filterOptions("l1", on = false))
+        vm.refreshFilterMark()
+        assertFalse(vm.state.value.filtersOn)
+    }
+
+    @Test
+    fun `ADEV-739 a list change re-reads the mark, as when the list's default view is set elsewhere`() = runTest {
+        val core = FakeCore().apply {
+            answer("rowsForList", rows)
+            answer("filterOptions", filterOptions("l1", on = false))
+        }
+        val vm = vm(core)
+        vm.open("l1")
+        core.answer("filterOptions", filterOptions("l1", on = true))
+        core.emit("list", """{"change":"list","id":"l1"}""")
+        assertTrue(vm.state.value.filtersOn)
+    }
+
+    @Test
+    fun `ADEV-739 opening another list drops the last list's mark at once`() = runTest {
+        val core = FakeCore().apply {
+            answer("rowsForList", rows)
+            answer("filterOptions", filterOptions("l1", on = true))
+        }
+        val vm = vm(core)
+        vm.open("l1")
+        assertTrue(vm.state.value.filtersOn)
+        core.answer("filterOptions", "null")
+        vm.open("l2")
+        assertFalse(vm.state.value.filtersOn)
+    }
+
     @Test
     fun `AATD-113 a task change in another list reads nothing`() = runTest {
         val core = FakeCore().apply { answer("rowsForList", rows) }
