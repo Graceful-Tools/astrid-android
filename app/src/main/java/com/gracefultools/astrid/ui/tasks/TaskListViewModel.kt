@@ -1,6 +1,7 @@
 package com.gracefultools.astrid.ui.tasks
 
 import com.gracefultools.astrid.core.touchesList
+import com.gracefultools.astrid.core.ChangeKind
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.CoreJson
@@ -43,6 +44,11 @@ data class TaskListState(
     val copyingList: Boolean = false,
     /** iOS lists.copy_failed: "Couldn't copy that list. Please try again." */
     val copyListFailed: Boolean = false,
+    /**
+     * The open list's filters narrow it (core `filterOptions.isFiltered`, ADEV-739): the header's
+     * button, shared by the list and the board, says so — as Windows' Filters button does (ADEV-704).
+     */
+    val filtersOn: Boolean = false,
 )
 
 /** The core's answer for a new task's starting priority and assignee, and who may be chosen. */
@@ -74,6 +80,7 @@ class TaskListViewModel(
             core.changes.collect { change ->
                 val open = _state.value
                 if (open.listId != null && change.touchesList(open.listId, open.isVirtual)) reload()
+                else if (open.listId != null && change.kind == ChangeKind.LIST) refreshFilterMark()
             }
         }
     }
@@ -148,6 +155,26 @@ class TaskListViewModel(
         } catch (failure: CoreFailure) {
             if (mine == generation) _state.update { it.copy(loading = false, error = failure.shown()) }
         }
+        readFilterMark()
+    }
+
+    /**
+     * Re-read whether the open list is filtered (ADEV-739). Call it when the list is back on screen:
+     * a filter chosen in List Settings is a local `setFilter`, which raises no change until it is
+     * delivered — the same reason the board re-reads (ADEV-703).
+     */
+    fun refreshFilterMark() = work { readFilterMark() }
+
+    private suspend fun readFilterMark() {
+        val open = _state.value
+        val listId = open.listId ?: return
+        // A featured list is someone else's, never cached: it has no filters of the reader's.
+        if (open.featured) return
+        val mine = generation
+        val on = runCatching {
+            (core.run(command("filterOptions", "listId" to listId)) as? JsonObject)?.get("isFiltered")?.let { it as? JsonPrimitive }?.contentOrNull == "true"
+        }.getOrDefault(false)
+        if (mine == generation) _state.update { it.copy(filtersOn = on) }
     }
 
     /** The next page, when the list is scrolled near its end. */
