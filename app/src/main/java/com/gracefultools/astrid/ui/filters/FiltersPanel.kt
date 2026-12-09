@@ -117,13 +117,13 @@ private fun ChoiceRow(group: FilterGroup, onPick: (String, String) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(coreLabel(group.titleKey), style = TextStyles.body, color = colors.textPrimary, modifier = Modifier.weight(1f))
-            Text(current?.let { coreLabel(it.titleKey) } ?: "", style = TextStyles.body, color = colors.textSecondary)
+            Text(current?.label(androidx.compose.ui.platform.LocalContext.current) ?: "", style = TextStyles.body, color = colors.textSecondary)
             Icon(Icons.Filled.UnfoldMore, null, tint = colors.textMuted, modifier = Modifier.size(IconSize.md))
         }
         DropdownMenu(open, onDismissRequest = { open = false }) {
             group.picks.forEach { pick ->
                 DropdownMenuItem(
-                    text = { Text(coreLabel(pick.titleKey)) },
+                    text = { Text(pick.label(androidx.compose.ui.platform.LocalContext.current)) },
                     trailingIcon = { if (pick.isSelected) Icon(Icons.Filled.Check, null, tint = colors.accentInk) },
                     onClick = { open = false; onPick(pick.field, pick.value) },
                 )

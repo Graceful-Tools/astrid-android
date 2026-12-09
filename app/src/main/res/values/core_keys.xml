@@ -72,6 +72,8 @@
     <string name="core_filter_lists_in_a_list" formatted="false">In a list</string>
     <string name="core_filter_lists_not_in_a_list" formatted="false">Not in a list</string>
     <string name="core_filter_lists_public" formatted="false">In a public list</string>
+    <string name="core_filter_lists_also_in" formatted="false">Also in %1$s</string>
+    <string name="core_filter_lists_also_in_unavailable" formatted="false">Also in a list you can\'t see</string>
     <string name="core_reminder_toast_complete" formatted="false">Complete</string>
     <string name="core_reminder_toast_snooze" formatted="false">Snooze %1$s min</string>
 </resources>

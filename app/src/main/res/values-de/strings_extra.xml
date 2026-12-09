@@ -138,6 +138,8 @@
     <string name="core_filter_lists_in_a_list" formatted="false">In einer Liste</string>
     <string name="core_filter_lists_not_in_a_list" formatted="false">In keiner Liste</string>
     <string name="core_filter_lists_public" formatted="false">In einer öffentlichen Liste</string>
+    <string name="core_filter_lists_also_in" formatted="false">Auch in %1$s</string>
+    <string name="core_filter_lists_also_in_unavailable" formatted="false">Auch in einer Liste, die du nicht sehen kannst</string>
     <string name="core_reminder_toast_snooze" formatted="false">%1$s Min. schlummern</string>
     <string name="tasks_complete_a11y">%1$s erledigen</string>
     <!-- iOS update.available_body without its first sentence: Play gives no version name (AATD-67). -->
