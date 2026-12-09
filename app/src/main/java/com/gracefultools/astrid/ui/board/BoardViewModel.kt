@@ -50,7 +50,9 @@ class BoardViewModel(private val core: Core, dispatcher: CoroutineDispatcher = D
     }
 
     fun open(listId: String, isVirtual: Boolean = false) {
-        if (_state.value.listId == listId) return
+        // Back on screen, the same board re-reads without blanking (ADEV-703): it follows the list's
+        // view (core D76), and a filter chosen in list settings raises no change until it is delivered.
+        if (_state.value.listId == listId) { reload(); return }
         _state.value = BoardState(listId = listId, isVirtual = isVirtual)
         reload()
         if (!isVirtual) loadGoals()

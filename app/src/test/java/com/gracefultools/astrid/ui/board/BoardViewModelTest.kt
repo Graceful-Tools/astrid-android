@@ -39,6 +39,36 @@ class BoardViewModelTest {
     }
 
     @Test
+    fun `ADEV-703 coming back to the same board re-reads it, so a filter chosen in list settings shows`() = runTest {
+        // The core's board follows the list's view (D76), and a local setFilter raises no change:
+        // the board must re-read when it is back on screen, without blanking what it drew.
+        val core = FakeCore().apply { answer("board", board) }
+        val vm = BoardViewModel(core, UnconfinedTestDispatcher())
+        vm.open("l1")
+        fun reads() = core.kinds().count { it == "board" }
+        val before = reads()
+        val narrowed = """{"projectId":"p1","listId":"l1","columns":[
+            {"id":"todo","name":"To do","kind":"status","total":0,"cards":[]},
+            {"id":"doing","name":"Doing","kind":"status","total":0,"cards":[]}]}"""
+        core.answer("board", narrowed)
+        vm.open("l1")
+        assertEquals(before + 1, reads())
+        assertEquals(0, vm.state.value.board!!.columns[0].total)
+        assertEquals(emptyList<String>(), vm.state.value.board!!.columns[0].cards.map { it.id })
+    }
+
+    @Test
+    fun `ADEV-703 a list change to the board's list re-reads it, as when its default view is set elsewhere`() = runTest {
+        val core = FakeCore().apply { answer("board", board) }
+        val vm = BoardViewModel(core, UnconfinedTestDispatcher())
+        vm.open("l1")
+        fun reads() = core.kinds().count { it == "board" }
+        val before = reads()
+        core.emit("list", """{"change":"list","id":"l1"}""")
+        assertEquals(before + 1, reads())
+    }
+
+    @Test
     fun `AATD-12 Move to sends moveTaskToColumn for this board's list`() = runTest {
         val core = FakeCore().apply { answer("board", board) }
         val vm = BoardViewModel(core, UnconfinedTestDispatcher())

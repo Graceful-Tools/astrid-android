@@ -14,7 +14,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class FilterPick(val field: String = "", val value: String = "", val titleKey: String = "", val isSelected: Boolean = false)
+data class FilterPick(
+    val field: String = "",
+    val value: String = "",
+    val titleKey: String = "",
+    val isSelected: Boolean = false,
+    /** Core D77 (ADEV-736): the list's name an "Also in {list}" pick puts in its key; absent elsewhere. */
+    val title: String? = null,
+) {
+    /** What the pick says: its key's words, with the list's name when it carries one (ADEV-703). */
+    fun label(context: android.content.Context): String =
+        title?.let { com.gracefultools.astrid.ui.common.CoreLabels.resolve(context, titleKey, it) }
+            ?: com.gracefultools.astrid.ui.common.CoreLabels.resolve(context, titleKey)
+}
 
 @Serializable
 data class FilterGroup(val field: String = "", val titleKey: String = "", val picks: List<FilterPick> = emptyList())
