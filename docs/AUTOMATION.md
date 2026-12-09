@@ -1,21 +1,30 @@
 # Automation — the scheduled /fixall loop
 
-`/fixall` on the **Astrid Android To-do** board runs unattended on the dev Mac, as the iOS and web
-loops do. Assigning a task to Claude Agent starts nothing by itself (Astrid's polling mode calls out
-to no one), so a LaunchAgent polls.
+**The Windows PC works the Astrid Android To-do board**, through its scheduled loop's spill
+(astrid-windows `c33957a`, since 2026-12-06; ADEV-674, PR #11). Assigning a task to Claude Agent
+starts nothing by itself (Astrid's polling mode calls out to no one); the PC's loop takes Android
+Ready work when its own board is idle and the task's needs fit the PC. That loop's docs live in
+astrid-windows.
+
+**The Mac no longer runs Android `/fixall`.** Jon decided on 2026-10-24 (AATD-79) that the Mac is for
+astrid-ios only, and on 2026-12-06 chose the Windows PC over the cloud plan below. The Mac's
+LaunchAgent `cc.astrid.fixall-android` was unloaded on 2026-12-09 (ADEV-729) and its plist moved to
+`~/Library/LaunchAgents/disabled/`, kept so it can be restored. The rest of this file describes
+`scripts/fixall-loop.sh`, which still works for a one-off pass by hand on any Mac. Do not reinstall
+the LaunchAgent: two pollers on one board is what ADEV-729 removed.
 
 | | |
 |---|---|
-| Label | `cc.astrid.fixall-android` |
-| When | `:10` and `:40` (iOS runs `:00`/`:30`, web `:20`/`:50`) |
+| Label (retired) | `cc.astrid.fixall-android` |
+| When it ran | `:10` and `:40` (iOS runs `:00`/`:30`, web `:20`/`:50`) |
 | What | `scripts/run-fixall-loop.mjs` (node shim, for TCC) → `scripts/fixall-loop.sh` → `claude -p /fixall` |
 | Log | `~/Library/Logs/astrid-fixall-android.log` — every tick ends in one `RESULT: OK/SKIPPED/FAILED` line |
 | Runs on | the Claude Code CLI subscription; no API key anywhere in the path |
 
-## Moving to the cloud (AATD-80)
+## The cloud plan (AATD-80): dropped
 
-Jon decided on 2026-10-24 (AATD-79) that the Android board is worked from the cloud and the Mac is
-for astrid-ios only. The pieces are in place; the switch is not made yet:
+Not pursued: on 2026-12-06 Jon chose the Windows PC instead. The pieces below are still in the repo
+but nothing schedules them:
 
 | | |
 |---|---|
@@ -30,7 +39,8 @@ they do on the Mac. It ends at a PR, never a merge. The task waits in `Waiting` 
 `BLOCKED-ON: <PR> merged to main` until it lands. It cannot push to astrid-core, so a core fix is
 handed back.
 
-**What a person has to do, in order:**
+**What a person would have had to do, in order** (kept for reference; step 3's retirement happened
+without the cloud switch):
 
 1. In this checkout, write `.env.cloud` (git-ignored) with `CLAUDE_CODE_OAUTH_TOKEN` (from
    `claude setup-token`), `ASTRID_OAUTH_CLIENT_ID` / `ASTRID_OAUTH_CLIENT_SECRET` (the pair in
@@ -43,7 +53,8 @@ handed back.
 
 ## Install, inspect, uninstall
 
-Always from the **main checkout** (`~/mycode/astrid-android`), never a worktree: the loop works the
+Retired on the Mac (see the top of this file); the commands stay for a by-hand pass and for the
+record. Always from the **main checkout** (`~/mycode/astrid-android`), never a worktree: the loop works the
 checkout it is installed from.
 
 ```bash
