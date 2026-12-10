@@ -8,4 +8,8 @@
 # 2026-12-08, raised 11.21 -> 11.25 MB (ADEV-703): the pin moved db7ae1f -> 823cd61, bringing the board
 # following the list's view (D76), the "Also in <list>" picks (D77), the working label and commentId.
 # Measured 11,246,232 bytes (+58 KB over AATD-99's measure, across many pins).
-arm64-v8a=11250000
+# 2026-12-09, raised 11.25 -> 11.50 MB (ADEV-712): the pin moved 823cd61 -> f8a0225 (34 core commits),
+# bringing the project view rule and its app commands (D78, ADEV-709/782/786), bulk selection
+# (ADEV-696), the comment attach menu (ADEV-755) and the saved project view (ADEV-766).
+# Measured 11,490,456 bytes (+244 KB).
+arm64-v8a=11500000
