@@ -112,6 +112,15 @@ answer a prompt); by hand the loop uses `acceptEdits`. Re-run `install.sh` after
 
 The loop still does not post to list chat. What it has to say goes on a task.
 
+**Finished work goes to Testing, never to Done** (Jon, 2026-12-10; the rule is astrid-web's
+`docs/FIXALL_WORKFLOW.md` → *Work on `main` moves to Testing; only a person moves it to Done*, web
+ADEV-783, here ADEV-789). Nothing in this repo moves a task out of Doing. The run hands off with
+`AWAITING-MERGE: Graceful-Tools/astrid-android#<n> <sha>`; astrid-web's ship bot
+(`land-and-deploy.ts --merge-repo`) merges the PR, reports it once and moves the task to Testing,
+which also wakes the tasks waiting on it. A person moves it to Done. The after-run release in step 7
+touches Doing only, so it leaves a Testing task alone. `scripts/test-land-to-testing.sh` (in
+predeploy) fails if a script or adapter here starts completing tasks.
+
 No astrid MCP server is registered for this repo in `~/.claude.json`, so unattended runs read the
 board through astrid-web's OAuth scripts (the documented fallback). Registering the server for
 `~/mycode/astrid-android` would give runs the `mcp__astrid__*` tools.

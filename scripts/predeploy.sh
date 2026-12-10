@@ -45,6 +45,8 @@ scripts/test-make-brand-variant.sh
 scripts/test-check-native-size.sh
 # Every resolved version is locked and checksummed (ADEV-352); Gradle enforces it on every build.
 scripts/test-dependency-locks.sh
+# Landed work moves to Testing and only a person moves it to Done (ADEV-789): nothing here completes a task.
+scripts/test-land-to-testing.sh
 # brands/acme is generated from astrid-web's acme profile: stale when that profile has moved on.
 web="${ASTRID_WEB_DIR:-../astrid-web}"
 if [[ -f "$web/brands/acme.brand.json" ]]; then

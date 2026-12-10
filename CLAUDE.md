@@ -28,7 +28,10 @@ scripts/build-core.sh --core ../astrid-core   # build against a local core check
 `/fixstuff` (interactive) and `/fixall` (the Ready queue) — `.claude/commands/`. The
 **Astrid Android To-do** board (`85eef4ce-3d4d-4072-9ca7-bd631ca815b1`, key AATD). Per-task
 process is astrid-web `docs/FIXALL_WORKFLOW.md`: strategy comment → RED-GREEN-refactor → gate →
-completion report → complete. Use `listIds` (not `listId`) and the `X-OAuth-Token` header.
+completion report → `AWAITING-MERGE`, left in Doing. Once the PR merges, the ship bot moves the
+task to **Testing**; only a person moves it to Done (FIXALL_WORKFLOW.md → *Work on `main` moves to
+Testing*, Jon 2026-12-10, ADEV-789), so an agent never completes one. Use `listIds` (not `listId`)
+and the `X-OAuth-Token` header.
 
 `/fixall` also runs unattended at `:10`/`:40` (LaunchAgent `cc.astrid.fixall-android`,
 `scripts/fixall-loop.sh`) — install, inspect and uninstall in [docs/AUTOMATION.md](docs/AUTOMATION.md).
