@@ -210,4 +210,6 @@
     <string name="board_card_attention_agent_wake_capped">Gli agenti continuavano a svegliarsi a vicenda · %1$s</string>
     <string name="project_goals_counts">Obiettivi: %1$d · Vincoli: %2$d</string>
     <string name="lists_make_default_view">Imposta come predefinito per tutti</string>
+    <string name="navigation_projects">Progetti</string>
+    <string name="core_sort_list">Raggruppato per elenco</string>
 </resources>

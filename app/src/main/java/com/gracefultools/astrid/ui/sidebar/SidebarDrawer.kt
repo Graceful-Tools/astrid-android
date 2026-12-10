@@ -37,6 +37,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.outlined.FilterList
@@ -104,9 +108,14 @@ fun SidebarDrawer(
     onSelectPublic: (com.gracefultools.astrid.ui.publiclists.PublicListSummary) -> Unit = {},
     /** "See all … lists →": the Featured Lists browser. */
     onSeeAllPublic: () -> Unit = {},
+    /** A project's name: its project view (ADEV-712). */
+    onSelectProject: (SidebarProject) -> Unit = {},
 ) {
     val colors = AstridTheme.colors
     val addingFallback = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // Which projects show their lists, by id: the rows are rebuilt on every sidebar read, so an
+    // expansion kept on a row would fold up under the reader whenever anything synced.
+    val expanded = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(setOf<String>()) }
     val width = (LocalConfiguration.current.screenWidthDp * 0.85f).dp.coerceAtMost(PaneWidth.sidebarMax)
     ModalDrawerSheet(
         drawerContainerColor = colors.bgPrimary, drawerShape = RectangleShape,
@@ -132,6 +141,31 @@ fun SidebarDrawer(
                     itemsIndexed(state.lists, key = { _, it -> "l" + it.id }) { index, list ->
                         Group(if (index == state.lists.lastIndex) Position.Last else Position.Middle) {
                             Entry(list, state.selectedId == list.id, state.counts[list.id], state.images[list.id], state.showListImages, { onSelect(list) }, { onToggleFavorite(list) })
+                        }
+                    }
+                    // The core's Projects section (AWTD-1681): none when it draws none. A project's
+                    // name opens its project view; the chevron shows its lists (spec rule 10).
+                    if (state.projects.isNotEmpty()) {
+                        item { Section(stringResource(R.string.navigation_projects)) }
+                        state.projects.forEachIndexed { index, project ->
+                            val open = project.id in expanded.value
+                            val last = index == state.projects.lastIndex
+                            item(key = "p" + project.id) {
+                                Group(Position.of(index, state.projects.size).takeIf { !open || project.lists.isEmpty() } ?: if (index == 0) Position.First else Position.Middle) {
+                                    ProjectEntry(
+                                        project, selected = state.selectedProjectId == project.id, open = open,
+                                        onOpen = { onSelectProject(project) },
+                                        onToggle = { expanded.value = if (open) expanded.value - project.id else expanded.value + project.id },
+                                    )
+                                }
+                            }
+                            if (open) itemsIndexed(project.lists, key = { _, it -> "p" + project.id + ":" + it.id }) { at, list ->
+                                Group(if (last && at == project.lists.lastIndex) Position.Last else Position.Middle) {
+                                    Box(Modifier.padding(start = Spacing.s16)) {
+                                        Entry(list, state.selectedProjectId == null && state.selectedId == list.id, state.counts[list.id], state.images[list.id], state.showListImages, { onSelect(list) }, null)
+                                    }
+                                }
+                            }
                         }
                     }
                     publicSection(
@@ -331,6 +365,34 @@ private fun Entry(list: ListSummary, selected: Boolean, count: Int?, image: Stri
             "SHARED" -> Icon(Icons.Filled.People, stringResource(R.string.lists_privacy_shared), tint = AstridTheme.colors.successInk, modifier = Modifier.size(IconSize.chip))
         }
         CountCapsule(count ?: list.taskCount ?: 0)
+    }
+}
+
+/**
+ * A project in the Projects section (ADEV-712): its colour, its name (which opens the project view)
+ * and a chevron that shows or hides its lists. TalkBack hears the chevron as expanded or collapsed.
+ */
+@Composable
+private fun ProjectEntry(project: SidebarProject, selected: Boolean, open: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) {
+    val colors = AstridTheme.colors
+    val listsLabel = stringResource(R.string.navigation_lists)
+    RowShell(selected, "sidebar:project:${project.id}", onOpen) {
+        Box(Modifier.width(LogoColumn), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(DotSize.accent).clip(CircleShape).background(parseColor(project.color)))
+        }
+        Text(project.name, style = TextStyles.body, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (project.lists.isNotEmpty()) {
+            Icon(
+                if (open) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.textMuted,
+                modifier = Modifier.size(IconSize.tab).clip(CircleShape)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
+                    .testTag("sidebar:project-toggle:${project.id}")
+                    .semantics {
+                        contentDescription = listsLabel
+                        if (open) collapse { onToggle(); true } else expand { onToggle(); true }
+                    },
+            )
+        }
     }
 }
 

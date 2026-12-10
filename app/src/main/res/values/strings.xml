@@ -1070,4 +1070,6 @@
     <string name="agents_connections_works_as_agent_description">Its actions show as this agent, and the connection is filed on the agent.</string>
     <!-- ADEV-699: the list default view's one control (core ADEV-694), in Sort & Filters. -->
     <string name="lists_make_default_view">Make this the default for everyone</string>
+    <!-- ADEV-712: the sidebar's Projects section (core AWTD-1681); a project opens as its project view. -->
+    <string name="navigation_projects">Projects</string>
 </resources>

@@ -35,7 +35,13 @@ data class SidebarState(
     val publicLists: List<com.gracefultools.astrid.ui.publiclists.PublicListSummary> = emptyList(),
     /** A public list being viewed from the featured sections or the browser (iOS isViewingFromFeatured). */
     val featured: com.gracefultools.astrid.ui.publiclists.PublicListSummary? = null,
+    /** The core's Projects section (AWTD-1681): empty when it draws none (no Project Mode, no projects). */
+    val projects: List<SidebarProject> = emptyList(),
+    /** The project opened as a project view (ADEV-712); null while a list is open. */
+    val selectedProjectId: String? = null,
 ) {
+    val selectedProject: SidebarProject? get() = selectedProjectId?.let { id -> projects.firstOrNull { it.id == id } }
+
     val selected: ListSummary? get() = (listOfNotNull(myTasks) + favorites + lists).firstOrNull { it.id == selectedId }
         ?: featured?.takeIf { it.id == selectedId }?.asListSummary()
 
@@ -56,6 +62,17 @@ data class SidebarState(
 data class SidebarSections(
     val myTasks: ListSummary? = null,
     val favorites: List<ListSummary> = emptyList(),
+    val lists: List<ListSummary> = emptyList(),
+    /** Null when the core draws no Projects section. */
+    val projects: List<SidebarProject>? = null,
+)
+
+/** One project in the sidebar (astrid-rules `rows::sidebar::SidebarProject`): its name opens the project view. */
+@Serializable
+data class SidebarProject(
+    val id: String = "",
+    val name: String = "",
+    val color: String = "#3b82f6",
     val lists: List<ListSummary> = emptyList(),
 )
 
@@ -86,6 +103,8 @@ class SidebarViewModel(
                         ?: everything.firstOrNull()?.id,
                     publicLists = old.publicLists,
                     featured = old.featured,
+                    projects = sections.projects.orEmpty(),
+                    selectedProjectId = old.selectedProjectId?.takeIf { id -> sections.projects.orEmpty().any { it.id == id } },
                     // iOS's ListTaskCount: the badge the core put on each entry, My Tasks the reader's own.
                     counts = (listOfNotNull(mine) + favorites + others)
                         .mapNotNull { list -> list.taskCount?.let { list.id to it } }.toMap(),
@@ -131,11 +150,14 @@ class SidebarViewModel(
         reload()
     }
 
-    fun select(id: String) = _state.update { it.copy(selectedId = id, featured = it.featured?.takeIf { f -> f.id == id }) }
+    fun select(id: String) = _state.update { it.copy(selectedId = id, featured = it.featured?.takeIf { f -> f.id == id }, selectedProjectId = null) }
+
+    /** A project's name in the sidebar: open its project view (ADEV-712, spec rule 10). */
+    fun selectProject(id: String) = _state.update { it.copy(selectedProjectId = id) }
 
     /** Open a public list from the featured sections or the browser (iOS isViewingFromFeatured). */
     fun selectFeatured(list: com.gracefultools.astrid.ui.publiclists.PublicListSummary) =
-        _state.update { it.copy(selectedId = list.id, featured = list) }
+        _state.update { it.copy(selectedId = list.id, featured = list, selectedProjectId = null) }
 
     /** A new private list, opened once made — iOS's "Add List". */
     fun create(name: String) = work {

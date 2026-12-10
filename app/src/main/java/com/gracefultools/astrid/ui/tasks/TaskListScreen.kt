@@ -202,7 +202,9 @@ fun TaskListScreen(
                         state.rows.isEmpty() -> EmptyState(emptyMessage)
                     }
                     val focus = LocalFocusManager.current
-                    RowDragArea(state, listState, onDrop, onDelete, onComplete, onOpenTask, selectedTaskId, focus)
+                    val sections = state.sections
+                    if (sections != null) SectionedRows(sections, listState, onDelete, onComplete, onOpenTask, selectedTaskId)
+                    else RowDragArea(state, listState, onDrop, onDelete, onComplete, onOpenTask, selectedTaskId, focus)
                 }
             }
             if (viewMode == ViewMode.LIST && canAdd) {
@@ -682,3 +684,46 @@ private fun Modifier.reportOrigin(onOrigin: (androidx.compose.ui.geometry.Offset
 
 /** The outdent arrow points left: KeyboardTab mirrored. */
 private fun Modifier.graphicsLayerRotate180() = this.then(Modifier.graphicsLayer { rotationZ = 180f })
+
+/**
+ * A project view's rows (ADEV-712): a section per list under its name when sorted by List, else one
+ * run with no head. A task in two lists is a row in each section, so keys carry the section. No drag
+ * here: a project has no order of its own, and reordering inside a section is a follow-up.
+ */
+@Composable
+private fun SectionedRows(
+    sections: List<RowSection>,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    onDelete: (TaskRow) -> Unit,
+    onComplete: (TaskRow) -> Unit,
+    onOpenTask: (String) -> Unit,
+    selectedTaskId: String?,
+) {
+    val colors = AstridTheme.colors
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(start = Spacing.s8, end = Spacing.s8, top = Spacing.s8, bottom = Spacing.s8),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s8),
+        modifier = Modifier.fillMaxSize().testTag("taskList"),
+    ) {
+        sections.forEachIndexed { at, section ->
+            section.title?.let { title ->
+                item(key = "section:$at:${section.listId}") {
+                    Text(
+                        title, style = TextStyles.headline, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = Spacing.s8).semantics { heading() },
+                    )
+                }
+            }
+            itemsIndexed(section.rows, key = { _, row -> "$at:${row.id}" }) { _, row ->
+                val face: @Composable () -> Unit = {
+                    TaskRowView(
+                        row, onLeading = { onComplete(row) }, onOpen = { onOpenTask(row.id) },
+                        isSelected = row.id == selectedTaskId, compact = selectedTaskId != null,
+                    )
+                }
+                if (row.action == "copy") face() else SwipeToDelete(onDelete = { onDelete(row) }) { face() }
+            }
+        }
+    }
+}

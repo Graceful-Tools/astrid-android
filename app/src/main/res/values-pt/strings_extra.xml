@@ -210,4 +210,6 @@
     <string name="board_card_attention_agent_wake_capped">Os agentes ficaram acordando uns aos outros · %1$s</string>
     <string name="project_goals_counts">Objetivos: %1$d · Limites: %2$d</string>
     <string name="lists_make_default_view">Definir como padrão para todos</string>
+    <string name="navigation_projects">Projetos</string>
+    <string name="core_sort_list">Agrupado por lista</string>
 </resources>
