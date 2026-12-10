@@ -210,4 +210,6 @@
     <string name="board_card_attention_agent_wake_capped">에이전트들이 서로를 계속 깨움 · %1$s</string>
     <string name="project_goals_counts">목표: %1$d · 가드레일: %2$d</string>
     <string name="lists_make_default_view">모두의 기본값으로 설정</string>
+    <string name="navigation_projects">프로젝트</string>
+    <string name="core_sort_list">목록별로 그룹화</string>
 </resources>

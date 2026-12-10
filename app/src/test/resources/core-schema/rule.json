@@ -45,6 +45,140 @@
         }
       ]
     },
+    "Action2": {
+      "description": "The actions that work on a whole selection. All of them already exist for one task.",
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "complete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "reopen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "setPriority",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "setDueDate",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "setAssignee",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "addToList",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "removeFromList",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Drop on a board column, or pick one from the menu. `waiting` is whether that column is\nWaiting; `names_condition` is whether the move itself carries a date or a blocker.",
+          "properties": {
+            "kind": {
+              "const": "moveToColumn",
+              "type": "string"
+            },
+            "namesCondition": {
+              "default": false,
+              "type": "boolean"
+            },
+            "waiting": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "close",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "delete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "AskInput": {
       "description": "Q1: everything [`ask`] reads.",
       "properties": {
@@ -290,6 +424,11 @@
     "Blocker": {
       "description": "One task this task waits on, and whether it is done.",
       "properties": {
+        "codeMerged": {
+          "default": false,
+          "description": "ADEV-775 (R9): the blocker's latest `AWAITING-DEPLOY` / `Awaiting build` / `AWAITING-MERGE`\nmarker names a sha that is on its repo's `main`. The server computes it; absent is `false`.",
+          "type": "boolean"
+        },
         "completed": {
           "default": false,
           "type": "boolean"
@@ -301,6 +440,22 @@
       "required": [
         "id"
       ],
+      "type": "object"
+    },
+    "Capabilities": {
+      "description": "What the platform can do.",
+      "properties": {
+        "camera": {
+          "default": false,
+          "description": "The device has a camera the app may open.",
+          "type": "boolean"
+        },
+        "photoLibrary": {
+          "default": false,
+          "description": "The platform has a photo library apart from its files (iOS).",
+          "type": "boolean"
+        }
+      },
       "type": "object"
     },
     "ColumnKind": {
@@ -622,6 +777,13 @@
         }
       ]
     },
+    "Direction2": {
+      "enum": [
+        "up",
+        "down"
+      ],
+      "type": "string"
+    },
     "DurationUnit": {
       "enum": [
         "hour",
@@ -809,6 +971,105 @@
         }
       },
       "type": "object"
+    },
+    "Gesture": {
+      "description": "One input that changes the selection.",
+      "oneOf": [
+        {
+          "description": "A plain click: back to one task.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "click",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Shift+click: the range from the anchor to `id`, over the displayed sequence.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "extend",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Shift+arrow: [`Gesture::Extend`] to the neighbour of the focus.",
+          "properties": {
+            "direction": {
+              "$ref": "#/$defs/Direction2"
+            },
+            "kind": {
+              "const": "step",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "direction"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Cmd/Ctrl+click: add `id`, or take it out.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "toggle",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Escape: back to the focused task alone.",
+          "properties": {
+            "kind": {
+              "const": "clear",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The view changed (a re-sort, a filter, a task moved away): drop what is no longer shown.",
+          "properties": {
+            "kind": {
+              "const": "refresh",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
     },
     "GoalDirection": {
       "description": "Which way a goal's metric is better. Serialises as web's `GoalMetric[\"direction\"]`.",
@@ -2312,6 +2573,36 @@
       ],
       "type": "object"
     },
+    "Selection": {
+      "description": "The selected tasks, and the two ends that matter.",
+      "properties": {
+        "anchor": {
+          "default": null,
+          "description": "Where the current range started. Shift-click and shift+arrow measure from here.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "focus": {
+          "default": null,
+          "description": "The task last selected: the one the detail pane keeps showing, and the end shift+arrow moves.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ids": {
+          "default": [],
+          "description": "The selected task ids, in the order the selection holds them: a range in displayed order,\na toggled task after the ones already there.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "SourceService": {
       "description": "A service a source may be connected to, as `/api/v1/capabilities` lists it.",
       "properties": {
@@ -2411,6 +2702,48 @@
       "required": [
         "mode",
         "now"
+      ],
+      "type": "object"
+    },
+    "Surface": {
+      "description": "Where the comment bar is.",
+      "oneOf": [
+        {
+          "const": "taskComment",
+          "description": "The comments under a task.",
+          "type": "string"
+        },
+        {
+          "const": "listChat",
+          "description": "A list's chat.",
+          "type": "string"
+        }
+      ]
+    },
+    "Target": {
+      "description": "What the shell knows about one selected task.",
+      "properties": {
+        "canEdit": {
+          "default": true,
+          "description": "Whether the person may edit it ([`crate::permissions::can_edit_task`]). Absent is yes.",
+          "type": "boolean"
+        },
+        "found": {
+          "default": true,
+          "description": "Whether the task is in the cache at all. Absent is yes.",
+          "type": "boolean"
+        },
+        "hasWaitCondition": {
+          "default": false,
+          "description": "Whether it already has a date in the future or an open blocker (`waiting::has_wait_condition`).",
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
       ],
       "type": "object"
     },
@@ -2805,7 +3138,7 @@
               "type": "null"
             }
           ],
-          "description": "Who is working this task and where, while it is Doing (astrid-web ADEV-676 serves it;\nADEV-677 draws it). `None` from a server older than the field, and for every task nobody\nhas claimed. A client draws it through the row's `working`, never from this."
+          "description": "Who is working this task and where, while it is Doing (astrid-web ADEV-676 serves it;\nADEV-677 draws it). `None` from a server older than the field, and for every task nobody\nhas claimed. A client draws it through the row's `working`, never from this.\n\n**Decoded leniently** (ADEV-723): a `working` this build cannot read is `None`, never a\nfailed task. The served shape once differed from this struct and every agent-held Doing\ntask failed to decode."
         }
       },
       "required": [
@@ -3461,8 +3794,22 @@
       "description": "Who is on a Doing task, as the server serves it (`working`, ADEV-676).",
       "properties": {
         "agent": {
-          "$ref": "#/$defs/User",
-          "description": "The agent that claimed it; its `name` is the one a client draws."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/User"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The agent that claimed it, as an object. astrid-web serves `agentName` instead\n(ADEV-733, `lib/tasks/v1-task-working.ts`); this stays for the fixtures and older drafts."
+        },
+        "agentName": {
+          "description": "The agent's name as the server serves it (ADEV-723): `Claude Agent`.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "commentId": {
           "description": "The newest pickup comment, so a card can open it (ADEV-734). `None` on an older server.",
@@ -3514,9 +3861,6 @@
           ]
         }
       },
-      "required": [
-        "agent"
-      ],
       "type": "object"
     }
   },
@@ -4038,6 +4382,213 @@
       "type": "object"
     },
     {
+      "description": "The project view — a project opened like a list of its lists' tasks — see\n[`crate::project_view`] (ADEV-709). `view` is the person's saved sort and filters for the\nproject, under a list's field names; `view_mode` is `\"list\"` or `\"board\"`; `wide` says\nwhich screen's defaults apply. `saved_list_ids` is as for [`Rule::BoardRows`].",
+      "properties": {
+        "currentUserId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "customStates": {
+          "default": null,
+          "description": "The PROJECT's columns."
+        },
+        "defaultListId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "projectView",
+          "type": "string"
+        },
+        "lists": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TaskList"
+          },
+          "type": "array"
+        },
+        "now": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "savedListIds": {
+          "default": null,
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tasks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Task"
+          },
+          "type": "array"
+        },
+        "utcOffsetMinutes": {
+          "default": 0,
+          "format": "int32",
+          "type": "integer"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TaskList"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "viewMode": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wide": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId",
+        "now"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Where a new task goes in the project view (spec rule 7): the group it was added in, else the\none list the view is filtered to, else the person's default list. Answers `{ \"listId\" }`.",
+      "properties": {
+        "defaultListId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filterInLists": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "groupListId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "projectViewNewTask",
+          "type": "string"
+        },
+        "lists": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TaskList"
+          },
+          "type": "array"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "savedListIds": {
+          "default": null,
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "What a drop writes in the project view (spec rule 6). With `group_list_id` it is that list's\nreorder; without, a flat board: a status change, or nothing within a column.",
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "customStates": {
+          "default": null
+        },
+        "groupListId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "default": 0,
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "const": "projectViewDrop",
+          "type": "string"
+        },
+        "lists": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TaskList"
+          },
+          "type": "array"
+        },
+        "now": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/Task"
+        },
+        "tasks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Task"
+          },
+          "type": "array"
+        },
+        "utcOffsetMinutes": {
+          "default": 0,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "task",
+        "column",
+        "now"
+      ],
+      "type": "object"
+    },
+    {
       "description": "What dropping `task` on the column `column` (an id from [`Rule::Board`]) writes — see\n[`crate::board::resolve_move`]. A drop on Done answers `completed: true`; a shell completes\nthrough [`Rule::Completion`] so a repeating task rolls forward.",
       "properties": {
         "column": {
@@ -4341,6 +4892,26 @@
       },
       "required": [
         "kind"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The entries under the comment bar's paperclip, in order —\n[`crate::comment_attach_menu::menu`] (ADEV-755). Answers `[{ id, labelKey }]`. In every\nbuild: the browser's composer asks it.",
+      "properties": {
+        "capabilities": {
+          "$ref": "#/$defs/Capabilities"
+        },
+        "kind": {
+          "const": "commentAttachMenu",
+          "type": "string"
+        },
+        "surface": {
+          "$ref": "#/$defs/Surface"
+        }
+      },
+      "required": [
+        "kind",
+        "surface"
       ],
       "type": "object"
     },
@@ -5264,6 +5835,13 @@
         "kind": {
           "const": "shortcut",
           "type": "string"
+        },
+        "selectionCount": {
+          "default": 0,
+          "description": "How many tasks are selected (ADEV-696); above zero is a selection.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
@@ -5528,6 +6106,71 @@
       },
       "required": [
         "kind"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The selection after one gesture - [`crate::selection::step`] (ADEV-696). `displayed` is the\nsequence the gesture happens in; `visible` is everything on screen and defaults to it.",
+      "properties": {
+        "displayed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gesture": {
+          "$ref": "#/$defs/Gesture"
+        },
+        "kind": {
+          "const": "selection",
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/Selection",
+          "default": {
+            "anchor": null,
+            "focus": null,
+            "ids": []
+          }
+        },
+        "visible": {
+          "default": null,
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "gesture"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Which selected tasks an action applies to, and which it skips and why -\n[`crate::selection::plan`] (ADEV-696).",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action2"
+        },
+        "kind": {
+          "const": "selectionPlan",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "$ref": "#/$defs/Target"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "action"
       ],
       "type": "object"
     },

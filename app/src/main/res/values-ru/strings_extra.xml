@@ -210,4 +210,6 @@
     <string name="board_card_attention_agent_wake_capped">Агенты будили друг друга · %1$s</string>
     <string name="project_goals_counts">Цели: %1$d · Ограничения: %2$d</string>
     <string name="lists_make_default_view">Сделать видом по умолчанию для всех</string>
+    <string name="navigation_projects">Проекты</string>
+    <string name="core_sort_list">По спискам</string>
 </resources>

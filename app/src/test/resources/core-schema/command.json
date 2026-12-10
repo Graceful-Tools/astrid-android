@@ -1615,6 +1615,210 @@
       ],
       "type": "object"
     },
+    "SelectionAction": {
+      "description": "What [`Command::ApplySelection`] does to each selected task: the existing single-task actions,\neach with the arguments the one-task command takes (ADEV-696).",
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "complete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "reopen",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "setPriority",
+              "type": "string"
+            },
+            "priority": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "priority"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "`dueDateTime: null` removes the date.",
+          "properties": {
+            "dueDateTime": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "isAllDay": {
+              "default": null,
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "setDueDate",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "`assigneeId: null` is \"No One\".",
+          "properties": {
+            "assigneeId": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "setAssignee",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "addToList",
+              "type": "string"
+            },
+            "listId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "listId"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "removeFromList",
+              "type": "string"
+            },
+            "listId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "listId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "What a move into Waiting can carry: the condition it waits on, and whether to keep the assignee\n(`astrid_rules::waiting`, R1/R2 — canonical in this core since 2026-11-12).\n\nFlattened into every command that can put a task in Waiting — `moveTaskToColumn`,\n`setTaskStatus`, `dropBoardCard`, `addBoardCard`, `setTaskStatusRole` — so each takes the same\nfour optional keys beside its own. All are optional, and a command that sends none behaves as\nbefore **except** that entering Waiting now needs a condition and clears the assignee:\n\n- **`dueDateTime`** (ISO-8601) — wait until then. Written to the task's due date in the same\n  operation; it counts only when strictly in the future (an all-day date, stored at midnight\n  UTC, counts until its day starts). **`isAllDay`** goes with it.\n- **`waitOnTaskId`** — wait on this task. Attached as a blocker (`addTaskBlocker`) before the\n  move; it counts while that task is incomplete.\n- **`keepAssignee`** — entering Waiting clears the assignee unless this is `true`.\n\nA condition already on the task counts too (a future due date, an incomplete blocker). With\nnone, the command fails with `{ kind: \"refused\", code: \"WAITING_NEEDS_CONDITION\" }` and writes\nnothing: the shell's cue to show the \"wait until a date / wait on a task\" picker and send the\ncommand again with the answer.",
+          "properties": {
+            "columnId": {
+              "type": "string"
+            },
+            "dueDateTime": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "isAllDay": {
+              "default": null,
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "keepAssignee": {
+              "default": false,
+              "type": "boolean"
+            },
+            "kind": {
+              "const": "moveToColumn",
+              "type": "string"
+            },
+            "waitOnTaskId": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "waiting": {
+              "default": false,
+              "description": "Whether `columnId` is the Waiting column; only the shell has the board in hand.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "columnId"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "`canceled` | `duplicate` | `not_planned`, or `null` to reopen.",
+          "properties": {
+            "closedReason": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "close",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "delete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "SyncMode": {
       "description": "How lists get linked.\n\nStored on the server in the integration's metadata, so the choice follows the account rather\nthan the machine.",
       "oneOf": [
@@ -2031,7 +2235,7 @@
               "type": "null"
             }
           ],
-          "description": "Who is working this task and where, while it is Doing (astrid-web ADEV-676 serves it;\nADEV-677 draws it). `None` from a server older than the field, and for every task nobody\nhas claimed. A client draws it through the row's `working`, never from this."
+          "description": "Who is working this task and where, while it is Doing (astrid-web ADEV-676 serves it;\nADEV-677 draws it). `None` from a server older than the field, and for every task nobody\nhas claimed. A client draws it through the row's `working`, never from this.\n\n**Decoded leniently** (ADEV-723): a `working` this build cannot read is `None`, never a\nfailed task. The served shape once differed from this struct and every agent-held Doing\ntask failed to decode."
         }
       },
       "required": [
@@ -2709,8 +2913,22 @@
       "description": "Who is on a Doing task, as the server serves it (`working`, ADEV-676).",
       "properties": {
         "agent": {
-          "$ref": "#/$defs/User",
-          "description": "The agent that claimed it; its `name` is the one a client draws."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/User"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The agent that claimed it, as an object. astrid-web serves `agentName` instead\n(ADEV-733, `lib/tasks/v1-task-working.ts`); this stays for the fixtures and older drafts."
+        },
+        "agentName": {
+          "description": "The agent's name as the server serves it (ADEV-723): `Claude Agent`.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "commentId": {
           "description": "The newest pickup comment, so a card can open it (ADEV-734). `None` on an older server.",
@@ -2762,9 +2980,6 @@
           ]
         }
       },
-      "required": [
-        "agent"
-      ],
       "type": "object"
     }
   },
@@ -4379,11 +4594,42 @@
         "kind": {
           "const": "resolveShortcut",
           "type": "string"
+        },
+        "selectionCount": {
+          "default": 0,
+          "description": "How many tasks are selected (ADEV-696). Any number above zero counts as a selection, so\na shell that reports the count need not also send `hasSelection`.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [
         "kind",
         "key"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Do one action to every selected task (ADEV-696), by expanding it into the same single-task\nwrite each would have made alone: one journal entry per task, so offline, sync and conflict\nhandling are unchanged. Each task follows its own rules (a repeating task rolls forward,\na move to Waiting needs a condition for that task) and a task the person may not edit is\nskipped; nothing is half-applied to a task.\n\nAnswers `{ applied, skipped: [{ id, reason }], failed: [{ id, error }], notice }`, where\n`notice` is the data for the one line that says how many were skipped and why.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/SelectionAction"
+        },
+        "kind": {
+          "const": "applySelection",
+          "type": "string"
+        },
+        "taskIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "taskIds",
+        "action"
       ],
       "type": "object"
     },
@@ -8268,7 +8514,7 @@
       "type": "object"
     },
     {
-      "description": "Which lists this person's multi-list board for a project draws as rows, and which could be\nadded (AWTD-1676; web AWTD-1660). Read from `GET /api/v1/projects/{id}/board-rows`; offline,\nthe last answer, with `fromCache: true`. Answers `{ projectId, savedListIds, rowListIds,\ncandidateListIds, canAddRow, fromCache }` — `savedListIds` is the server's (`null` for\nnothing saved), `rowListIds` the rows to draw, in order ([`crate::board_rows::resolve`]).",
+      "description": "Which lists this person's multi-list board for a project draws as rows, and which could be\nadded (AWTD-1676; web AWTD-1660). Read from `GET /api/v1/projects/{id}/board-rows`; offline,\nthe last answer, with `fromCache: true`. Answers `{ projectId, savedListIds, rowListIds,\ncandidateListIds, canAddRow, view, fromCache }` — `savedListIds` is the server's (`null` for\nnothing saved), `rowListIds` the rows to draw, in order ([`crate::board_rows::resolve`]).\n`view` is the person's saved project view (web ADEV-735, ADEV-766): `{ viewMode, sortBy,\nfilter*, defaultListId }`, each `null` when unset, or `null` when the server sent none.",
       "properties": {
         "kind": {
           "const": "projectBoardRows",
@@ -8285,7 +8531,7 @@
       "type": "object"
     },
     {
-      "description": "Save a project board's rows (AWTD-1676): exactly one of the whole ordered `listIds`, a list\nto add at the end (`addListId`) or one to remove (`removeListId`) — the core does the\narithmetic against the rows it last drew. Online only, like web: it is a view preference\nthe server checks against what this person can see, not task data. Answers as\n[`Command::ProjectBoardRows`].",
+      "description": "Save a project board's rows (AWTD-1676): at most one of the whole ordered `listIds`, a list\nto add at the end (`addListId`) or one to remove (`removeListId`) — the core does the\narithmetic against the rows it last drew — and/or `view`, a patch of the project view\n(ADEV-766: a key left out stays as saved, `null` clears it; the server validates it). One\nof the four is required. Online only, like web: it is a view preference the server checks\nagainst what this person can see, not task data. Answers as [`Command::ProjectBoardRows`].",
       "properties": {
         "addListId": {
           "default": null,
@@ -8315,6 +8561,14 @@
           "default": null,
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "view": {
+          "additionalProperties": true,
+          "default": null,
+          "type": [
+            "object",
             "null"
           ]
         }
@@ -8366,6 +8620,151 @@
         "kind",
         "projectId",
         "listId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The project view (ADEV-782; [`astrid_rules::project_view`], ADEV-709): a project opened like\na list whose tasks are the tasks of its lists, built from the store — the lists, the tasks\nof the rows, the cached saved rows and view ([`Command::ProjectBoardRows`] keeps them), the\ncurrent user, now and the offset. Never touches the network.\n\nThe saved view's `sortBy` and `filter*` shape the view as they shape a list; `viewMode`, when\ngiven, wins over the saved one so the switch can flip before its save returns; `wide` says\nwhich screen's defaults apply. Answers the rule's shape — `viewMode`, `sortBy`, `grouped`,\n`groups[{ listId, taskIds, columns[{…, taskIds}], chips }]`, `defaultListId` — plus `rows`,\neach drawn task's row once, in [`Command::RowsForList`]'s shape on the board-card surface\nfor the board and the list-row surface for the list (a group's `chips` name the lists to\ndraw), and `isFiltered`. `limit` windows `rows` only; every group names every task.",
+      "properties": {
+        "kind": {
+          "const": "projectView",
+          "type": "string"
+        },
+        "limit": {
+          "default": null,
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "viewMode": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wide": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "The project view's Sort & Filters (ADEV-786, spec rules 4, 5, 7 and 8): the shape\n[`Command::FilterOptions`] answers — `{ isFiltered, groups }` — filled from the person's\nsaved view for the project. `sortBy` offers **List** (`sort.list`), selected by default when\n`wide` and nothing is saved; the \"in lists\" group's \"Also in\" picks are the project's\nresolved lists. Every pick's `field` and `value` is what `saveProjectBoardRows { view }`\ntakes. Never touches the network.",
+      "properties": {
+        "kind": {
+          "const": "projectViewFilterOptions",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "wide": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Which list a task added in the project view goes to (ADEV-782, spec rule 7): the group it\nwas added in, else the one list the saved filter names (`list:<id>`), else the person's\ndefault list. Answers `{ listId }`.",
+      "properties": {
+        "groupListId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "const": "projectViewNewTaskList",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "projectId"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Drop a card in the project view (ADEV-782, spec rule 6). With `groupListId` it is that list's\nreorder: the card's status and the list's manual order (the list's sort becomes manual);\nwithout, the flat board: another column changes status, the same column writes nothing.\nA drop on Done completes through the completion service. Every write goes through the\nservices, so the Outbox has it. Answers `{ task, list }`, `list` null when none was written.",
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "dueDateTime": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "groupListId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "default": 0,
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "isAllDay": {
+          "default": null,
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepAssignee": {
+          "default": false,
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "moveProjectViewCard",
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "waitOnTaskId": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "projectId",
+        "taskId",
+        "column"
       ],
       "type": "object"
     },

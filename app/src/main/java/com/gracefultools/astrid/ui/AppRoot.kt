@@ -101,6 +101,11 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
     val list by tasks.state.collectAsStateWithLifecycle()
     val boardVm: BoardViewModel = viewModel(factory = factory { BoardViewModel(graph.core) })
     val boardState by boardVm.state.collectAsStateWithLifecycle()
+    // A project opened from the sidebar (ADEV-712): the core's project view, in list or board.
+    val projectVm: com.gracefultools.astrid.ui.project.ProjectViewModel = viewModel(factory = factory { com.gracefultools.astrid.ui.project.ProjectViewModel(graph.core) })
+    val projectList by projectVm.state.collectAsStateWithLifecycle()
+    val projectBoard by projectVm.board.collectAsStateWithLifecycle()
+    val projectMode by projectVm.mode.collectAsStateWithLifecycle()
     // List, messages or board, per list, on this device. A list with a board opens on it, as iOS's
     // does when a list with a project is selected (TaskListView 742-746).
     val viewModes = remember { mutableStateMapOf<String, com.gracefultools.astrid.ui.tasks.ViewMode>() }
@@ -110,6 +115,9 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
     LaunchedEffect(Unit) { sidebar.load() }
     LaunchedEffect(side.selectedId, side.isViewingFeatured) {
         side.selected?.let { tasks.open(it.id, isVirtual = it.isVirtual == true, featured = side.featured?.takeIf { side.isViewingFeatured }) }
+    }
+    LaunchedEffect(side.selectedProject?.id) {
+        side.selectedProject?.let { project -> projectVm.open(project.id, project.lists.associate { it.id to it.name }) }
     }
     val pending by onDeepLink.pending.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -178,19 +186,25 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
             var searching by rememberSaveable { mutableStateOf(false) }
             // A second tap on the open task closes its pane (iOS TaskListView 871-872).
             val openTask: (String) -> Unit = { id -> if (twoPane) paneTaskId = PaneLayout.toggle(paneTaskId, id) else nav.navigate("task/$id") }
-            LaunchedEffect(side.selectedId) { paneTaskId = null }
+            LaunchedEffect(side.selectedId, side.selectedProjectId) { paneTaskId = null }
 
+            val project = side.selectedProject
             val selected = side.selected
             val featured = side.featured?.takeIf { side.isViewingFeatured }
             val isMyTasks = selected != null && selected.id == side.myTasks?.id
             val hasBoard = selected?.projectId != null && featured == null
             // Messages for a list, and for My Tasks through the reader's virtual channel (AATD-62);
             // a saved filter has none, nor a featured list the reader is not in.
-            val hasChannel = selected != null && (selected.isVirtual != true || isMyTasks) && featured == null
+            // A project has no channel of its own: messages are a list's.
+            val hasChannel = project == null && selected != null && (selected.isVirtual != true || isMyTasks) && featured == null
             val pinned = PaneLayout.pinsMessages(width, height) && hasChannel && !searching
             val storedMode = selected?.let { viewModes[it.id] }
                 ?: if (hasBoard) com.gracefultools.astrid.ui.tasks.ViewMode.BOARD else com.gracefultools.astrid.ui.tasks.ViewMode.LIST
-            val mode = if (featured != null) com.gracefultools.astrid.ui.tasks.ViewMode.LIST else PaneLayout.effectiveMode(storedMode, pinned)
+            val mode = when {
+                project != null -> projectMode
+                featured != null -> com.gracefultools.astrid.ui.tasks.ViewMode.LIST
+                else -> PaneLayout.effectiveMode(storedMode, pinned)
+            }
             val offersFullScreen = !searching && PaneLayout.offersFullScreen(width, mode)
             val fullScreen = offersFullScreen && boardFullScreen
             val permanentSidebar = PaneLayout.permanentSidebar(width, fullScreen)
@@ -208,6 +222,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     onAddList = { scope.launch { drawer.close() }; nav.navigate("new-list") },
                     onSelectPublic = { searching = false; sidebar.selectFeatured(it); scope.launch { drawer.close() } },
                     onSeeAllPublic = { scope.launch { drawer.close() }; nav.navigate(PUBLIC_LISTS_ROUTE) },
+                    onSelectProject = { searching = false; sidebar.selectProject(it.id); scope.launch { drawer.close() } },
                 )
             }
             val chat: @Composable () -> Unit = {
@@ -221,6 +236,56 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                 SearchScreen(
                     search, onBack = { searching = false }, onOpenTask = openTask,
                     onMenu = if (permanentSidebar) null else ({ scope.launch { drawer.open() } }),
+                )
+            }) else if (project != null) ({
+                // The project view (ADEV-712): the list screen and board, fed by the core's projectView.
+                // The rotator is list ⇄ board; the filter button is the project's Sort & Filters.
+                val projectFilters: com.gracefultools.astrid.ui.filters.FiltersViewModel = viewModel(
+                    key = "filters-project-${project.id}",
+                    factory = factory { com.gracefultools.astrid.ui.filters.FiltersViewModel.forProject(graph.core, project.id) },
+                )
+                var filtering by remember { mutableStateOf(false) }
+                if (filtering) com.gracefultools.astrid.ui.filters.MyTasksFilterSheet(projectFilters, onDismiss = { filtering = false; projectVm.reload() })
+                projectList.statusPicker?.let { picker ->
+                    StatusPicker(
+                        picker.options, onPick = projectVm::pickStatus, onDismiss = projectVm::dismissStatusPicker,
+                        row = picker.row, onComplete = projectVm::completeFromPicker,
+                    )
+                }
+                com.gracefultools.astrid.ui.common.WaitingConditionPrompt(projectVm.waiting)
+                TaskListScreen(
+                    title = project.name,
+                    state = projectList,
+                    onMenu = if (permanentSidebar) null else ({ scope.launch { drawer.open() } }),
+                    onOpenTask = openTask,
+                    onComplete = { row -> if (row.action == "complete") projectVm.setCompleted(row.id, !row.completed) else projectVm.leading(row) },
+                    onDelete = { projectVm.delete(it.id) },
+                    onAdd = projectVm::create,
+                    onRefresh = projectVm::refresh,
+                    onLoadMore = {},
+                    onDismissError = projectVm::dismissError,
+                    emptyMessage = emptyMessage(null, false),
+                    viewMode = mode,
+                    hasBoard = true,
+                    includesMessages = false,
+                    onViewMode = { next -> projectVm.setMode(next) },
+                    onFilter = { projectFilters.load(); filtering = true },
+                    board = {
+                        BoardContent(
+                            projectBoard,
+                            onOpenTask = openTask,
+                            onMove = projectVm::moveTo,
+                            onComplete = projectVm::leading,
+                            onDrop = projectVm::drop,
+                            onAddCard = projectVm::addCard,
+                            onDismissError = projectVm::dismissError,
+                            selectedTaskId = paneTaskId,
+                        )
+                    },
+                    selectedTaskId = paneTaskId,
+                    canAdd = projectList.canAdd,
+                    boardFullScreen = if (offersFullScreen) fullScreen else null,
+                    onToggleBoardFullScreen = { boardFullScreen = !boardFullScreen; graph.preferences.boardFullScreen = boardFullScreen },
                 )
             }) else ({
                 val title = selected?.let { if (isMyTasks) stringResource(R.string.navigation_my_tasks) else it.name } ?: ""

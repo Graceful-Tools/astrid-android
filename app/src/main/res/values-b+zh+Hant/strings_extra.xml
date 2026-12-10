@@ -210,4 +210,6 @@
     <string name="board_card_attention_agent_wake_capped">代理不斷互相喚醒 · %1$s</string>
     <string name="project_goals_counts">目標:%1$d · 護欄:%2$d</string>
     <string name="lists_make_default_view">設為所有人的預設檢視</string>
+    <string name="navigation_projects">專案</string>
+    <string name="core_sort_list">依清單分組</string>
 </resources>

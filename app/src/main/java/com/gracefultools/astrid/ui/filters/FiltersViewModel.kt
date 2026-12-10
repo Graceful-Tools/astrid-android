@@ -76,6 +76,11 @@ class FiltersViewModel(
     private val core: Core,
     private val listId: String,
     dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    /**
+     * A project view's Sort & Filters instead of a list's (ADEV-712, core ADEV-786): read from
+     * `projectViewFilterOptions`, each pick written back as the person's saved project view.
+     */
+    private val projectId: String? = null,
 ) : CoreViewModel(dispatcher) {
     private val _state = MutableStateFlow(FiltersState())
     val state: StateFlow<FiltersState> = _state.asStateFlow()
@@ -83,7 +88,9 @@ class FiltersViewModel(
     init { load() }
 
     fun load() = work {
-        runCatching { CoreJson.decodeFromJsonElement(FilterOptions.serializer(), core.run(command("filterOptions", "listId" to listId))) }
+        val read = projectId?.let { command("projectViewFilterOptions", "projectId" to it, "wide" to false) }
+            ?: command("filterOptions", "listId" to listId)
+        runCatching { CoreJson.decodeFromJsonElement(FilterOptions.serializer(), core.run(read)) }
             .onSuccess { options ->
                 _state.update {
                     it.copy(
@@ -94,7 +101,7 @@ class FiltersViewModel(
                     )
                 }
             }
-        if (listId != MY_TASKS) runCatching { core.run(command("list", "listId" to listId)) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.let { list ->
+        if (listId != MY_TASKS && projectId == null) runCatching { core.run(command("list", "listId" to listId)) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.let { list ->
             fun flag(name: String) = (list[name] as? kotlinx.serialization.json.JsonPrimitive)?.content
             _state.update {
                 it.copy(
@@ -127,7 +134,13 @@ class FiltersViewModel(
         load()
     }
 
-    private companion object { const val MY_TASKS = "virtual:my-tasks" }
+    companion object {
+        private const val MY_TASKS = "virtual:my-tasks"
+
+        /** A project view's Sort & Filters (ADEV-712). */
+        fun forProject(core: Core, projectId: String, dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate) =
+            FiltersViewModel(core, "project:$projectId", dispatcher, projectId)
+    }
 
     fun pick(field: String, value: String) = work {
         set(field, value)
@@ -153,7 +166,11 @@ class FiltersViewModel(
         load()
     }
 
-    private suspend fun set(field: String, value: String) = run(command("setFilter", "listId" to listId, "field" to field, "value" to value))
+    // A project's pick is its `field` and `value` as the core gave them (ADEV-786): no translation.
+    private suspend fun set(field: String, value: String) = run(
+        projectId?.let { command("saveProjectBoardRows", "projectId" to it, "view" to mapOf(field to value)) }
+            ?: command("setFilter", "listId" to listId, "field" to field, "value" to value),
+    )
 
     private suspend fun run(request: kotlinx.serialization.json.JsonObject) {
         try {

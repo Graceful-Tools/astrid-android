@@ -210,4 +210,6 @@
     <string name="board_card_attention_agent_wake_capped">エージェント同士が起こし合っていました · %1$s</string>
     <string name="project_goals_counts">目標: %1$d · ガードレール: %2$d</string>
     <string name="lists_make_default_view">全員のデフォルトにする</string>
+    <string name="navigation_projects">プロジェクト</string>
+    <string name="core_sort_list">リストごとにグループ化</string>
 </resources>

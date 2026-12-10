@@ -210,4 +210,6 @@
     <string name="board_card_attention_agent_wake_capped">Agents bleven elkaar wekken · %1$s</string>
     <string name="project_goals_counts">Doelen: %1$d · Vangrails: %2$d</string>
     <string name="lists_make_default_view">Als standaard instellen voor iedereen</string>
+    <string name="navigation_projects">Projecten</string>
+    <string name="core_sort_list">Gegroepeerd per lijst</string>
 </resources>

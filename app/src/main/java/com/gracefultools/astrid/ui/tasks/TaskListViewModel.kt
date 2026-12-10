@@ -49,7 +49,15 @@ data class TaskListState(
      * button, shared by the list and the board, says so — as Windows' Filters button does (ADEV-704).
      */
     val filtersOn: Boolean = false,
+    /**
+     * A project view's sections (ADEV-712): one per list when sorted by List, else one with no
+     * head. Null for a list, which draws [rows] as they are.
+     */
+    val sections: List<RowSection>? = null,
 )
+
+/** A run of rows under a list's name; [title] is null for the flat project view's one section. */
+data class RowSection(val listId: String?, val title: String?, val rows: List<TaskRow>)
 
 /** The core's answer for a new task's starting priority and assignee, and who may be chosen. */
 @kotlinx.serialization.Serializable
