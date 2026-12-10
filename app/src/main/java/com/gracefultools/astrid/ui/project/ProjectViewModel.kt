@@ -157,6 +157,10 @@ class ProjectViewModel(
 
     fun reload() = work { read(null) }
 
+    /** Bulk edit (ADEV-696): the selection, and one action for every task in it. */
+    val selection = com.gracefultools.astrid.ui.common.TaskSelection(core)
+    fun applySelection(taskIds: List<String>, action: Map<String, Any?>) = work { selection.apply(taskIds, action); read(null) }
+
     private suspend fun read(viewMode: String?) {
         val id = projectId ?: return
         val mine = generation

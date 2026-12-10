@@ -212,4 +212,16 @@
     <string name="lists_make_default_view">Als standaard instellen voor iedereen</string>
     <string name="navigation_projects">Projecten</string>
     <string name="core_sort_list">Gegroepeerd per lijst</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">%d taak verwijderen?</item>
+        <item quantity="other">%d taken verwijderen?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="one">%1$d taak overgeslagen: %2$s</item>
+        <item quantity="other">%1$d taken overgeslagen: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">niet door jou te bewerken</string>
+    <string name="selection_skip_needs_wait">Wachten vraagt een datum of een blokkade</string>
+    <string name="selection_skip_not_found">niet meer aanwezig</string>
+    <string name="selection_skip_failed">kon niet worden opgeslagen</string>
 </resources>

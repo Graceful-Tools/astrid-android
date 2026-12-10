@@ -212,4 +212,16 @@
     <string name="lists_make_default_view">Als Standard für alle festlegen</string>
     <string name="navigation_projects">Projekte</string>
     <string name="core_sort_list">Nach Liste gruppiert</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">%d Aufgabe löschen?</item>
+        <item quantity="other">%d Aufgaben löschen?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="one">%1$d Aufgabe übersprungen: %2$s</item>
+        <item quantity="other">%1$d Aufgaben übersprungen: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">keine Bearbeitungsrechte</string>
+    <string name="selection_skip_needs_wait">Wartend braucht ein Datum oder eine Blockade</string>
+    <string name="selection_skip_not_found">nicht mehr vorhanden</string>
+    <string name="selection_skip_failed">konnte nicht gespeichert werden</string>
 </resources>

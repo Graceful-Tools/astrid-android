@@ -68,6 +68,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -107,6 +110,13 @@ import com.gracefultools.astrid.ui.common.EmptyState
 import com.gracefultools.astrid.ui.common.HamburgerIcon
 import com.gracefultools.astrid.ui.common.RowFaceShape
 import com.gracefultools.astrid.ui.common.AppErrorBanner
+import com.gracefultools.astrid.ui.common.SelectionActions
+import com.gracefultools.astrid.ui.common.SelectionDeleteDialog
+import com.gracefultools.astrid.ui.common.SelectionMenuItems
+import com.gracefultools.astrid.ui.common.SelectionNoticeBanner
+import com.gracefultools.astrid.ui.common.TaskSelection
+import com.gracefultools.astrid.ui.common.TaskSelectionState
+import com.gracefultools.astrid.ui.common.selectionKeys
 import com.gracefultools.astrid.ui.theme.AstridShadows
 import com.gracefultools.astrid.ui.theme.AstridTheme
 import com.gracefultools.astrid.ui.theme.Error
@@ -177,9 +187,25 @@ fun TaskListScreen(
     /** On a wide window, a board's full-screen state; null where it is not offered (AATD-61). */
     boardFullScreen: Boolean? = null,
     onToggleBoardFullScreen: () -> Unit = {},
+    /** Bulk edit (ADEV-696): the list's selection, and how an action reaches every task in it. */
+    selection: TaskSelection? = null,
+    onApplySelection: (List<String>, Map<String, Any?>) -> Unit = { _, _ -> },
 ) {
     val colors = AstridTheme.colors
     val featured = onCopyList != null
+    val picked by (selection?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow(TaskSelectionState()) }).collectAsState()
+    val touching by (selection?.touch ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }).collectAsState()
+    val rowIds = state.rows.map { it.id }
+    LaunchedEffect(rowIds) { selection?.refresh(rowIds) }
+    var confirmDelete by remember { mutableStateOf<List<String>?>(null) }
+    val keyboard = androidx.compose.ui.platform.LocalWindowInfo.current
+    val rowSelection = RowSelection(
+        selection, TaskSelection.isMulti(picked, touching), picked.ids.toSet(), rowIds, onApplySelection,
+        askDelete = { confirmDelete = it },
+        shift = { keyboard.keyboardModifiers.isShiftPressed }, ctrl = { keyboard.keyboardModifiers.isCtrlPressed },
+    )
+    // Back ends touch selecting before it leaves the list.
+    androidx.activity.compose.BackHandler(enabled = rowSelection.multi) { selection?.clear() }
     Box(Modifier.fillMaxSize().background(colors.bgPrimary)) {
         Column(Modifier.fillMaxSize()) {
             ListHeader(
@@ -203,8 +229,8 @@ fun TaskListScreen(
                     }
                     val focus = LocalFocusManager.current
                     val sections = state.sections
-                    if (sections != null) SectionedRows(sections, listState, onDelete, onComplete, onOpenTask, selectedTaskId)
-                    else RowDragArea(state, listState, onDrop, onDelete, onComplete, onOpenTask, selectedTaskId, focus)
+                    if (sections != null) SectionedRows(sections, listState, onDelete, onComplete, onOpenTask, selectedTaskId, rowSelection)
+                    else RowDragArea(state, listState, onDrop, onDelete, onComplete, onOpenTask, selectedTaskId, focus, rowSelection)
                 }
             }
             if (viewMode == ViewMode.LIST && canAdd) {
@@ -217,6 +243,50 @@ fun TaskListScreen(
             AppErrorBanner(message, onDismissError, Modifier.align(Alignment.BottomCenter).padding(bottom = Gap.floatingClearance))
             LaunchedEffect(message) { kotlinx.coroutines.delay(ScreenTiming.errorBannerMillis); onDismissError() }
         }
+        SelectionNoticeBanner(selection, Modifier.align(Alignment.BottomCenter).padding(bottom = Gap.floatingClearance))
+    }
+    confirmDelete?.let { targets ->
+        SelectionDeleteDialog(targets.size, onConfirm = { confirmDelete = null; onApplySelection(targets, SelectionActions.DELETE) }, onDismiss = { confirmDelete = null })
+    }
+}
+
+/** What a row area needs of the selection (ADEV-696). */
+private class RowSelection(
+    val selection: TaskSelection?,
+    val multi: Boolean,
+    val picked: Set<String>,
+    val displayed: List<String>,
+    val apply: (List<String>, Map<String, Any?>) -> Unit,
+    val askDelete: (List<String>) -> Unit,
+    val shift: () -> Boolean,
+    val ctrl: () -> Boolean,
+) {
+    fun isSelected(id: String, selectedTaskId: String?) = id == selectedTaskId || (multi && id in picked)
+
+    /** A tap: Shift extends, Ctrl toggles, and while touch selecting a tap toggles; otherwise it opens. */
+    fun tap(id: String, open: (String) -> Unit) {
+        if (selection?.tap(id, displayed, shift = shift(), ctrl = ctrl()) != true) open(id)
+    }
+
+    /** A long-press that held still (Decision A): the row joins the selection, and its menu opens. */
+    fun holdStill(id: String): Boolean {
+        val selection = selection ?: return false
+        selection.holdStill(id, displayed)
+        return true
+    }
+}
+
+/** The row's menu, acting on the whole selection when the row is in it (ADEV-696). */
+@Composable
+private fun RowSelectionMenu(rows: RowSelection, rowId: String, open: Boolean, onClose: () -> Unit) {
+    val selection = rows.selection ?: return
+    androidx.compose.material3.DropdownMenu(open, onDismissRequest = onClose) {
+        val targets = selection.targetsFor(rowId)
+        SelectionMenuItems(
+            onPriority = { priority -> onClose(); rows.apply(targets, SelectionActions.priority(priority)) },
+            onComplete = { onClose(); rows.apply(targets, SelectionActions.COMPLETE) },
+            onDelete = { onClose(); rows.askDelete(targets) },
+        )
     }
 }
 
@@ -514,7 +584,11 @@ private fun AssigneeChoice(id: String?, image: String?, initials: String, name: 
 
 
 /** A row being carried: which, where the finger is (in the list), how far it has gone sideways. */
-private data class RowDrag(val row: TaskRow, val pointer: androidx.compose.ui.geometry.Offset, val startX: Float, val grabY: Float)
+private data class RowDrag(
+    val row: TaskRow, val pointer: androidx.compose.ui.geometry.Offset, val startX: Float, val grabY: Float,
+    /** Where the press began: a release still within touch slop of it is a hold, not a drop (ADEV-696). */
+    val start: androidx.compose.ui.geometry.Offset = pointer,
+)
 
 /** Where a carried row would land — iOS's three targets. */
 private sealed interface DropTarget {
@@ -541,9 +615,12 @@ private fun RowDragArea(
     onOpenTask: (String) -> Unit,
     selectedTaskId: String?,
     focus: androidx.compose.ui.focus.FocusManager,
+    rows: RowSelection,
 ) {
     val colors = AstridTheme.colors
     val density = androidx.compose.ui.platform.LocalDensity.current
+    var menuFor by remember { mutableStateOf<String?>(null) }
+    val slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
     val bounds = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>() }
     var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var drag by remember { mutableStateOf<RowDrag?>(null) }
@@ -567,6 +644,8 @@ private fun RowDragArea(
     fun finish() {
         val d = drag ?: return
         drag = null
+        // Held still (Jon's Decision A, ADEV-696): selecting, not a drop.
+        if ((d.pointer - d.start).getDistance() < slop && rows.holdStill(d.row.id)) { menuFor = d.row.id; return }
         when (val t = target(d)) {
             is DropTarget.OnRow -> onDrop(d.row.id, "row", t.id, null)
             is DropTarget.Line -> {
@@ -580,6 +659,7 @@ private fun RowDragArea(
     }
     Box(
         Modifier.fillMaxSize()
+            .selectionKeys(rows.selection, rows.multi) { rows.displayed }
             .reportOrigin { origin = it }
             .pointerInput(Unit) {
                 awaitPointerEventScope {
@@ -629,13 +709,14 @@ private fun RowDragArea(
                 ) {
                     val face: @Composable () -> Unit = {
                         TaskRowView(
-                            row, onLeading = { onComplete(row) }, onOpen = { onOpenTask(row.id) },
-                            isSelected = row.id == selectedTaskId, compact = selectedTaskId != null,
+                            row, onLeading = { onComplete(row) }, onOpen = { rows.tap(row.id, onOpenTask) },
+                            isSelected = rows.isSelected(row.id, selectedTaskId), compact = selectedTaskId != null,
                         )
                     }
                     // Someone else's task in a public list is read-only: its control copies it (the
                     // core's `copy`), and it can be neither swiped away nor moved (iOS 1227-1241).
                     if (row.action == "copy") face() else SwipeToDelete(onDelete = { onDelete(row) }) { face() }
+                    RowSelectionMenu(rows, row.id, menuFor == row.id) { menuFor = null }
                     if (current == DropTarget.OnRow(row.id)) {
                         Box(Modifier.matchParentSize().border(BorderWidth.thick, colors.accent, RoundedCornerShape(Radius.medium)))
                     }
@@ -698,13 +779,15 @@ private fun SectionedRows(
     onComplete: (TaskRow) -> Unit,
     onOpenTask: (String) -> Unit,
     selectedTaskId: String?,
+    rows: RowSelection,
 ) {
     val colors = AstridTheme.colors
+    var menuFor by remember { mutableStateOf<String?>(null) }
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(start = Spacing.s8, end = Spacing.s8, top = Spacing.s8, bottom = Spacing.s8),
         verticalArrangement = Arrangement.spacedBy(Spacing.s8),
-        modifier = Modifier.fillMaxSize().testTag("taskList"),
+        modifier = Modifier.fillMaxSize().testTag("taskList").selectionKeys(rows.selection, rows.multi) { rows.displayed },
     ) {
         sections.forEachIndexed { at, section ->
             section.title?.let { title ->
@@ -718,11 +801,19 @@ private fun SectionedRows(
             itemsIndexed(section.rows, key = { _, row -> "$at:${row.id}" }) { _, row ->
                 val face: @Composable () -> Unit = {
                     TaskRowView(
-                        row, onLeading = { onComplete(row) }, onOpen = { onOpenTask(row.id) },
-                        isSelected = row.id == selectedTaskId, compact = selectedTaskId != null,
+                        row, onLeading = { onComplete(row) }, onOpen = { rows.tap(row.id, onOpenTask) },
+                        isSelected = rows.isSelected(row.id, selectedTaskId), compact = selectedTaskId != null,
                     )
                 }
-                if (row.action == "copy") face() else SwipeToDelete(onDelete = { onDelete(row) }) { face() }
+                val key = "$at:${row.id}"
+                // No drag here, so a long-press is only ever a hold (Decision A, ADEV-696).
+                Box(Modifier.pointerInput(row.id, row.action) {
+                    if (row.action == "copy") return@pointerInput
+                    detectDragGesturesAfterLongPress(onDragStart = { if (rows.holdStill(row.id)) menuFor = key }, onDrag = { change, _ -> change.consume() })
+                }) {
+                    if (row.action == "copy") face() else SwipeToDelete(onDelete = { onDelete(row) }) { face() }
+                    RowSelectionMenu(rows, row.id, menuFor == key) { menuFor = null }
+                }
             }
         }
     }

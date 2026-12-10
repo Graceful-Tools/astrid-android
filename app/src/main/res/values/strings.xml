@@ -1072,4 +1072,17 @@
     <string name="lists_make_default_view">Make this the default for everyone</string>
     <!-- ADEV-712: the sidebar's Projects section (core AWTD-1681); a project opens as its project view. -->
     <string name="navigation_projects">Projects</string>
+    <!-- ADEV-696: bulk edit by extending the selection. The skip reasons are the core's selectionPlan reasons. -->
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Delete %d task?</item>
+        <item quantity="other">Delete %d tasks?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="one">%1$d task skipped: %2$s</item>
+        <item quantity="other">%1$d tasks skipped: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">not yours to edit</string>
+    <string name="selection_skip_needs_wait">Waiting needs a date or a blocker</string>
+    <string name="selection_skip_not_found">no longer here</string>
+    <string name="selection_skip_failed">could not be saved</string>
 </resources>

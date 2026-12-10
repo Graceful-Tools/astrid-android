@@ -212,4 +212,14 @@
     <string name="lists_make_default_view">設為所有人的預設檢視</string>
     <string name="navigation_projects">專案</string>
     <string name="core_sort_list">依清單分組</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="other">刪除 %d 個任務？</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="other">已略過 %1$d 個：%2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">無權編輯</string>
+    <string name="selection_skip_needs_wait">等待需要日期或阻擋項目</string>
+    <string name="selection_skip_not_found">已不存在</string>
+    <string name="selection_skip_failed">無法儲存</string>
 </resources>

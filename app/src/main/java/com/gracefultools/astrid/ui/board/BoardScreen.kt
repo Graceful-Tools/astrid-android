@@ -43,7 +43,17 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.runtime.getValue
+import com.gracefultools.astrid.ui.common.SelectionActions
+import com.gracefultools.astrid.ui.common.SelectionDeleteDialog
+import com.gracefultools.astrid.ui.common.SelectionMenuItems
+import com.gracefultools.astrid.ui.common.SelectionNoticeBanner
+import com.gracefultools.astrid.ui.common.TaskSelection
+import com.gracefultools.astrid.ui.common.TaskSelectionState
+import com.gracefultools.astrid.ui.common.selectionKeys
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,8 +109,33 @@ fun BoardContent(
     onAddCard: suspend (String, String) -> Boolean = { _, _ -> false },
     onDismissError: () -> Unit = {},
     selectedTaskId: String? = null,
+    /** Bulk edit (ADEV-696): the board's selection, and how an action reaches every task in it. */
+    selection: TaskSelection? = null,
+    onApplySelection: (List<String>, Map<String, Any?>) -> Unit = { _, _ -> },
 ) {
     val columns = state.board?.columns.orEmpty()
+    val picked by (selection?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow(TaskSelectionState()) }).collectAsState()
+    val touching by (selection?.touch ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }).collectAsState()
+    val multi = TaskSelection.isMulti(picked, touching)
+    val shownIds = columns.flatMap { column -> column.cards.map { it.id } }
+    fun columnOf(id: String) = columns.firstOrNull { column -> column.cards.any { it.id == id } }
+    fun columnIds(id: String) = columnOf(id)?.cards?.map { it.id }.orEmpty()
+    LaunchedEffect(shownIds) { selection?.refresh(shownIds) }
+    val keyboard = androidx.compose.ui.platform.LocalWindowInfo.current
+    // A tap: Shift extends, Ctrl toggles, and while touch selecting a tap toggles; otherwise it opens.
+    val tapCard: (String) -> Unit = { id ->
+        val mods = keyboard.keyboardModifiers
+        if (selection?.tap(id, columnIds(id), shift = mods.isShiftPressed, ctrl = mods.isCtrlPressed, visible = shownIds) != true) onOpenTask(id)
+    }
+    // "Move to…" from a card's menu reaches the whole selection when the card is in it.
+    val moveCards: (String, String) -> Unit = { id, columnId ->
+        val targets = selection?.targetsFor(id) ?: listOf(id)
+        if (targets.size > 1) onApplySelection(targets, SelectionActions.moveToColumn(columnId, columns.firstOrNull { it.id == columnId }?.kind == "waiting"))
+        else onMove(id, columnId)
+    }
+    var confirmDelete by remember { mutableStateOf<List<String>?>(null) }
+    // Back ends touch selecting before it leaves the board.
+    androidx.activity.compose.BackHandler(enabled = multi) { selection?.clear() }
     val row = rememberLazyListState()
     val columnBounds = remember { mutableStateMapOf<String, Rect>() }
     val cardBounds = remember { mutableStateMapOf<String, Pair<String, Rect>>() }
@@ -131,16 +166,23 @@ fun BoardContent(
         val done = drag ?: return
         drag = null
         if (done.travelled < edge / 2) {
+            // Held still (Decision A, ADEV-696): the card joins the selection, and its menu acts on it.
+            selection?.holdStill(done.card.id, columnIds(done.card.id), shownIds)
             menuFor = done.card.id
         } else {
             val cards = cardBounds.entries.filter { it.key != done.card.id }
                 .groupBy({ it.value.first }, { it.value.second })
                 .mapValues { (_, list) -> list.sortedBy { it.top } }
-            BoardDrag.target(done.pointer, columnBounds, cards)?.let { onDrop(done.card.id, it.columnId, it.index) }
+            val targets = selection?.targetsFor(done.card.id) ?: listOf(done.card.id)
+            BoardDrag.target(done.pointer, columnBounds, cards)?.let { at ->
+                // A selected card carries the whole selection to the column.
+                if (targets.size > 1) moveCards(done.card.id, at.columnId) else onDrop(done.card.id, at.columnId, at.index)
+            }
         }
     }
     androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier.fillMaxSize().onGloballyPositioned { root = it.boundsInWindow() }
+            .selectionKeys(selection, multi) { picked.focus?.let(::columnIds).orEmpty() }
             // The board follows a lifted card's finger itself, before any child: the card that
             // started the drag may scroll out of composition while it is carried to another column.
             .pointerInput(Unit) {
@@ -185,11 +227,21 @@ fun BoardContent(
                 ColumnView(
                     column, columns, drag?.card?.id, menuFor, columnWidth,
                     hoverIndex = hover?.takeIf { it.columnId == column.id }?.index,
-                    selectedTaskId = selectedTaskId,
+                    isSelected = { id -> id == selectedTaskId || (multi && id in picked.ids) },
                     onAddCard = onAddCard,
                     onBounds = { columnBounds[column.id] = it },
                     onCardBounds = { id, bounds -> cardBounds[id] = column.id to bounds },
-                    onOpenTask = onOpenTask, onMove = onMove, onComplete = onComplete,
+                    onOpenTask = tapCard, onMove = moveCards, onComplete = onComplete,
+                    menuExtras = { card ->
+                        if (selection != null) {
+                            val targets = selection.targetsFor(card.id)
+                            SelectionMenuItems(
+                                onPriority = { priority -> menuFor = null; onApplySelection(targets, SelectionActions.priority(priority)) },
+                                onComplete = { menuFor = null; onApplySelection(targets, SelectionActions.COMPLETE) },
+                                onDelete = { menuFor = null; confirmDelete = targets },
+                            )
+                        }
+                    },
                     onMenu = { menuFor = it },
                     onDragStart = { card, at ->
                         val bounds = cardBounds[card.id]?.second ?: return@ColumnView
@@ -219,6 +271,10 @@ fun BoardContent(
             com.gracefultools.astrid.ui.common.AppErrorBanner(message, onDismissError, Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.s16))
             LaunchedEffect(message) { delay(ScreenTiming.errorBannerMillis); onDismissError() }
         }
+        SelectionNoticeBanner(selection, Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.s16))
+    }
+    confirmDelete?.let { targets ->
+        SelectionDeleteDialog(targets.size, onConfirm = { confirmDelete = null; onApplySelection(targets, SelectionActions.DELETE) }, onDismiss = { confirmDelete = null })
     }
 }
 
@@ -230,7 +286,7 @@ private fun ColumnView(
     menuFor: String?,
     width: androidx.compose.ui.unit.Dp,
     hoverIndex: Int?,
-    selectedTaskId: String?,
+    isSelected: (String) -> Boolean,
     onAddCard: suspend (String, String) -> Boolean,
     onBounds: (Rect) -> Unit,
     onCardBounds: (String, Rect) -> Unit,
@@ -242,6 +298,7 @@ private fun ColumnView(
     onDrag: (Offset) -> Unit,
     onDragEnd: () -> Unit,
     onDragCancel: () -> Unit,
+    menuExtras: @Composable androidx.compose.foundation.layout.ColumnScope.(TaskRow) -> Unit = {},
 ) {
     val colors = AstridTheme.colors
     // iOS's BoardColumnView: a frame (white 0.8 on Ocean) around a recessed well (the theme's
@@ -305,13 +362,14 @@ private fun ColumnView(
                 ) {
                     val completedLabel = if (column.kind == "done") completedOnLabel(card.completedOn) else null
                     TaskRowView(
-                        card, onLeading = { onComplete(card) }, onOpen = { onOpenTask(card.id) }, modifier = Modifier.fillMaxWidth(), isSelected = card.id == selectedTaskId,
+                        card, onLeading = { onComplete(card) }, onOpen = { onOpenTask(card.id) }, modifier = Modifier.fillMaxWidth(), isSelected = isSelected(card.id),
                         underTitle = underTitle(card, completedLabel),
                     )
                     DropdownMenu(menuFor == card.id, onDismissRequest = { onMenu(null) }) {
                         others.forEach { target ->
                             DropdownMenuItem(text = { Text("$moveLabel ${target.name}") }, onClick = { onMenu(null); onMove(card.id, target.id) })
                         }
+                        menuExtras(card)
                     }
                 }
             }
