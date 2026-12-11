@@ -31,9 +31,9 @@ class MotionLiteralsTest {
         val base = File("src/main/java/com/gracefultools/astrid")
         assertTrue("sources not found from ${File(".").absolutePath}", base.isDirectory)
         val typed = Regex("""\b(?:tween|delay|StartOffset)\(\s*[\d_]*\d|\b(?:durationMillis|delayMillis|stiffness)\s*=\s*\d|StartOffset\([^)]*\*\s*\d""")
-        val offenders = File(base, "ui").walkTopDown().filter { it.extension == "kt" && !it.path.contains("/ui/theme/") }.flatMap { file ->
+        val offenders = File(base, "ui").walkTopDown().filter { it.extension == "kt" && !it.invariantSeparatorsPath.contains("/ui/theme/") }.flatMap { file ->
             file.readLines().withIndex().filter { (_, line) -> typed.containsMatchIn(line.substringBefore("//")) }
-                .map { (i, line) -> "${file.relativeTo(base)}:${i + 1}: ${line.trim()}" }
+                .map { (i, line) -> "${file.relativeTo(base).invariantSeparatorsPath}:${i + 1}: ${line.trim()}" }
         }.toList()
         assertTrue("timing typed by hand:\n" + offenders.joinToString("\n"), offenders.isEmpty())
     }

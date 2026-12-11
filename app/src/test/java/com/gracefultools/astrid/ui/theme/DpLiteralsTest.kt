@@ -41,10 +41,10 @@ class DpLiteralsTest {
         val base = File("src/main/java/com/gracefultools/astrid")
         assertTrue("sources not found from ${File(".").absolutePath}", base.isDirectory)
         val typed = Regex("""(?<![\w.])(\d+(?:\.\d+)?)\.dp\b""")
-        val offenders = File(base, "ui").walkTopDown().filter { it.extension == "kt" && !it.path.contains("/ui/theme/") }.flatMap { file ->
+        val offenders = File(base, "ui").walkTopDown().filter { it.extension == "kt" && !it.invariantSeparatorsPath.contains("/ui/theme/") }.flatMap { file ->
             file.readLines().withIndex().filter { (_, line) ->
                 typed.findAll(line.substringBefore("//")).any { it.groupValues[1].toDouble() != 0.0 }
-            }.map { (i, line) -> "${file.relativeTo(base)}:${i + 1}: ${line.trim()}" }
+            }.map { (i, line) -> "${file.relativeTo(base).invariantSeparatorsPath}:${i + 1}: ${line.trim()}" }
         }.toList()
         assertTrue("dp typed by hand:\n" + offenders.joinToString("\n"), offenders.isEmpty())
     }
