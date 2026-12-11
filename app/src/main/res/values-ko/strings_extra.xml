@@ -212,4 +212,14 @@
     <string name="lists_make_default_view">모두의 기본값으로 설정</string>
     <string name="navigation_projects">프로젝트</string>
     <string name="core_sort_list">목록별로 그룹화</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="other">작업 %d개를 삭제할까요?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="other">%1$d개를 건너뛰었습니다: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">편집 권한 없음</string>
+    <string name="selection_skip_needs_wait">대기에는 날짜나 차단 작업이 필요합니다</string>
+    <string name="selection_skip_not_found">더 이상 없음</string>
+    <string name="selection_skip_failed">저장하지 못함</string>
 </resources>

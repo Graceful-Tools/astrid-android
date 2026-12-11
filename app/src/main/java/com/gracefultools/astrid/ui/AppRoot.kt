@@ -280,9 +280,13 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                             onAddCard = projectVm::addCard,
                             onDismissError = projectVm::dismissError,
                             selectedTaskId = paneTaskId,
+                            selection = projectVm.selection,
+                            onApplySelection = projectVm::applySelection,
                         )
                     },
                     selectedTaskId = paneTaskId,
+                    selection = projectVm.selection,
+                    onApplySelection = projectVm::applySelection,
                     canAdd = projectList.canAdd,
                     boardFullScreen = if (offersFullScreen) fullScreen else null,
                     onToggleBoardFullScreen = { boardFullScreen = !boardFullScreen; graph.preferences.boardFullScreen = boardFullScreen },
@@ -340,6 +344,8 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                                     onAddCard = boardVm::addCard,
                                     onDismissError = boardVm::dismissError,
                                     selectedTaskId = paneTaskId,
+                                    selection = boardVm.selection,
+                                    onApplySelection = boardVm::applySelection,
                                 )
                             }
                         }
@@ -360,6 +366,8 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     onPickAssignee = tasks::chooseAssignee,
                     onDrop = { id, zone, target, at -> tasks.drop(id, zone, target, at) },
                     selectedTaskId = paneTaskId,
+                    selection = tasks.selection,
+                    onApplySelection = tasks::applySelection,
                     // iOS shows quick add where the reader may add: a collaborative public list, not a copy-only one.
                     canAdd = list.canAdd,
                     onCopyList = featured?.let { { scope.launch { if (tasks.copyList()) sidebar.load() } } },

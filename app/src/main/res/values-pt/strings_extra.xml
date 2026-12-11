@@ -212,4 +212,16 @@
     <string name="lists_make_default_view">Definir como padrão para todos</string>
     <string name="navigation_projects">Projetos</string>
     <string name="core_sort_list">Agrupado por lista</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Eliminar %d tarefa?</item>
+        <item quantity="other">Eliminar %d tarefas?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="one">%1$d tarefa ignorada: %2$s</item>
+        <item quantity="other">%1$d tarefas ignoradas: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">não pode editar</string>
+    <string name="selection_skip_needs_wait">Em espera precisa de uma data ou de um bloqueio</string>
+    <string name="selection_skip_not_found">já não existe</string>
+    <string name="selection_skip_failed">não foi possível guardar</string>
 </resources>

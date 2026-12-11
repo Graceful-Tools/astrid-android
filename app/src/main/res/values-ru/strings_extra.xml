@@ -212,4 +212,20 @@
     <string name="lists_make_default_view">Сделать видом по умолчанию для всех</string>
     <string name="navigation_projects">Проекты</string>
     <string name="core_sort_list">По спискам</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Удалить %d задачу?</item>
+        <item quantity="few">Удалить %d задачи?</item>
+        <item quantity="many">Удалить %d задач?</item>
+        <item quantity="other">Удалить %d задачи?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="one">Пропущена %1$d задача: %2$s</item>
+        <item quantity="few">Пропущено %1$d задачи: %2$s</item>
+        <item quantity="many">Пропущено %1$d задач: %2$s</item>
+        <item quantity="other">Пропущено %1$d задачи: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">нет прав на изменение</string>
+    <string name="selection_skip_needs_wait">для ожидания нужна дата или блокировка</string>
+    <string name="selection_skip_not_found">больше нет</string>
+    <string name="selection_skip_failed">не удалось сохранить</string>
 </resources>

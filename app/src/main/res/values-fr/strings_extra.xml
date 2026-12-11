@@ -212,4 +212,16 @@
     <string name="lists_make_default_view">Définir par défaut pour tout le monde</string>
     <string name="navigation_projects">Projets</string>
     <string name="core_sort_list">Groupé par liste</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Supprimer %d tâche ?</item>
+        <item quantity="other">Supprimer %d tâches ?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="one">%1$d tâche ignorée : %2$s</item>
+        <item quantity="other">%1$d tâches ignorées : %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">non modifiable par vous</string>
+    <string name="selection_skip_needs_wait">En attente demande une date ou un blocage</string>
+    <string name="selection_skip_not_found">n’existe plus</string>
+    <string name="selection_skip_failed">enregistrement impossible</string>
 </resources>

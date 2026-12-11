@@ -149,6 +149,10 @@ class TaskListViewModel(
     /** …and an assignee; null is "Unassigned", a choice the core spells `unassigned`. */
     fun chooseAssignee(userId: String?) { chosenAssignee = userId ?: "unassigned"; loadQuickAdd() }
 
+    /** Bulk edit (ADEV-696): the selection, and one action for every task in it. */
+    val selection = com.gracefultools.astrid.ui.common.TaskSelection(core)
+    fun applySelection(taskIds: List<String>, action: Map<String, Any?>) = work { selection.apply(taskIds, action); reload() }
+
     fun reload() = work {
         val listId = _state.value.listId ?: return@work
         val mine = generation

@@ -212,4 +212,14 @@
     <string name="lists_make_default_view">全員のデフォルトにする</string>
     <string name="navigation_projects">プロジェクト</string>
     <string name="core_sort_list">リストごとにグループ化</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="other">%d 件のタスクを削除しますか？</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="other">%1$d 件をスキップしました: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">編集権限がありません</string>
+    <string name="selection_skip_needs_wait">待機には日付かブロッカーが必要です</string>
+    <string name="selection_skip_not_found">見つかりません</string>
+    <string name="selection_skip_failed">保存できませんでした</string>
 </resources>

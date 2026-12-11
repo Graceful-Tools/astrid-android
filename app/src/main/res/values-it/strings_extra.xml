@@ -212,4 +212,16 @@
     <string name="lists_make_default_view">Imposta come predefinito per tutti</string>
     <string name="navigation_projects">Progetti</string>
     <string name="core_sort_list">Raggruppato per elenco</string>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Eliminare %d attività?</item>
+        <item quantity="other">Eliminare %d attività?</item>
+    </plurals>
+    <plurals name="selection_skipped">
+        <item quantity="one">%1$d attività saltata: %2$s</item>
+        <item quantity="other">%1$d attività saltate: %2$s</item>
+    </plurals>
+    <string name="selection_skip_cannot_edit">non modificabile da te</string>
+    <string name="selection_skip_needs_wait">In attesa richiede una data o un blocco</string>
+    <string name="selection_skip_not_found">non più presente</string>
+    <string name="selection_skip_failed">impossibile salvare</string>
 </resources>
