@@ -26,7 +26,11 @@ file holds only what is different **here**.
      bridge against the real core in `corebridge/src/test`; on a device in `app/src/androidTest`.
    - `npm run predeploy` (and `npm run predeploy:full` with the emulator running when the screen
      changed). Compare with iOS: the smoke tests leave screenshots in `/data/local/tmp/astrid-*.png`.
-   - Commit on `main` (or a branch merged to it), push, post the completion report, complete the task.
+   - Commit on an `agent/claude-code/<IDENTIFIER>-<slug>` branch (never `main`: it takes no direct
+     push), push it and open the PR. End the completion report with
+     `AWAITING-MERGE: Graceful-Tools/astrid-android#<n> <full head sha>` and leave the task in Doing.
+     The ship bot merges it and moves the task to **Testing**; only a person moves it to Done
+     (FIXALL_WORKFLOW.md → *Work on `main` moves to Testing*). Never mark it done yourself.
 
 ## What is different here
 

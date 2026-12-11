@@ -23,9 +23,8 @@ patterns=(
   '→ complete\.'
   'completeTask\(.*(taskId|task_id)'
 )
-# .claude/commands/ joins these lists once its fixall.md and fixstuff.md say the same: a scheduled
-# run cannot write there, so that half is a follow-up of ADEV-789 for an interactive session.
-files=$(ls scripts/*.sh scripts/*.mjs scripts/*.ts CLAUDE.md AGENTS.md docs/AUTOMATION.md 2>/dev/null \
+# ADEV-795: .claude/commands/ too, the instructions a /fixall or /fixstuff session actually reads.
+files=$(ls scripts/*.sh scripts/*.mjs scripts/*.ts CLAUDE.md AGENTS.md docs/AUTOMATION.md .claude/commands/*.md 2>/dev/null \
   | grep -v '^scripts/test-land-to-testing.sh$' || true)
 for pattern in "${patterns[@]}"; do
   # shellcheck disable=SC2086
@@ -41,6 +40,16 @@ for f in CLAUDE.md AGENTS.md; do
   grep -q 'FIXALL_WORKFLOW.md' "$f" || fail "ADEV-789: $f does not point at astrid-web docs/FIXALL_WORKFLOW.md"
   grep -q -i 'person moves it to Done' "$f" || fail "ADEV-789: $f does not say only a person moves a task to Done"
 done
+
+# ADEV-795: the slash commands say it too, and hand off with the marker the ship bot's merge loop reads.
+for f in .claude/commands/fixall.md .claude/commands/fixstuff.md; do
+  grep -q 'Testing' "$f" || fail "ADEV-795: $f does not say landed work moves to Testing"
+  grep -q -i 'person moves it to Done' "$f" || fail "ADEV-795: $f does not say only a person moves a task to Done"
+  grep -q 'AWAITING-MERGE: Graceful-Tools/astrid-android#' "$f" || fail "ADEV-795: $f does not hand off with AWAITING-MERGE: Graceful-Tools/astrid-android#<n> <sha>"
+done
+if grep -n 'AWAITING-DEPLOY' .claude/commands/*.md; then
+  fail "ADEV-795: an Android PR hands off with AWAITING-MERGE; the ship bot's merge loop ignores AWAITING-DEPLOY"
+fi
 
 # ADEV-789: the loop's after-run release touches Doing only (release-stuck-doing.ts), so it leaves a
 # Testing task alone; it must not grow a status move of its own.
