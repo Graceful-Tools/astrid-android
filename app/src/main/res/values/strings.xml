@@ -1085,4 +1085,15 @@
     <string name="selection_skip_needs_wait">Waiting needs a date or a blocker</string>
     <string name="selection_skip_not_found">no longer here</string>
     <string name="selection_skip_failed">could not be saved</string>
+    <!-- The inbox (ADEV-794): astrid-windows' words. -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">Nothing new.</string>
+    <string name="notifications_mark_all_read">Mark all read</string>
+    <string name="notification_assigned">Assigned to you</string>
+    <string name="notification_mentioned">Mentioned you</string>
+    <string name="notification_replied">Replied to you</string>
+    <string name="notification_commented">Commented</string>
+    <string name="notification_status_changed">Status changed</string>
+    <string name="notification_completed">Completed</string>
+    <string name="notifications_unread">Unread</string>
 </resources>

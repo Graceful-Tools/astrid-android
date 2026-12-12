@@ -834,4 +834,15 @@
     <string name="core_filter_assigned_by_me" formatted="false">我</string>
     <string name="core_filter_lists" formatted="false">清单</string>
     <string name="core_reminder_toast_complete" formatted="false">完成</string>
+    <!-- The inbox (ADEV-794): astrid-windows' words. -->
+    <string name="notifications_title">通知</string>
+    <string name="notifications_empty">没有新内容。</string>
+    <string name="notifications_mark_all_read">全部标为已读</string>
+    <string name="notification_assigned">已分配给你</string>
+    <string name="notification_mentioned">提到了你</string>
+    <string name="notification_replied">回复了你</string>
+    <string name="notification_commented">已评论</string>
+    <string name="notification_status_changed">状态已更改</string>
+    <string name="notification_completed">已完成</string>
+    <string name="notifications_unread">未读</string>
 </resources>

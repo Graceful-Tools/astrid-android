@@ -834,4 +834,15 @@
     <string name="core_filter_assigned_by_me" formatted="false">自分</string>
     <string name="core_filter_lists" formatted="false">リスト</string>
     <string name="core_reminder_toast_complete" formatted="false">完了</string>
+    <!-- The inbox (ADEV-794): astrid-windows' words. -->
+    <string name="notifications_title">通知</string>
+    <string name="notifications_empty">新着はありません。</string>
+    <string name="notifications_mark_all_read">すべて既読にする</string>
+    <string name="notification_assigned">あなたに割り当てられました</string>
+    <string name="notification_mentioned">あなたをメンションしました</string>
+    <string name="notification_replied">あなたに返信しました</string>
+    <string name="notification_commented">コメント</string>
+    <string name="notification_status_changed">ステータス変更</string>
+    <string name="notification_completed">完了</string>
+    <string name="notifications_unread">未読</string>
 </resources>

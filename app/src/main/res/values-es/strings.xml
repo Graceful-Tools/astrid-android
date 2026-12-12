@@ -834,4 +834,15 @@
     <string name="core_filter_assigned_by_me" formatted="false">Yo</string>
     <string name="core_filter_lists" formatted="false">Listas</string>
     <string name="core_reminder_toast_complete" formatted="false">Completar</string>
+    <!-- The inbox (ADEV-794): astrid-windows' words. -->
+    <string name="notifications_title">Notificaciones</string>
+    <string name="notifications_empty">Nada nuevo.</string>
+    <string name="notifications_mark_all_read">Marcar todo como leído</string>
+    <string name="notification_assigned">Te la han asignado</string>
+    <string name="notification_mentioned">Te ha mencionado</string>
+    <string name="notification_replied">Te ha respondido</string>
+    <string name="notification_commented">Comentario</string>
+    <string name="notification_status_changed">Cambio de estado</string>
+    <string name="notification_completed">Completadas</string>
+    <string name="notifications_unread">No leída</string>
 </resources>

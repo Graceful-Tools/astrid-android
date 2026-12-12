@@ -834,4 +834,15 @@
     <string name="core_filter_assigned_by_me" formatted="false">Я</string>
     <string name="core_filter_lists" formatted="false">Списки</string>
     <string name="core_reminder_toast_complete" formatted="false">Завершить</string>
+    <!-- The inbox (ADEV-794): astrid-windows' words. -->
+    <string name="notifications_title">Уведомления</string>
+    <string name="notifications_empty">Ничего нового.</string>
+    <string name="notifications_mark_all_read">Отметить все как прочитанные</string>
+    <string name="notification_assigned">Назначено вам</string>
+    <string name="notification_mentioned">Упомянул(а) вас</string>
+    <string name="notification_replied">Ответил(а) вам</string>
+    <string name="notification_commented">Комментарий</string>
+    <string name="notification_status_changed">Статус изменён</string>
+    <string name="notification_completed">Выполненные</string>
+    <string name="notifications_unread">Не прочитано</string>
 </resources>

@@ -834,4 +834,15 @@
     <string name="core_filter_assigned_by_me" formatted="false">Ik</string>
     <string name="core_filter_lists" formatted="false">Lijsten</string>
     <string name="core_reminder_toast_complete" formatted="false">Voltooien</string>
+    <!-- The inbox (ADEV-794): astrid-windows' words. -->
+    <string name="notifications_title">Meldingen</string>
+    <string name="notifications_empty">Niets nieuws.</string>
+    <string name="notifications_mark_all_read">Alles als gelezen markeren</string>
+    <string name="notification_assigned">Aan jou toegewezen</string>
+    <string name="notification_mentioned">Heeft je genoemd</string>
+    <string name="notification_replied">Heeft je geantwoord</string>
+    <string name="notification_commented">Opmerking</string>
+    <string name="notification_status_changed">Status gewijzigd</string>
+    <string name="notification_completed">Voltooid</string>
+    <string name="notifications_unread">Ongelezen</string>
 </resources>

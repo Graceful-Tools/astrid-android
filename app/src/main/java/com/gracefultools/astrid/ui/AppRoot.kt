@@ -98,6 +98,12 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
     val sidebar: SidebarViewModel = viewModel(factory = factory { SidebarViewModel(graph.core) })
     val tasks: TaskListViewModel = viewModel(factory = factory { TaskListViewModel(graph.core) })
     val side by sidebar.state.collectAsStateWithLifecycle()
+    // The inbox (ADEV-794): one for the app, so the sidebar's badge and the screen agree. The cache
+    // first, then the server; the core says when a sync pass moves it.
+    val inbox: com.gracefultools.astrid.ui.notifications.NotificationsViewModel =
+        viewModel(factory = factory { com.gracefultools.astrid.ui.notifications.NotificationsViewModel(graph.core) })
+    val inboxState by inbox.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { inbox.load(); inbox.refresh() }
     val list by tasks.state.collectAsStateWithLifecycle()
     val boardVm: BoardViewModel = viewModel(factory = factory { BoardViewModel(graph.core) })
     val boardState by boardVm.state.collectAsStateWithLifecycle()
@@ -223,6 +229,8 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     onSelectPublic = { searching = false; sidebar.selectFeatured(it); scope.launch { drawer.close() } },
                     onSeeAllPublic = { scope.launch { drawer.close() }; nav.navigate(PUBLIC_LISTS_ROUTE) },
                     onSelectProject = { searching = false; sidebar.selectProject(it.id); scope.launch { drawer.close() } },
+                    onNotifications = { scope.launch { drawer.close() }; nav.navigate("notifications") },
+                    notificationsBadge = inboxState.badge,
                 )
             }
             val chat: @Composable () -> Unit = {
@@ -484,6 +492,11 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
             val vm: ChatViewModel = viewModel(key = "chat-$id", factory = factory { ChatViewModel(graph.core, id) })
             val name = (listOfNotNull(side.myTasks) + side.favorites + side.lists).firstOrNull { it.id == id }?.name
             ChatScreen(vm, title = name ?: stringResource(R.string.chat_title), onBack = { nav.popBackStack() })
+        }
+        composable("notifications") {
+            com.gracefultools.astrid.ui.notifications.NotificationsScreen(
+                inbox, onBack = { nav.popBackStack() }, onOpenTask = { nav.navigate("task/$it") },
+            )
         }
         composable("search") {
             val search: SearchViewModel = viewModel(factory = factory { SearchViewModel(graph.core) })
