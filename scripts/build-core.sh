@@ -36,11 +36,17 @@ out_dir=debug; [[ "$profile" == release ]] && out_dir=release
 cd core
 # The host library: what the bindgen reads, and what the JVM tests load.
 # The cdylib alone: astrid-uniffi also declares a staticlib (Apple's), which Android never links.
-cargo rustc ${cargo_args[@]+"${cargo_args[@]}"} -p astrid-uniffi --crate-type cdylib --profile "$profile"
 case "$(uname -s)" in
-  Darwin) host_lib="target/$out_dir/libastrid_uniffi.dylib" ;;
-  *) host_lib="target/$out_dir/libastrid_uniffi.so" ;;
+  Darwin) host_target=(); host_lib="target/$out_dir/libastrid_uniffi.dylib" ;;
+  # Windows: always the x64 DLL, even on an ARM64 PC. The JVM tests run on an x64 JDK there, because
+  # Robolectric has no Windows-ARM64 native runtime, and an x64 JVM cannot load an arm64 DLL (ADEV-644).
+  MINGW*|MSYS*|CYGWIN*)
+    host_target=(--target x86_64-pc-windows-msvc)
+    host_lib="target/x86_64-pc-windows-msvc/$out_dir/astrid_uniffi.dll" ;;
+  *) host_target=(); host_lib="target/$out_dir/libastrid_uniffi.so" ;;
 esac
+cargo rustc ${cargo_args[@]+"${cargo_args[@]}"} -p astrid-uniffi --crate-type cdylib --profile "$profile" \
+  ${host_target[@]+"${host_target[@]}"}
 mkdir -p "$root/corebridge/src/test/resources/native"
 cp "$host_lib" "$root/corebridge/src/test/resources/native/"
 

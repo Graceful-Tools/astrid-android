@@ -23,6 +23,39 @@ interface Sealer {
 }
 
 /**
+ * Where the sealed bytes live. On a device this is always [AtomicSealedFile]. The seam exists for one
+ * host: a Windows JVM cannot rename over an existing file, and `AtomicFile` swallows that failure, so
+ * a JVM test there needs another way to replace the file (ADEV-644).
+ */
+interface SealedFile {
+    fun exists(): Boolean
+    fun read(): ByteArray
+    /** `false` when the bytes could not be written; the previous contents are then intact. */
+    fun write(bytes: ByteArray): Boolean
+}
+
+/** `AtomicFile`: the new bytes go to a side file, then replace the old ones by a rename. */
+class AtomicSealedFile(private val file: File) : SealedFile {
+    override fun exists() = file.exists()
+
+    override fun read(): ByteArray = AtomicFile(file).readFully()
+
+    override fun write(bytes: ByteArray): Boolean {
+        val atomic = AtomicFile(file)
+        file.parentFile?.mkdirs()
+        val stream = runCatching { atomic.startWrite() }.getOrElse { return false }
+        return try {
+            stream.write(bytes)
+            atomic.finishWrite(stream)
+            true
+        } catch (error: java.io.IOException) {
+            atomic.failWrite(stream)
+            false
+        }
+    }
+}
+
+/**
  * The session credential at rest — Android's Keychain (ASTRID.md §2).
  *
  * Every key lives in one sealed file: the session `Cookie` header and the user id the core keeps
@@ -33,9 +66,11 @@ interface Sealer {
  * restored backup, a cleared lock screen) starts the person at sign-in, which they can recover from.
  */
 class KeystoreCredentialStore(
-    private val file: File,
+    private val storage: SealedFile,
     private val sealer: Sealer = KeystoreSealer(),
 ) : CredentialStore {
+
+    constructor(file: File, sealer: Sealer = KeystoreSealer()) : this(AtomicSealedFile(file), sealer)
 
     private val lock = Any()
     private val serializer = MapSerializer(String.serializer(), String.serializer())
@@ -52,8 +87,8 @@ class KeystoreCredentialStore(
     }
 
     private fun readAll(): Map<String, String> {
-        if (!file.exists()) return emptyMap()
-        val plain = runCatching { sealer.open(AtomicFile(file).readFully()) }.getOrNull()
+        if (!storage.exists()) return emptyMap()
+        val plain = runCatching { sealer.open(storage.read()) }.getOrNull()
         if (plain == null) {
             Log.w(TAG, "the stored credential could not be opened; starting signed out")
             return emptyMap()
@@ -62,19 +97,9 @@ class KeystoreCredentialStore(
     }
 
     private fun writeAll(entries: Map<String, String>): Boolean {
-        val atomic = AtomicFile(file)
         val sealed = runCatching { sealer.seal(CoreJson.encodeToString(serializer, entries).encodeToByteArray()) }
             .getOrElse { return false }
-        file.parentFile?.mkdirs()
-        val stream = runCatching { atomic.startWrite() }.getOrElse { return false }
-        return try {
-            stream.write(sealed)
-            atomic.finishWrite(stream)
-            true
-        } catch (error: java.io.IOException) {
-            atomic.failWrite(stream)
-            false
-        }
+        return storage.write(sealed)
     }
 
     private companion object { const val TAG = "AstridCredentials" }
