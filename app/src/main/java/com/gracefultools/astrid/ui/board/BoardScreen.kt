@@ -71,6 +71,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -340,7 +341,16 @@ private fun ColumnView(
             contentPadding = PaddingValues(horizontal = TouchLayout.boardColumnBodyPaddingX, vertical = TouchLayout.boardColumnBodyPaddingY),
             modifier = Modifier.fillMaxSize(),
         ) {
+            // Sorted by List (ADEV-787): a list's name above its first card, as the list view's sections.
+            val heads = column.sections.mapNotNull { section -> section.taskIds.firstOrNull()?.let { it to section.title } }.toMap()
             itemsIndexed(column.cards, key = { _, it -> it.id }) { index, card ->
+                heads[card.id]?.let { title ->
+                    Text(
+                        title, style = com.gracefultools.astrid.ui.theme.TextStyles.headline, color = AstridTheme.colors.textSecondary, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = if (index == 0) 0.dp else Spacing.s8).semantics { heading() }.testTag("board.section.${column.id}.$title"),
+                    )
+                }
                 if (hoverIndex == index) DropLine()
                 val others = all.filter { it.id != column.id }
                 val moveLabel = stringResource(R.string.board_move_to)

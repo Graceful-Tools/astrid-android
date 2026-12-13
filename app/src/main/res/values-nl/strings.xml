@@ -19,6 +19,7 @@
     <string name="time_yesterday">Gisteren</string>
     <string name="tasks_add_task">Taak toevoegen</string>
     <string name="tasks_add_task_placeholder">Taak toevoegen</string>
+    <string name="tasks_add_task_to_list">Taak toevoegen aan %1$s</string>
     <string name="tasks_delete">Verwijderen</string>
     <string name="tasks_complete">Voltooien</string>
     <string name="tasks_mark_as_done">Markeer als klaar</string>

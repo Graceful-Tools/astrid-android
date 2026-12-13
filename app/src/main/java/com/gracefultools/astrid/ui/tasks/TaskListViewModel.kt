@@ -54,6 +54,11 @@ data class TaskListState(
      * head. Null for a list, which draws [rows] as they are.
      */
     val sections: List<RowSection>? = null,
+    /**
+     * A project view's composer target (ADEV-787, spec rule 7): the name of the list a quick-added
+     * task goes to, from the core's `projectViewNewTaskList`, so the field says "Add a task to …".
+     */
+    val newTaskListName: String? = null,
 )
 
 /** A run of rows under a list's name; [title] is null for the flat project view's one section. */

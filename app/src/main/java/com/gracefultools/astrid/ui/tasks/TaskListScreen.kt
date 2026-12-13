@@ -234,7 +234,7 @@ fun TaskListScreen(
                 }
             }
             if (viewMode == ViewMode.LIST && canAdd) {
-                QuickAddBar(state.quickAdd, onAdd, onOpenTask, onPickPriority, onPickAssignee)
+                QuickAddBar(state.quickAdd, onAdd, onOpenTask, onPickPriority, onPickAssignee, state.newTaskListName)
             } else {
                 Spacer(Modifier.navigationBarsPadding())
             }
@@ -437,6 +437,8 @@ private fun QuickAddBar(
     onOpen: (String) -> Unit,
     onPickPriority: (Int) -> Unit,
     onPickAssignee: (String?) -> Unit,
+    /** A project view's target list (ADEV-787): "Add a task to {list}" instead of the plain words. */
+    targetList: String? = null,
 ) {
     val colors = AstridTheme.colors
     var text by rememberSaveable { mutableStateOf("") }
@@ -498,7 +500,7 @@ private fun QuickAddBar(
                         .heightIn(min = TouchSize.hitTarget).padding(horizontal = Spacing.s12, vertical = Gap.s10),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (text.isEmpty()) Text(stringResource(R.string.tasks_add_task_placeholder), style = TextStyles.body, color = colors.inputPlaceholder)
+                    if (text.isEmpty()) Text(targetList?.let { stringResource(R.string.tasks_add_task_to_list, it) } ?: stringResource(R.string.tasks_add_task_placeholder), style = TextStyles.body, color = colors.inputPlaceholder)
                     inner()
                 }
             },

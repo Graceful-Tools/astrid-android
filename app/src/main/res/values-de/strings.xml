@@ -19,6 +19,7 @@
     <string name="time_yesterday">Gestern</string>
     <string name="tasks_add_task">Aufgabe hinzufügen</string>
     <string name="tasks_add_task_placeholder">Aufgabe hinzufügen</string>
+    <string name="tasks_add_task_to_list">Aufgabe zu %1$s hinzufügen</string>
     <string name="tasks_delete">Löschen</string>
     <string name="tasks_complete">Abschließen</string>
     <string name="tasks_mark_as_done">Als erledigt markieren</string>
