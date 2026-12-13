@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -110,6 +111,10 @@ fun SidebarDrawer(
     onSeeAllPublic: () -> Unit = {},
     /** A project's name: its project view (ADEV-712). */
     onSelectProject: (SidebarProject) -> Unit = {},
+    /** The bell: the inbox (ADEV-794). Null hides it. */
+    onNotifications: (() -> Unit)? = null,
+    /** What the bell's badge says, or null for no badge. */
+    notificationsBadge: String? = null,
 ) {
     val colors = AstridTheme.colors
     val addingFallback = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -123,7 +128,7 @@ fun SidebarDrawer(
     ) {
         Box(Modifier.fillMaxHeight().statusBarsPadding()) {
             Column(Modifier.fillMaxHeight()) {
-                Group(Position.Only, Modifier.padding(top = Spacing.s8)) { BrandHeader(onSearch) }
+                Group(Position.Only, Modifier.padding(top = Spacing.s8)) { BrandHeader(onSearch, onNotifications, notificationsBadge) }
                 LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Gap.floatingClearance)) {
                     state.myTasks?.let { mine ->
                         item { Group(Position.Only) { MyTasksEntry(mine, state.selectedId == mine.id, state.counts[mine.id] ?: 0) { onSelect(mine) } } }
@@ -240,7 +245,7 @@ private fun CreateListDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) 
 
 /** iOS SidebarBrandHeader: the character (28.8, radius 6), the lowercase wordmark (21.6 semibold), search. */
 @Composable
-private fun BrandHeader(onSearch: () -> Unit) {
+private fun BrandHeader(onSearch: () -> Unit, onNotifications: (() -> Unit)?, badge: String?) {
     val colors = AstridTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(start = Spacing.s16, end = Spacing.s8, top = Spacing.s4, bottom = Spacing.s4),
@@ -252,10 +257,33 @@ private fun BrandHeader(onSearch: () -> Unit) {
             stringResource(R.string.brand_wordmark), fontSize = IosTypeSize.wordmark, fontWeight = FontWeight.SemiBold, color = colors.textPrimary,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
+        if (onNotifications != null) NotificationsBell(onNotifications, badge)
         Icon(
             Icons.Outlined.Search, stringResource(R.string.navigation_search), tint = colors.textPrimary,
             modifier = Modifier.size(CircleSize.lg).clip(CircleShape).clickable(onClick = onSearch).padding(Spacing.s8).testTag("sidebar:search"),
         )
+    }
+}
+
+/**
+ * The inbox's bell beside the magnifier (ADEV-794), with the unread count as a badge. TalkBack
+ * reads "Notifications" and the count.
+ */
+@Composable
+private fun NotificationsBell(onClick: () -> Unit, badge: String?) {
+    val colors = AstridTheme.colors
+    val label = stringResource(R.string.notifications_title)
+    val spoken = if (badge == null) label else "$label, $badge"
+    androidx.compose.material3.BadgedBox(
+        badge = {
+            if (badge != null) androidx.compose.material3.Badge(containerColor = colors.accent, contentColor = colors.onFill) {
+                Text(badge, modifier = Modifier.testTag("sidebar:notificationsBadge"))
+            }
+        },
+        modifier = Modifier.size(CircleSize.lg).clip(CircleShape).clickable(onClick = onClick).padding(Spacing.s8)
+            .testTag("sidebar:notifications").semantics(mergeDescendants = true) { contentDescription = spoken },
+    ) {
+        Icon(Icons.Outlined.Notifications, null, tint = colors.textPrimary)
     }
 }
 
