@@ -19,6 +19,7 @@
     <string name="time_yesterday">Hier</string>
     <string name="tasks_add_task">Ajouter une tâche</string>
     <string name="tasks_add_task_placeholder">Ajouter une tâche</string>
+    <string name="tasks_add_task_to_list">Ajouter une tâche à %1$s</string>
     <string name="tasks_delete">Supprimer</string>
     <string name="tasks_complete">Terminer</string>
     <string name="tasks_mark_as_done">Marquer comme faite</string>

@@ -19,6 +19,7 @@
     <string name="time_yesterday">Вчера</string>
     <string name="tasks_add_task">Добавить задачу</string>
     <string name="tasks_add_task_placeholder">Добавить задачу</string>
+    <string name="tasks_add_task_to_list">Добавить задачу в %1$s</string>
     <string name="tasks_delete">Удалить</string>
     <string name="tasks_complete">Завершить</string>
     <string name="tasks_mark_as_done">Отметить сделанной</string>

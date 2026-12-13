@@ -8,6 +8,7 @@ import com.gracefultools.astrid.core.command
 import com.gracefultools.astrid.core.touchesList
 import com.gracefultools.astrid.model.Board
 import com.gracefultools.astrid.model.BoardColumn
+import com.gracefultools.astrid.model.BoardColumnSection
 import com.gracefultools.astrid.model.TaskRow
 import com.gracefultools.astrid.ui.board.BoardState
 import com.gracefultools.astrid.ui.common.CoreViewModel
@@ -73,31 +74,59 @@ object ProjectViewLayout {
         return answer.groups.map { group ->
             RowSection(
                 listId = group.listId,
-                title = group.listId?.takeIf { answer.grouped }?.let { id ->
-                    listNames[id] ?: answer.rows.firstNotNullOfOrNull { row -> row.listChips.firstOrNull { it.id == id }?.name } ?: ""
-                },
+                title = group.listId?.takeIf { answer.grouped }?.let { id -> listName(id, answer, listNames) },
                 rows = group.taskIds.mapNotNull { id -> byId[id]?.withChips(group.chips[id]) },
             )
         }
     }
 
+    /** A list's name: the project's own, else a chip that names it. */
+    fun listName(id: String, answer: ProjectViewAnswer, listNames: Map<String, String>): String =
+        listNames[id] ?: answer.rows.firstNotNullOfOrNull { row -> row.listChips.firstOrNull { it.id == id }?.name } ?: ""
+
     /**
      * Board view: the project's columns. Sorted by List on a phone, a column holds each group's cards
-     * in the groups' order, a card once.
+     * in the groups' order under the list's name (ADEV-787), a card once — under the first list it is
+     * in, as Compose keys a column's cards by id.
      */
-    fun board(answer: ProjectViewAnswer, projectId: String): Board {
+    fun board(answer: ProjectViewAnswer, projectId: String, listNames: Map<String, String> = emptyMap()): Board {
         val byId = answer.rows.associateBy { it.id }
         val single = answer.groups.size == 1
+        val sectioned = answer.grouped && answer.groups.any { it.listId != null }
         val order = answer.groups.flatMap { it.columns }.map { it.id }.distinct()
         val columns = order.map { columnId ->
             val parts = answer.groups.mapNotNull { group -> group.columns.firstOrNull { it.id == columnId }?.let { group to it } }
             val head = parts.first().second
-            val cards = parts.flatMap { (group, column) ->
-                column.taskIds.mapNotNull { id -> byId[id]?.withChips(if (single) group.chips[id] else null) }
-            }.distinctBy { it.id }
-            BoardColumn(id = head.id, name = head.name, description = head.description, kind = head.kind, total = cards.size, cards = cards)
+            val shown = mutableSetOf<String>()
+            val cards = mutableListOf<TaskRow>()
+            val sections = mutableListOf<BoardColumnSection>()
+            parts.forEach { (group, column) ->
+                val mine = column.taskIds.filter { it in byId && shown.add(it) }
+                // Under a list's head the group's chips (its own list dropped) read right, as in the list view.
+                cards += mine.map { id -> byId.getValue(id).withChips(if (single || sectioned) group.chips[id] else null) }
+                val listId = group.listId
+                if (sectioned && listId != null && mine.isNotEmpty()) sections += BoardColumnSection(listId, listName(listId, answer, listNames), mine)
+            }
+            BoardColumn(id = head.id, name = head.name, description = head.description, kind = head.kind, total = cards.size, cards = cards, sections = sections)
         }
         return Board(projectId = projectId, listId = null, columns = columns)
+    }
+
+    /** Where a drop lands, for `moveProjectViewCard`: the group list it reorders (null on the flat board) and the index. */
+    data class Drop(val groupListId: String?, val index: Int)
+
+    /**
+     * A drop at [index] among [columnId]'s cards (the lifted one left out, as the board's geometry
+     * counts them). Sorted by List it is the card's own list's reorder (rule 6), at its place among
+     * that list's cards in the column, so a drag never moves a task to another list. The flat board
+     * keeps the index as it is.
+     */
+    fun drop(board: Board, taskId: String, columnId: String, index: Int): Drop {
+        val own = board.columns.flatMap { it.sections }.firstOrNull { taskId in it.taskIds } ?: return Drop(null, index)
+        val target = board.columns.firstOrNull { it.id == columnId } ?: return Drop(own.listId, 0)
+        val mine = target.sections.firstOrNull { it.listId == own.listId }?.taskIds.orEmpty().toSet()
+        val before = target.cards.filter { it.id != taskId }.take(index.coerceAtLeast(0)).count { it.id in mine }
+        return Drop(own.listId, before)
     }
 }
 
@@ -180,7 +209,13 @@ class ProjectViewModel(
                     filtersOn = answer.isFiltered, canAdd = answer.groups.isNotEmpty() || answer.defaultListId != null,
                 )
             }
-            _board.update { it.copy(listId = id, board = ProjectViewLayout.board(answer, id)) }
+            _board.update { it.copy(listId = id, board = ProjectViewLayout.board(answer, id, listNames)) }
+            // The composer says where a new task goes (rule 7). Best effort: without it, the plain words.
+            val target = if (answer.groups.isEmpty() && answer.defaultListId == null) null else try {
+                ((core.run(command("projectViewNewTaskList", "projectId" to id)) as? JsonObject)?.get("listId") as? JsonPrimitive)?.contentOrNull
+            } catch (_: CoreFailure) { null }
+            if (mine != generation) return
+            _state.update { it.copy(newTaskListName = target?.let { list -> ProjectViewLayout.listName(list, answer, listNames).ifEmpty { null } }) }
         } catch (failure: CoreFailure) {
             if (mine == generation && !failure.isStillPending) _state.update { it.copy(loading = false, error = failure.message) }
         }
@@ -218,18 +253,21 @@ class ProjectViewModel(
     }
 
     /** A card dropped on the board: the core's `moveProjectViewCard` writes what that means (rule 6). */
-    fun drop(taskId: String, columnId: String, index: Int) = move(taskId, columnId, index)
+    fun drop(taskId: String, columnId: String, index: Int) {
+        val at = ProjectViewLayout.drop(_board.value.board ?: return, taskId, columnId, index)
+        move(taskId, columnId, at.index, at.groupListId)
+    }
 
-    /** "Move to…" from a card's menu. */
-    fun moveTo(taskId: String, columnId: String) = move(taskId, columnId, null)
+    /** "Move to…" from a card's menu: a status change, never a reorder, so no group. */
+    fun moveTo(taskId: String, columnId: String) = move(taskId, columnId, null, null)
 
-    private fun move(taskId: String, columnId: String, index: Int?) = work {
+    private fun move(taskId: String, columnId: String, index: Int?, groupListId: String?) = work {
         val id = projectId ?: return@work
         waiting.move(taskId) { wait ->
             core.run(
                 command(
                     "moveProjectViewCard", "projectId" to id, "taskId" to taskId, "column" to columnId,
-                    *listOfNotNull(index?.let { "index" to it.coerceAtLeast(0) }).toTypedArray(),
+                    *listOfNotNull(index?.let { "index" to it.coerceAtLeast(0) }, groupListId?.let { "groupListId" to it }).toTypedArray(),
                     "dueDateTime" to wait?.dueDateTime, "isAllDay" to wait?.isAllDay, "waitOnTaskId" to wait?.waitOnTaskId,
                     "keepAssignee" to (wait?.keepAssignee == true),
                 ),

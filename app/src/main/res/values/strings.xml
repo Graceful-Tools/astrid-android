@@ -23,6 +23,7 @@
     <string name="time_yesterday">Yesterday</string>
     <string name="tasks_add_task">Add task</string>
     <string name="tasks_add_task_placeholder">Add a task</string>
+    <string name="tasks_add_task_to_list">Add a task to %1$s</string>
     <string name="tasks_complete_a11y">Complete %1$s</string>
     <string name="tasks_reopen_a11y">Mark %1$s not done</string>
     <string name="tasks_unassigned_glyph">U</string>

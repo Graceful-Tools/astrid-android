@@ -19,6 +19,7 @@
     <string name="time_yesterday">어제</string>
     <string name="tasks_add_task">작업 추가</string>
     <string name="tasks_add_task_placeholder">작업 추가</string>
+    <string name="tasks_add_task_to_list">%1$s에 작업 추가</string>
     <string name="tasks_delete">삭제</string>
     <string name="tasks_complete">완료</string>
     <string name="tasks_mark_as_done">완료로 표시</string>

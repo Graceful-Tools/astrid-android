@@ -119,7 +119,16 @@ data class BoardColumn(
     val kind: String = "status",
     val total: Int = 0,
     val cards: List<TaskRow> = emptyList(),
+    /**
+     * The project board sorted by List (ADEV-787): each list's run of [cards], in order, under its
+     * name. Empty for every other board, which draws its cards with no heads.
+     */
+    val sections: List<BoardColumnSection> = emptyList(),
 )
+
+/** One list's cards inside a project board column sorted by List; [taskIds] is a run of the column's cards. */
+@Serializable
+data class BoardColumnSection(val listId: String = "", val title: String = "", val taskIds: List<String> = emptyList())
 
 @Serializable
 data class Board(val projectId: String? = null, val listId: String? = null, val columns: List<BoardColumn> = emptyList())

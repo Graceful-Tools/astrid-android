@@ -19,6 +19,7 @@
     <string name="time_yesterday">Ayer</string>
     <string name="tasks_add_task">Agregar tarea</string>
     <string name="tasks_add_task_placeholder">Agregar tarea</string>
+    <string name="tasks_add_task_to_list">Añadir una tarea a %1$s</string>
     <string name="tasks_delete">Eliminar</string>
     <string name="tasks_complete">Completar</string>
     <string name="tasks_mark_as_done">Marcar como hecha</string>
