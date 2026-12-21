@@ -39,6 +39,8 @@ data class SidebarState(
     val projects: List<SidebarProject> = emptyList(),
     /** The project opened as a project view (ADEV-712); null while a list is open. */
     val selectedProjectId: String? = null,
+    /** The public sections the reader has hidden on this device (core D79, ADEV-891). */
+    val hiddenSections: Set<SidebarSection> = emptySet(),
 ) {
     val selectedProject: SidebarProject? get() = selectedProjectId?.let { id -> projects.firstOrNull { it.id == id } }
 
@@ -79,8 +81,12 @@ data class SidebarProject(
 class SidebarViewModel(
     private val core: Core,
     dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    /** Where a hidden public section is remembered: the device's [com.gracefultools.astrid.Preferences]. */
+    private val sections: SidebarSectionStore = SidebarSectionStore.InMemory(),
 ) : CoreViewModel(dispatcher) {
-    private val _state = MutableStateFlow(SidebarState())
+    private val _state = MutableStateFlow(
+        SidebarState(hiddenSections = SidebarSection.entries.filter { sections.isSidebarSectionHidden(it) }.toSet()),
+    )
     val state: StateFlow<SidebarState> = _state.asStateFlow()
 
     init {
@@ -109,6 +115,7 @@ class SidebarViewModel(
                     counts = (listOfNotNull(mine) + favorites + others)
                         .mapNotNull { list -> list.taskCount?.let { list.id to it } }.toMap(),
                     user = old.user, images = old.images, showListImages = old.showListImages,
+                    hiddenSections = old.hiddenSections,
                 )
             }
             loadDecorations(favorites + others)
@@ -151,6 +158,13 @@ class SidebarViewModel(
     }
 
     fun select(id: String) = _state.update { it.copy(selectedId = id, featured = it.featured?.takeIf { f -> f.id == id }, selectedProjectId = null) }
+
+    /** A public section's heading: hide its rows and "See all", or show them again (core D79). */
+    fun toggleSection(section: SidebarSection) {
+        val hide = section !in _state.value.hiddenSections
+        sections.setSidebarSectionHidden(section, hide)
+        _state.update { it.copy(hiddenSections = if (hide) it.hiddenSections + section else it.hiddenSections - section) }
+    }
 
     /** A project's name in the sidebar: open its project view (ADEV-712, spec rule 10). */
     fun selectProject(id: String) = _state.update { it.copy(selectedProjectId = id) }

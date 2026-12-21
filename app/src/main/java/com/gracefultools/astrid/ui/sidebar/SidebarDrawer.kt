@@ -66,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -109,6 +110,8 @@ fun SidebarDrawer(
     onSelectPublic: (com.gracefultools.astrid.ui.publiclists.PublicListSummary) -> Unit = {},
     /** "See all … lists →": the Featured Lists browser. */
     onSeeAllPublic: () -> Unit = {},
+    /** A public section's heading: hide or show it (core D79, ADEV-891). */
+    onToggleSection: (SidebarSection) -> Unit = {},
     /** A project's name: its project view (ADEV-712). */
     onSelectProject: (SidebarProject) -> Unit = {},
     /** The bell: the inbox (ADEV-794). Null hides it. */
@@ -174,12 +177,12 @@ fun SidebarDrawer(
                         }
                     }
                     publicSection(
-                        "pc", R.string.navigation_public_shared_lists, R.string.navigation_see_all_collaborative,
-                        state.collaborativeLists, state, onSelectPublic, onSeeAllPublic,
+                        "pc", SidebarSection.PUBLIC_SHARED_LISTS, R.string.navigation_public_shared_lists, R.string.navigation_see_all_collaborative,
+                        state.collaborativeLists, state, onSelectPublic, onSeeAllPublic, onToggleSection,
                     )
                     publicSection(
-                        "ps", R.string.navigation_public_lists, R.string.navigation_see_all_suggested,
-                        state.suggestedLists, state, onSelectPublic, onSeeAllPublic,
+                        "ps", SidebarSection.PUBLIC_LISTS, R.string.navigation_public_lists, R.string.navigation_see_all_suggested,
+                        state.suggestedLists, state, onSelectPublic, onSeeAllPublic, onToggleSection,
                     )
                 }
             }
@@ -192,27 +195,29 @@ fun SidebarDrawer(
 /**
  * iOS's featuredCollaborativeSection / featuredSuggestedSection: one card holding an uppercase
  * caption header, at most two lists, then "See all … lists →" in accent when there are more.
+ * The heading hides and shows the rest (core D79): the whole row is the toggle, the chevron leads.
  */
 private fun androidx.compose.foundation.lazy.LazyListScope.publicSection(
     key: String,
+    id: SidebarSection,
     title: Int,
     seeAll: Int,
     section: List<com.gracefultools.astrid.ui.publiclists.PublicListSummary>,
     state: SidebarState,
     onSelect: (com.gracefultools.astrid.ui.publiclists.PublicListSummary) -> Unit,
     onSeeAll: () -> Unit,
+    onToggle: (SidebarSection) -> Unit,
 ) {
     if (section.isEmpty()) return
+    val hidden = id in state.hiddenSections
     val shown = com.gracefultools.astrid.ui.publiclists.PublicListSections.sidebarRows(section)
     val more = com.gracefultools.astrid.ui.publiclists.PublicListSections.hasMore(section)
     item(key = "$key-header") {
-        Group(Position.First) {
-            Text(
-                stringResource(title).uppercase(), style = TextStyles.caption, color = AstridTheme.colors.textSecondary,
-                modifier = Modifier.padding(start = Spacing.s12 + Spacing.s8, end = Spacing.s12, top = Spacing.s4, bottom = Spacing.s4).semantics { heading() },
-            )
+        Group(if (hidden) Position.Only else Position.First) {
+            PublicSectionHeading(stringResource(title), id, hidden) { onToggle(id) }
         }
     }
+    if (hidden) return
     itemsIndexed(shown, key = { _, it -> "$key-" + it.id }) { index, list ->
         Group(if (!more && index == shown.lastIndex) Position.Last else Position.Middle) {
             val summary = list.asListSummary()
@@ -228,6 +233,37 @@ private fun androidx.compose.foundation.lazy.LazyListScope.publicSection(
                     .testTag("sidebar:$key-see-all").padding(start = Spacing.s12, top = Gap.s13, bottom = Gap.s13),
             )
         }
+    }
+}
+
+/**
+ * A public section's heading as its own hide/show toggle (core D79 §2, §6): the project chevron,
+ * leading, right when hidden and down when shown. TalkBack hears "Hide {section}" or "Show
+ * {section}", with a state of expanded or collapsed.
+ */
+@Composable
+private fun PublicSectionHeading(title: String, id: SidebarSection, hidden: Boolean, onToggle: () -> Unit) {
+    val colors = AstridTheme.colors
+    val label = stringResource(if (hidden) R.string.navigation_show_section else R.string.navigation_hide_section, title)
+    val stateWords = stringResource(if (hidden) R.string.navigation_section_collapsed else R.string.navigation_section_expanded)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.s8).clip(RoundedCornerShape(Radius.medium))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
+            .testTag("sidebar:section-toggle:${id.key}")
+            .semantics {
+                contentDescription = label
+                stateDescription = stateWords
+                heading()
+                if (hidden) expand { onToggle(); true } else collapse { onToggle(); true }
+            }
+            .padding(start = Spacing.s4, end = Spacing.s12, top = Spacing.s4, bottom = Spacing.s4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            if (hidden) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
+            tint = colors.textMuted, modifier = Modifier.size(IconSize.tab),
+        )
+        Text(title.uppercase(), style = TextStyles.caption, color = colors.textSecondary)
     }
 }
 

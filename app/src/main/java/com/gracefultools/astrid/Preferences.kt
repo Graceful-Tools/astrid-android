@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * settings live in the core.
  */
 class Preferences(context: Context, defaultTheme: ThemeMode = Brand.defaultTheme) : PromptLedger, com.gracefultools.astrid.platform.ReviewLedger,
-    com.gracefultools.astrid.platform.UpdateLedger {
+    com.gracefultools.astrid.platform.UpdateLedger, com.gracefultools.astrid.ui.sidebar.SidebarSectionStore {
     private val prefs = context.getSharedPreferences("astrid", Context.MODE_PRIVATE)
     private val _theme = MutableStateFlow(ThemeMode.of(prefs.getString(THEME, null), fallback = defaultTheme))
     val theme: StateFlow<ThemeMode> = _theme.asStateFlow()
@@ -74,7 +74,16 @@ class Preferences(context: Context, defaultTheme: ThemeMode = Brand.defaultTheme
         get() = prefs.getInt(UPDATE_DISMISSED, -1).takeIf { it >= 0 }
         set(value) { prefs.edit().apply { if (value == null) remove(UPDATE_DISMISSED) else putInt(UPDATE_DISMISSED, value) }.apply() }
 
+    // Core D79 (ADEV-891): a hidden public sidebar section, per device. Showing clears the flag.
+    override fun isSidebarSectionHidden(section: com.gracefultools.astrid.ui.sidebar.SidebarSection) =
+        prefs.getBoolean(SECTION_HIDDEN + section.key, false)
+
+    override fun setSidebarSectionHidden(section: com.gracefultools.astrid.ui.sidebar.SidebarSection, hidden: Boolean) {
+        prefs.edit().apply { if (hidden) putBoolean(SECTION_HIDDEN + section.key, true) else remove(SECTION_HIDDEN + section.key) }.apply()
+    }
+
     private companion object {
+        const val SECTION_HIDDEN = "astrid.sidebarSectionHidden."
         const val BOARD_FULL_SCREEN = "boardFullScreen"
         const val MESSAGES_HIDDEN = "messagesPaneHidden"
         const val REVIEW_COUNT = "reviewPromptCount"

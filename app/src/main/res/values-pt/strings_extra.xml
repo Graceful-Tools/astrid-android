@@ -224,4 +224,8 @@
     <string name="selection_skip_needs_wait">Em espera precisa de uma data ou de um bloqueio</string>
     <string name="selection_skip_not_found">já não existe</string>
     <string name="selection_skip_failed">não foi possível guardar</string>
+    <string name="navigation_show_section">Mostrar %1$s</string>
+    <string name="navigation_hide_section">Ocultar %1$s</string>
+    <string name="navigation_section_expanded">Expandido</string>
+    <string name="navigation_section_collapsed">Recolhido</string>
 </resources>
