@@ -224,4 +224,8 @@
     <string name="selection_skip_needs_wait">En attente demande une date ou un blocage</string>
     <string name="selection_skip_not_found">n’existe plus</string>
     <string name="selection_skip_failed">enregistrement impossible</string>
+    <string name="navigation_show_section">Afficher %1$s</string>
+    <string name="navigation_hide_section">Masquer %1$s</string>
+    <string name="navigation_section_expanded">Développé</string>
+    <string name="navigation_section_collapsed">Réduit</string>
 </resources>

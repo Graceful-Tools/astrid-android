@@ -222,4 +222,8 @@
     <string name="selection_skip_needs_wait">等待需要日期或阻擋項目</string>
     <string name="selection_skip_not_found">已不存在</string>
     <string name="selection_skip_failed">無法儲存</string>
+    <string name="navigation_show_section">顯示%1$s</string>
+    <string name="navigation_hide_section">隱藏%1$s</string>
+    <string name="navigation_section_expanded">已展開</string>
+    <string name="navigation_section_collapsed">已收合</string>
 </resources>

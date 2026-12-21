@@ -76,8 +76,21 @@ object PublicListSections {
     fun hasMore(section: List<PublicListSummary>) = section.size > SIDEBAR_LIMIT
 }
 
-/** The core's `publicLists`, read. Online-only: a failure is simply no catalogue. */
+/**
+ * Whether public lists are on for this server (web ADEV-884, ADEV-891): the core's
+ * `features.publicLists`. Only an explicit false hides them; null (never sent, or a core that does
+ * not pass the field yet) shows, as the other flags do and as the server reads a missing row.
+ */
+suspend fun Core.publicListsOn(): Boolean = runCatching {
+    ((run(command("features")) as? JsonObject)?.get("publicLists") as? JsonPrimitive)?.content != "false"
+}.getOrDefault(true)
+
+/**
+ * The core's `publicLists`, read. Online-only: a failure is simply no catalogue. With the flag off
+ * there is no catalogue at all, so neither the sidebar nor the browser asks for one (ADEV-891).
+ */
 suspend fun Core.publicLists(): List<PublicListSummary> {
+    if (!publicListsOn()) return emptyList()
     val raw = run(command("publicLists")) as? JsonArray ?: return emptyList()
     return CoreJson.decodeFromJsonElement(ListSerializer(PublicListSummary.serializer()), raw)
 }
@@ -140,6 +153,8 @@ class PublicListsViewModel(
     /** Copy a list with its tasks into this account (core `copyList`); the sidebar hears of it. */
     fun copy(listId: String) = work {
         if (listId in _state.value.copying) return@work
+        // The flag off: refused here, as the server would refuse it (ADEV-891).
+        if (!core.publicListsOn()) { _state.update { it.copy(copyFailed = true) }; return@work }
         _state.update { it.copy(copying = it.copying + listId, copyFailed = false) }
         val failed = try { core.run(command("copyList", "listId" to listId)); false } catch (_: CoreFailure) { true }
         _state.update { it.copy(copying = it.copying - listId, copyFailed = failed) }

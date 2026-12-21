@@ -836,6 +836,11 @@
     <string name="navigation_public_lists">Public Lists</string>
     <string name="navigation_see_all_collaborative">See all collaborative lists →</string>
     <string name="navigation_see_all_suggested">See all suggested lists →</string>
+    <!-- A public section's hide/show heading (core D79, ADEV-891): %1$s is the section's own name -->
+    <string name="navigation_show_section">Show %1$s</string>
+    <string name="navigation_hide_section">Hide %1$s</string>
+    <string name="navigation_section_expanded">Expanded</string>
+    <string name="navigation_section_collapsed">Collapsed</string>
     <string name="filters_featured_lists">Featured Lists</string>
     <string name="filters_view_add">View &amp; Add</string>
     <string name="filters_tasks_count">%d tasks</string>

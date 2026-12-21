@@ -222,4 +222,8 @@
     <string name="selection_skip_needs_wait">대기에는 날짜나 차단 작업이 필요합니다</string>
     <string name="selection_skip_not_found">더 이상 없음</string>
     <string name="selection_skip_failed">저장하지 못함</string>
+    <string name="navigation_show_section">%1$s 표시</string>
+    <string name="navigation_hide_section">%1$s 숨기기</string>
+    <string name="navigation_section_expanded">펼쳐짐</string>
+    <string name="navigation_section_collapsed">접힘</string>
 </resources>

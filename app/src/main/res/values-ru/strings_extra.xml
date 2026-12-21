@@ -228,4 +228,8 @@
     <string name="selection_skip_needs_wait">для ожидания нужна дата или блокировка</string>
     <string name="selection_skip_not_found">больше нет</string>
     <string name="selection_skip_failed">не удалось сохранить</string>
+    <string name="navigation_show_section">Показать «%1$s»</string>
+    <string name="navigation_hide_section">Скрыть «%1$s»</string>
+    <string name="navigation_section_expanded">Развёрнуто</string>
+    <string name="navigation_section_collapsed">Свёрнуто</string>
 </resources>
