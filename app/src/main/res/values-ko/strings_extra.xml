@@ -224,4 +224,8 @@
     <string name="selection_skip_failed">저장하지 못함</string>
     <string name="projects_default_list">기본 목록</string>
     <string name="projects_make_default_list">%1$s을(를) 기본 목록으로 설정</string>
+    <string name="navigation_show_section">%1$s 표시</string>
+    <string name="navigation_hide_section">%1$s 숨기기</string>
+    <string name="navigation_section_expanded">펼쳐짐</string>
+    <string name="navigation_section_collapsed">접힘</string>
 </resources>

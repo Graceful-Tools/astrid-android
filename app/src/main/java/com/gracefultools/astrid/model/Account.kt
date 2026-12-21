@@ -52,6 +52,8 @@ data class FeatureFlags(
     val projectMode: Boolean? = null,
     val googleTasks: Boolean? = null,
     val showListImages: Boolean = true,
+    /** The server's `public_lists` (web ADEV-884): false hides every public list (ADEV-891). */
+    val publicLists: Boolean? = null,
 )
 
 /** One of `passkeys`. */

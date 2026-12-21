@@ -230,4 +230,8 @@
     <string name="selection_skip_failed">не удалось сохранить</string>
     <string name="projects_default_list">Список по умолчанию</string>
     <string name="projects_make_default_list">Сделать «%1$s» списком по умолчанию</string>
+    <string name="navigation_show_section">Показать «%1$s»</string>
+    <string name="navigation_hide_section">Скрыть «%1$s»</string>
+    <string name="navigation_section_expanded">Развёрнуто</string>
+    <string name="navigation_section_collapsed">Свёрнуто</string>
 </resources>

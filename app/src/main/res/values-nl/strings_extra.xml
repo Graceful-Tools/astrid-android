@@ -226,4 +226,8 @@
     <string name="selection_skip_failed">kon niet worden opgeslagen</string>
     <string name="projects_default_list">Standaardlijst</string>
     <string name="projects_make_default_list">Maak %1$s de standaardlijst</string>
+    <string name="navigation_show_section">%1$s tonen</string>
+    <string name="navigation_hide_section">%1$s verbergen</string>
+    <string name="navigation_section_expanded">Uitgevouwen</string>
+    <string name="navigation_section_collapsed">Samengevouwen</string>
 </resources>

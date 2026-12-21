@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.gracefultools.astrid.ui.publiclists.publicListsOn
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -351,6 +352,8 @@ class TaskListViewModel(
         val state = _state.value
         val listId = state.listId?.takeIf { state.featured } ?: return false
         if (state.copyingList) return false
+        // The server's public_lists flag off: refused without asking the core (ADEV-891).
+        if (!core.publicListsOn()) { _state.update { it.copy(copyListFailed = true) }; return false }
         _state.update { it.copy(copyingList = true, copyListFailed = false) }
         val copied = try { core.run(command("copyList", "listId" to listId)); true } catch (_: CoreFailure) { false }
         _state.update { it.copy(copyingList = false, copyListFailed = !copied) }

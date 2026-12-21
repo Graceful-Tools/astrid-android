@@ -95,7 +95,7 @@ private fun emptyMessage(list: com.gracefultools.astrid.model.ListSummary?, isMy
 @Composable
 fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
     val nav = rememberNavController()
-    val sidebar: SidebarViewModel = viewModel(factory = factory { SidebarViewModel(graph.core) })
+    val sidebar: SidebarViewModel = viewModel(factory = factory { SidebarViewModel(graph.core, sections = graph.preferences) })
     val tasks: TaskListViewModel = viewModel(factory = factory { TaskListViewModel(graph.core) })
     val side by sidebar.state.collectAsStateWithLifecycle()
     // The inbox (ADEV-794): one for the app, so the sidebar's badge and the screen agree. The cache
@@ -228,6 +228,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     onAddList = { scope.launch { drawer.close() }; nav.navigate("new-list") },
                     onSelectPublic = { searching = false; sidebar.selectFeatured(it); scope.launch { drawer.close() } },
                     onSeeAllPublic = { scope.launch { drawer.close() }; nav.navigate(PUBLIC_LISTS_ROUTE) },
+                    onToggleSection = sidebar::toggleSection,
                     onSelectProject = { searching = false; sidebar.selectProject(it.id); scope.launch { drawer.close() } },
                     onNotifications = { scope.launch { drawer.close() }; nav.navigate("notifications") },
                     notificationsBadge = inboxState.badge,

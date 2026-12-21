@@ -226,4 +226,8 @@
     <string name="selection_skip_failed">enregistrement impossible</string>
     <string name="projects_default_list">Liste par défaut</string>
     <string name="projects_make_default_list">Faire de %1$s la liste par défaut</string>
+    <string name="navigation_show_section">Afficher %1$s</string>
+    <string name="navigation_hide_section">Masquer %1$s</string>
+    <string name="navigation_section_expanded">Développé</string>
+    <string name="navigation_section_collapsed">Réduit</string>
 </resources>
