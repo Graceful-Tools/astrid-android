@@ -252,8 +252,21 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     key = "filters-project-${project.id}",
                     factory = factory { com.gracefultools.astrid.ui.filters.FiltersViewModel.forProject(graph.core, project.id) },
                 )
+                // The project's lists, their order and the default list (ADEV-873), under its filters.
+                val projectLists: com.gracefultools.astrid.ui.project.ProjectListsEditor = viewModel(
+                    key = "lists-project-${project.id}",
+                    factory = factory {
+                        com.gracefultools.astrid.ui.project.ProjectListsEditor(graph.core, project.id, { id ->
+                            (project.lists.map { it.id to it.name } + (side.favorites + side.lists).map { it.id to it.name })
+                                .firstOrNull { it.first == id }?.second
+                        })
+                    },
+                )
                 var filtering by remember { mutableStateOf(false) }
-                if (filtering) com.gracefultools.astrid.ui.filters.MyTasksFilterSheet(projectFilters, onDismiss = { filtering = false; projectVm.reload() })
+                if (filtering) com.gracefultools.astrid.ui.filters.MyTasksFilterSheet(
+                    projectFilters, onDismiss = { filtering = false; projectVm.reload() },
+                    extra = { com.gracefultools.astrid.ui.project.ProjectListsSection(projectLists) },
+                )
                 projectList.statusPicker?.let { picker ->
                     StatusPicker(
                         picker.options, onPick = projectVm::pickStatus, onDismiss = projectVm::dismissStatusPicker,
@@ -277,7 +290,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     hasBoard = true,
                     includesMessages = false,
                     onViewMode = { next -> projectVm.setMode(next) },
-                    onFilter = { projectFilters.load(); filtering = true },
+                    onFilter = { projectFilters.load(); projectLists.load(); filtering = true },
                     board = {
                         BoardContent(
                             projectBoard,
@@ -296,6 +309,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     selection = projectVm.selection,
                     onApplySelection = projectVm::applySelection,
                     canAdd = projectList.canAdd,
+                    onSectionReorder = projectVm::reorderInSection,
                     boardFullScreen = if (offersFullScreen) fullScreen else null,
                     onToggleBoardFullScreen = { boardFullScreen = !boardFullScreen; graph.preferences.boardFullScreen = boardFullScreen },
                 )

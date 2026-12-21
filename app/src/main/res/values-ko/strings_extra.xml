@@ -222,4 +222,6 @@
     <string name="selection_skip_needs_wait">대기에는 날짜나 차단 작업이 필요합니다</string>
     <string name="selection_skip_not_found">더 이상 없음</string>
     <string name="selection_skip_failed">저장하지 못함</string>
+    <string name="projects_default_list">기본 목록</string>
+    <string name="projects_make_default_list">%1$s을(를) 기본 목록으로 설정</string>
 </resources>

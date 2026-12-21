@@ -846,4 +846,10 @@
     <string name="notification_status_changed">Stato modificato</string>
     <string name="notification_completed">Completate</string>
     <string name="notifications_unread">Non letta</string>
+    <string name="list_settings_section_board_rows">Righe della bacheca</string>
+    <string name="list_settings_board_rows_footer">Gli elenchi che la bacheca di questo progetto mostra come righe. Una tua scelta, uguale su ogni dispositivo.</string>
+    <string name="project_mode_board_add_list">Aggiungi lista</string>
+    <string name="project_mode_board_remove_row">Rimuovi %1$s da questa bacheca</string>
+    <string name="project_mode_board_no_candidates">Tutte le liste sono già su questa bacheca.</string>
+    <string name="project_mode_board_save_failed">Impossibile salvare le liste di questa bacheca. Riprova.</string>
 </resources>

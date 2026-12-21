@@ -846,4 +846,10 @@
     <string name="notification_status_changed">Statut modifié</string>
     <string name="notification_completed">Terminées</string>
     <string name="notifications_unread">Non lue</string>
+    <string name="list_settings_section_board_rows">Lignes du tableau</string>
+    <string name="list_settings_board_rows_footer">Les listes que le tableau de ce projet affiche en lignes. Votre choix, identique sur tous vos appareils.</string>
+    <string name="project_mode_board_add_list">Ajouter une liste</string>
+    <string name="project_mode_board_remove_row">Retirer %1$s de ce tableau</string>
+    <string name="project_mode_board_no_candidates">Toutes les listes sont déjà sur ce tableau.</string>
+    <string name="project_mode_board_save_failed">Impossible d\'enregistrer les listes de ce tableau. Veuillez réessayer.</string>
 </resources>

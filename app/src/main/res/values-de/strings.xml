@@ -846,4 +846,10 @@
     <string name="notification_status_changed">Status geändert</string>
     <string name="notification_completed">Erledigt</string>
     <string name="notifications_unread">Ungelesen</string>
+    <string name="list_settings_section_board_rows">Board-Zeilen</string>
+    <string name="list_settings_board_rows_footer">Die Listen, die das Board dieses Projekts als Zeilen zeigt. Deine Auswahl, auf jedem Gerät gleich.</string>
+    <string name="project_mode_board_add_list">Liste hinzufügen</string>
+    <string name="project_mode_board_remove_row">%1$s von diesem Board entfernen</string>
+    <string name="project_mode_board_no_candidates">Alle Listen sind bereits auf diesem Board.</string>
+    <string name="project_mode_board_save_failed">Die Listen dieses Boards konnten nicht gespeichert werden. Bitte versuche es erneut.</string>
 </resources>

@@ -224,4 +224,6 @@
     <string name="selection_skip_needs_wait">En espera necesita una fecha o un bloqueo</string>
     <string name="selection_skip_not_found">ya no está</string>
     <string name="selection_skip_failed">no se pudo guardar</string>
+    <string name="projects_default_list">Lista predeterminada</string>
+    <string name="projects_make_default_list">Hacer de %1$s la lista predeterminada</string>
 </resources>

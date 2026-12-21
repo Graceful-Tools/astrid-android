@@ -846,4 +846,10 @@
     <string name="notification_status_changed">Status alterado</string>
     <string name="notification_completed">Concluídas</string>
     <string name="notifications_unread">Não lida</string>
+    <string name="list_settings_section_board_rows">Linhas do quadro</string>
+    <string name="list_settings_board_rows_footer">As listas que o quadro deste projeto mostra como linhas. A sua escolha, igual em todos os dispositivos.</string>
+    <string name="project_mode_board_add_list">Adicionar lista</string>
+    <string name="project_mode_board_remove_row">Remover %1$s deste quadro</string>
+    <string name="project_mode_board_no_candidates">Todas as listas já estão neste quadro.</string>
+    <string name="project_mode_board_save_failed">Não foi possível salvar as listas deste quadro. Tente novamente.</string>
 </resources>

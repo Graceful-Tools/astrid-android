@@ -62,7 +62,10 @@ data class TaskListState(
 )
 
 /** A run of rows under a list's name; [title] is null for the flat project view's one section. */
-data class RowSection(val listId: String?, val title: String?, val rows: List<TaskRow>)
+data class RowSection(val listId: String?, val title: String?, val rows: List<TaskRow>) {
+    /** A list's section (sorted by List) reorders that list by drag (ADEV-873, spec rule 6); the flat run has no order. */
+    val canReorder: Boolean get() = listId != null
+}
 
 /** The core's answer for a new task's starting priority and assignee, and who may be chosen. */
 @kotlinx.serialization.Serializable

@@ -846,4 +846,10 @@
     <string name="notification_status_changed">Статус изменён</string>
     <string name="notification_completed">Выполненные</string>
     <string name="notifications_unread">Не прочитано</string>
+    <string name="list_settings_section_board_rows">Строки доски</string>
+    <string name="list_settings_board_rows_footer">Списки, которые доска этого проекта показывает строками. Ваш выбор, одинаковый на всех устройствах.</string>
+    <string name="project_mode_board_add_list">Добавить список</string>
+    <string name="project_mode_board_remove_row">Убрать %1$s с этой доски</string>
+    <string name="project_mode_board_no_candidates">Все списки уже на этой доске.</string>
+    <string name="project_mode_board_save_failed">Не удалось сохранить списки этой доски. Попробуйте ещё раз.</string>
 </resources>

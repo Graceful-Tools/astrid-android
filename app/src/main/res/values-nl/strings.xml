@@ -846,4 +846,10 @@
     <string name="notification_status_changed">Status gewijzigd</string>
     <string name="notification_completed">Voltooid</string>
     <string name="notifications_unread">Ongelezen</string>
+    <string name="list_settings_section_board_rows">Bordrijen</string>
+    <string name="list_settings_board_rows_footer">De lijsten die het bord van dit project als rijen toont. Jouw keuze, op elk apparaat hetzelfde.</string>
+    <string name="project_mode_board_add_list">Lijst toevoegen</string>
+    <string name="project_mode_board_remove_row">%1$s van dit bord verwijderen</string>
+    <string name="project_mode_board_no_candidates">Alle lijsten staan al op dit bord.</string>
+    <string name="project_mode_board_save_failed">De lijsten van dit bord konden niet worden opgeslagen. Probeer het opnieuw.</string>
 </resources>

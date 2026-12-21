@@ -846,4 +846,10 @@
     <string name="notification_status_changed">ステータス変更</string>
     <string name="notification_completed">完了</string>
     <string name="notifications_unread">未読</string>
+    <string name="list_settings_section_board_rows">ボードの行</string>
+    <string name="list_settings_board_rows_footer">このプロジェクトのボードに行として表示するリストです。あなたの選択は、どのデバイスでも同じです。</string>
+    <string name="project_mode_board_add_list">リストを追加</string>
+    <string name="project_mode_board_remove_row">%1$s をこのボードから外す</string>
+    <string name="project_mode_board_no_candidates">すべてのリストがすでにこのボードにあります。</string>
+    <string name="project_mode_board_save_failed">このボードのリストを保存できませんでした。もう一度お試しください。</string>
 </resources>

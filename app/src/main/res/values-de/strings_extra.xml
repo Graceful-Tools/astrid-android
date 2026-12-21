@@ -224,4 +224,6 @@
     <string name="selection_skip_needs_wait">Wartend braucht ein Datum oder eine Blockade</string>
     <string name="selection_skip_not_found">nicht mehr vorhanden</string>
     <string name="selection_skip_failed">konnte nicht gespeichert werden</string>
+    <string name="projects_default_list">Standardliste</string>
+    <string name="projects_make_default_list">%1$s zur Standardliste machen</string>
 </resources>

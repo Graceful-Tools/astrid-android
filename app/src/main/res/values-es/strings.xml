@@ -846,4 +846,10 @@
     <string name="notification_status_changed">Cambio de estado</string>
     <string name="notification_completed">Completadas</string>
     <string name="notifications_unread">No leída</string>
+    <string name="list_settings_section_board_rows">Filas del tablero</string>
+    <string name="list_settings_board_rows_footer">Las listas que el tablero de este proyecto muestra como filas. Tu elección, igual en todos tus dispositivos.</string>
+    <string name="project_mode_board_add_list">Añadir lista</string>
+    <string name="project_mode_board_remove_row">Quitar %1$s de este tablero</string>
+    <string name="project_mode_board_no_candidates">Todas las listas ya están en este tablero.</string>
+    <string name="project_mode_board_save_failed">No se pudieron guardar las listas de este tablero. Inténtalo de nuevo.</string>
 </resources>

@@ -228,4 +228,6 @@
     <string name="selection_skip_needs_wait">для ожидания нужна дата или блокировка</string>
     <string name="selection_skip_not_found">больше нет</string>
     <string name="selection_skip_failed">не удалось сохранить</string>
+    <string name="projects_default_list">Список по умолчанию</string>
+    <string name="projects_make_default_list">Сделать «%1$s» списком по умолчанию</string>
 </resources>
