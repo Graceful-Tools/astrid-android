@@ -846,4 +846,10 @@
     <string name="notification_status_changed">상태 변경됨</string>
     <string name="notification_completed">완료</string>
     <string name="notifications_unread">읽지 않음</string>
+    <string name="list_settings_section_board_rows">보드 행</string>
+    <string name="list_settings_board_rows_footer">이 프로젝트의 보드에 행으로 표시되는 목록입니다. 내가 고른 설정이 모든 기기에서 같게 보입니다.</string>
+    <string name="project_mode_board_add_list">목록 추가</string>
+    <string name="project_mode_board_remove_row">이 보드에서 %1$s 제거</string>
+    <string name="project_mode_board_no_candidates">모든 목록이 이미 이 보드에 있습니다.</string>
+    <string name="project_mode_board_save_failed">이 보드의 목록을 저장하지 못했습니다. 다시 시도해 주세요.</string>
 </resources>

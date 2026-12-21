@@ -1102,4 +1102,12 @@
     <string name="notification_status_changed">Status changed</string>
     <string name="notification_completed">Completed</string>
     <string name="notifications_unread">Unread</string>
+    <string name="list_settings_section_board_rows">Board rows</string>
+    <string name="list_settings_board_rows_footer">The lists this project\'s board shows as rows. Your choice, the same on every device.</string>
+    <string name="project_mode_board_add_list">Add list</string>
+    <string name="project_mode_board_remove_row">Remove %1$s from this board</string>
+    <string name="project_mode_board_no_candidates">Every list is already on this board.</string>
+    <string name="project_mode_board_save_failed">Couldn\'t save this board\'s lists. Please try again.</string>
+    <string name="projects_default_list">Default list</string>
+    <string name="projects_make_default_list">Make %1$s the default list</string>
 </resources>

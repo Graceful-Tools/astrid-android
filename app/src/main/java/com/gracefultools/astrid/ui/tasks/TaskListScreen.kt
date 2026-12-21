@@ -190,6 +190,8 @@ fun TaskListScreen(
     /** Bulk edit (ADEV-696): the list's selection, and how an action reaches every task in it. */
     selection: TaskSelection? = null,
     onApplySelection: (List<String>, Map<String, Any?>) -> Unit = { _, _ -> },
+    /** A project view's list section reordered by drag (ADEV-873): the list, the task, its new index. */
+    onSectionReorder: (String, String, Int) -> Unit = { _, _, _ -> },
 ) {
     val colors = AstridTheme.colors
     val featured = onCopyList != null
@@ -229,7 +231,7 @@ fun TaskListScreen(
                     }
                     val focus = LocalFocusManager.current
                     val sections = state.sections
-                    if (sections != null) SectionedRows(sections, listState, onDelete, onComplete, onOpenTask, selectedTaskId, rowSelection)
+                    if (sections != null) SectionedRows(sections, listState, onDelete, onComplete, onOpenTask, selectedTaskId, rowSelection, onSectionReorder)
                     else RowDragArea(state, listState, onDrop, onDelete, onComplete, onOpenTask, selectedTaskId, focus, rowSelection)
                 }
             }
@@ -770,8 +772,10 @@ private fun Modifier.graphicsLayerRotate180() = this.then(Modifier.graphicsLayer
 
 /**
  * A project view's rows (ADEV-712): a section per list under its name when sorted by List, else one
- * run with no head. A task in two lists is a row in each section, so keys carry the section. No drag
- * here: a project has no order of its own, and reordering inside a section is a follow-up.
+ * run with no head. A task in two lists is a row in each section, so keys carry the section. A
+ * project has no order of its own, so the flat run has no drag; a list's section reorders that list
+ * (ADEV-873, spec rule 6): press and hold a row, then drop it on the line between two of the same
+ * section's rows. TalkBack gets Move up / Move down.
  */
 @Composable
 private fun SectionedRows(
@@ -782,9 +786,54 @@ private fun SectionedRows(
     onOpenTask: (String) -> Unit,
     selectedTaskId: String?,
     rows: RowSelection,
+    onReorder: (String, String, Int) -> Unit,
 ) {
     val colors = AstridTheme.colors
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
     var menuFor by remember { mutableStateOf<String?>(null) }
+    val bounds = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>() }
+    var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    // The carried row, and which section it belongs to: a drop only ever lands in that one.
+    var drag by remember { mutableStateOf<Pair<Int, RowDrag>?>(null) }
+    /** The line the carried row would land on: its index among the section's rows (0 the top). */
+    fun line(at: Int, d: RowDrag): Int? {
+        val section = sections.getOrNull(at) ?: return null
+        val y = d.pointer.y
+        section.rows.forEachIndexed { i, r ->
+            val b = bounds["$at:${r.id}"] ?: return@forEachIndexed
+            if (y >= b.top && y <= b.bottom) return if (y < b.center.y) i else i + 1
+        }
+        return null
+    }
+    fun finish() {
+        val (at, d) = drag ?: return
+        drag = null
+        if ((d.pointer - d.start).getDistance() < slop) {
+            if (rows.holdStill(d.row.id)) menuFor = "$at:${d.row.id}"
+            return
+        }
+        val section = sections.getOrNull(at) ?: return
+        val listId = section.listId ?: return
+        val t = line(at, d) ?: return
+        val from = section.rows.indexOfFirst { it.id == d.row.id }
+        val insertAt = if (from in 0 until t) t - 1 else t
+        if (insertAt != from) onReorder(listId, d.row.id, insertAt)
+    }
+    Box(
+        Modifier.fillMaxSize()
+            .reportOrigin { origin = it }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val carried = drag ?: continue
+                        val change = event.changes.firstOrNull() ?: continue
+                        if (change.pressed) { drag = carried.first to carried.second.copy(pointer = change.position); change.consume() } else finish()
+                    }
+                }
+            },
+    ) {
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(start = Spacing.s8, end = Spacing.s8, top = Spacing.s8, bottom = Spacing.s8),
@@ -800,7 +849,7 @@ private fun SectionedRows(
                     )
                 }
             }
-            itemsIndexed(section.rows, key = { _, row -> "$at:${row.id}" }) { _, row ->
+            itemsIndexed(section.rows, key = { _, row -> "$at:${row.id}" }) { index, row ->
                 val face: @Composable () -> Unit = {
                     TaskRowView(
                         row, onLeading = { onComplete(row) }, onOpen = { rows.tap(row.id, onOpenTask) },
@@ -808,15 +857,59 @@ private fun SectionedRows(
                     )
                 }
                 val key = "$at:${row.id}"
-                // No drag here, so a long-press is only ever a hold (Decision A, ADEV-696).
-                Box(Modifier.pointerInput(row.id, row.action) {
-                    if (row.action == "copy") return@pointerInput
-                    detectDragGesturesAfterLongPress(onDragStart = { if (rows.holdStill(row.id)) menuFor = key }, onDrag = { change, _ -> change.consume() })
-                }) {
+                val reorders = section.canReorder && row.action != "copy"
+                val upLabel = stringResource(R.string.tasks_move_up)
+                val downLabel = stringResource(R.string.tasks_move_down)
+                Box(
+                    Modifier
+                        .onGloballyPositionedCompat(relativeTo = origin) { bounds[key] = it }
+                        .alpha(if (drag?.let { (a, d) -> a == at && d.row.id == row.id } == true) 0.3f else 1f)
+                        .pointerInput(row.id, row.action, reorders) {
+                            if (row.action == "copy") return@pointerInput
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { at0 ->
+                                    if (!reorders) { if (rows.holdStill(row.id)) menuFor = key; return@detectDragGesturesAfterLongPress }
+                                    val b = bounds[key] ?: return@detectDragGesturesAfterLongPress
+                                    val p = androidx.compose.ui.geometry.Offset(b.left + at0.x, b.top + at0.y)
+                                    drag = at to RowDrag(row, p, p.x, at0.y)
+                                },
+                                onDrag = { change, _ -> change.consume() },
+                            )
+                        }
+                        .semantics {
+                            val listId = section.listId
+                            if (reorders && listId != null) customActions = buildList {
+                                if (index > 0) add(androidx.compose.ui.semantics.CustomAccessibilityAction(upLabel) { onReorder(listId, row.id, index - 1); true })
+                                if (index < section.rows.lastIndex) add(androidx.compose.ui.semantics.CustomAccessibilityAction(downLabel) { onReorder(listId, row.id, index + 1); true })
+                            }
+                        },
+                ) {
                     if (row.action == "copy") face() else SwipeToDelete(onDelete = { onDelete(row) }) { face() }
                     RowSelectionMenu(rows, row.id, menuFor == key) { menuFor = null }
                 }
             }
         }
+    }
+    val carried = drag
+    if (carried != null) {
+        val (at, d) = carried
+        // The insertion line in the carried row's own section, and the lifted row under the finger.
+        val section = sections.getOrNull(at)
+        val t = line(at, d)
+        if (section != null && t != null) {
+            val y = section.rows.getOrNull(t)?.let { bounds["$at:${it.id}"]?.top?.minus(with(density) { DragDistance.insertionLine.toPx() }) }
+                ?: section.rows.lastOrNull()?.let { bounds["$at:${it.id}"]?.bottom?.plus(with(density) { DragDistance.insertionLine.toPx() }) } ?: 0f
+            Box(
+                Modifier.offset { androidx.compose.ui.unit.IntOffset(0, y.toInt()) }.padding(horizontal = Spacing.s8)
+                    .fillMaxWidth().heightIn(min = ControlHeight.dropLine).clip(CircleShape).background(colors.accent),
+            )
+        }
+        val height = bounds["$at:${d.row.id}"]?.height ?: 0f
+        Box(
+            Modifier.zIndex(1f).offset { androidx.compose.ui.unit.IntOffset(0, (d.pointer.y - d.grabY).toInt()) }
+                .padding(horizontal = Spacing.s8).fillMaxWidth().heightIn(min = with(density) { height.toDp() })
+                .shadow(AstridShadows.liftedCard, RoundedCornerShape(Radius.medium)),
+        ) { TaskRowView(d.row, onLeading = {}, onOpen = {}) }
+    }
     }
 }

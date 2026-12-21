@@ -846,4 +846,10 @@
     <string name="notification_status_changed">狀態已變更</string>
     <string name="notification_completed">已完成</string>
     <string name="notifications_unread">未讀</string>
+    <string name="list_settings_section_board_rows">看板列</string>
+    <string name="list_settings_board_rows_footer">此專案看板以列顯示的清單。由你選擇，在所有裝置上都相同。</string>
+    <string name="project_mode_board_add_list">新增清單</string>
+    <string name="project_mode_board_remove_row">從此看板移除 %1$s</string>
+    <string name="project_mode_board_no_candidates">所有清單都已在此看板上。</string>
+    <string name="project_mode_board_save_failed">無法儲存此看板的清單，請再試一次。</string>
 </resources>

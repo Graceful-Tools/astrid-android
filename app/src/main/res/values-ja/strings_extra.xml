@@ -222,6 +222,8 @@
     <string name="selection_skip_needs_wait">待機には日付かブロッカーが必要です</string>
     <string name="selection_skip_not_found">見つかりません</string>
     <string name="selection_skip_failed">保存できませんでした</string>
+    <string name="projects_default_list">既定のリスト</string>
+    <string name="projects_make_default_list">%1$sを既定のリストにする</string>
     <string name="navigation_show_section">%1$sを表示</string>
     <string name="navigation_hide_section">%1$sを非表示</string>
     <string name="navigation_section_expanded">展開</string>

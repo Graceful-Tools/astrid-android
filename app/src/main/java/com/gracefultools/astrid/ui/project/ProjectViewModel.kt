@@ -128,6 +128,17 @@ object ProjectViewLayout {
         val before = target.cards.filter { it.id != taskId }.take(index.coerceAtLeast(0)).count { it.id in mine }
         return Drop(own.listId, before)
     }
+
+    /**
+     * A row dropped at [insertAt] inside a list view [section] (ADEV-873): the section's rows as they
+     * now stand, the carried one at its new place among the others. `setManualOrder` takes them as the
+     * rows on screen and completes the list's order itself. Null when the row is not in the section.
+     */
+    fun sectionOrder(section: RowSection, taskId: String, insertAt: Int): List<String>? {
+        val ids = section.rows.map { it.id }.distinct()
+        if (taskId !in ids) return null
+        return ids.filter { it != taskId }.toMutableList().apply { add(insertAt.coerceIn(0, size), taskId) }
+    }
 }
 
 /**
@@ -256,6 +267,23 @@ class ProjectViewModel(
     fun drop(taskId: String, columnId: String, index: Int) {
         val at = ProjectViewLayout.drop(_board.value.board ?: return, taskId, columnId, index)
         move(taskId, columnId, at.index, at.groupListId)
+    }
+
+    /**
+     * A row dragged inside a list view section, sorted by List (ADEV-873, spec rule 6): that list's
+     * own order (`setManualOrder`), which the project's sections are arranged by. Never a status
+     * change and never another list — `moveProjectViewCard` places a card among one column's cards,
+     * and a list view section holds every column.
+     */
+    fun reorderInSection(listId: String, taskId: String, insertAt: Int) = work {
+        val section = _state.value.sections?.firstOrNull { it.listId == listId && it.canReorder } ?: return@work
+        val order = ProjectViewLayout.sectionOrder(section, taskId, insertAt) ?: return@work
+        try {
+            core.run(command("setManualOrder", "listId" to listId, "order" to order))
+        } catch (failure: CoreFailure) {
+            if (!failure.isStillPending) _state.update { it.copy(error = failure.message) }
+        }
+        read(null)
     }
 
     /** "Move to…" from a card's menu: a status change, never a reorder, so no group. */

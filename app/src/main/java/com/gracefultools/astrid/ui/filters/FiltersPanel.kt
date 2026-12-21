@@ -132,10 +132,10 @@ private fun ChoiceRow(group: FilterGroup, onPick: (String, String) -> Unit) {
     }
 }
 
-/** iOS's MyTasksFilterSheet: "Sort & Filters", the panel, and Done. */
+/** iOS's MyTasksFilterSheet: "Sort & Filters", the panel, and Done. [extra] is a project's lists (ADEV-873). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyTasksFilterSheet(vm: FiltersViewModel, onDismiss: () -> Unit) {
+fun MyTasksFilterSheet(vm: FiltersViewModel, onDismiss: () -> Unit, extra: @Composable () -> Unit = {}) {
     val colors = AstridTheme.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -146,7 +146,7 @@ fun MyTasksFilterSheet(vm: FiltersViewModel, onDismiss: () -> Unit) {
             Text(stringResource(R.string.my_tasks_filters_title), style = TextStyles.headline, color = colors.textPrimary, modifier = Modifier.weight(1f))
             AstridTextButton(onClick = onDismiss) { Text(stringResource(R.string.actions_done)) }
         }
-        FiltersPanel(vm, Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.s16).padding(bottom = Spacing.s24))
+        FiltersPanel(vm, Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.s16).padding(bottom = Spacing.s24), extra = extra)
     }
 }
 

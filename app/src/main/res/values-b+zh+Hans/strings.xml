@@ -846,4 +846,10 @@
     <string name="notification_status_changed">状态已更改</string>
     <string name="notification_completed">已完成</string>
     <string name="notifications_unread">未读</string>
+    <string name="list_settings_section_board_rows">看板行</string>
+    <string name="list_settings_board_rows_footer">此项目看板按行显示的列表。由你选择，在所有设备上都相同。</string>
+    <string name="project_mode_board_add_list">添加列表</string>
+    <string name="project_mode_board_remove_row">从此看板移除 %1$s</string>
+    <string name="project_mode_board_no_candidates">所有列表都已在此看板上。</string>
+    <string name="project_mode_board_save_failed">无法保存此看板的列表，请重试。</string>
 </resources>
