@@ -1,6 +1,7 @@
 package com.gracefultools.astrid.ui
 
 import com.gracefultools.astrid.ui.theme.PaneWidth
+import com.gracefultools.astrid.ui.theme.SizeClass
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -8,19 +9,18 @@ import com.gracefultools.astrid.ui.tasks.ViewMode
 
 /**
  * How a tablet splits its window into panes — iOS's iPadPaneLayout (Task a34d0163) and
- * iPadTaskManagerView, cut at Android's window size classes (AATD-61). Pure, so the layout is
- * pinned by tests rather than by looking at an emulator.
+ * iPadTaskManagerView, cut at the widths every client shares ([SizeClass], ADEV-1093) so a window the
+ * same size looks the same on Android, iPad and web (AATD-61). Pure, so the layout is pinned by tests
+ * rather than by looking at an emulator.
  *
- * - **Below 600dp:** one pane; a task is pushed.
- * - **From 600dp:** the list keeps its full width until a task is selected; then the detail opens
+ * - **Below 744dp:** one pane; a task is pushed.
+ * - **From 744dp:** the list keeps its full width until a task is selected; then the detail opens
  *   as a pane beside it, and tapping the same task again closes it.
- * - **From 840dp:** the sidebar is permanent. In landscape the selected list's messages sit in a
+ * - **From 1100dp:** the sidebar is permanent. In landscape the selected list's messages sit in a
  *   pane at the right — 45% of what the sidebar leaves, or a 48dp rail when hidden — and the
  *   rotator loses its messages step. A board may go full screen, dropping the sidebar and messages.
  */
 object PaneLayout {
-    const val DETAIL_MIN_WIDTH = 600
-    const val WIDE_MIN_WIDTH = 840
     /** iOS messagesShare: under a half, so the task list always stays the wider of the two. */
     const val MESSAGES_SHARE = 0.45f
     /** iOS: the detail's share when it has no messages pane to cover. */
@@ -30,20 +30,22 @@ object PaneLayout {
     /** iOS messagesWidthBesideBoard: narrow beside a board, so its columns get the room. */
     val MESSAGES_BESIDE_BOARD: Dp = PaneWidth.messagesBesideBoard
 
-    fun showsDetailPane(widthDp: Int) = widthDp >= DETAIL_MIN_WIDTH
+    private fun isWide(widthDp: Int) = widthDp >= SizeClass.wideMinWidth.value
+
+    fun showsDetailPane(widthDp: Int) = widthDp >= SizeClass.regularMinWidth.value
 
     /** The sidebar has a pane of its own — except under a full-screen board (iOS showsSlidingPicker). */
-    fun permanentSidebar(widthDp: Int, boardFullScreen: Boolean) = widthDp >= WIDE_MIN_WIDTH && !boardFullScreen
+    fun permanentSidebar(widthDp: Int, boardFullScreen: Boolean) = isWide(widthDp) && !boardFullScreen
 
     /** iOS columns == 3: a wide window in landscape. */
-    fun pinsMessages(widthDp: Int, heightDp: Int) = widthDp >= WIDE_MIN_WIDTH && widthDp > heightDp
+    fun pinsMessages(widthDp: Int, heightDp: Int) = isWide(widthDp) && widthDp > heightDp
 
     /** iOS showsMessages: beside a list or a board, for a list with a channel, unless the board is full screen. */
     fun showsMessagesPane(widthDp: Int, heightDp: Int, mode: ViewMode, hasChannel: Boolean, boardFullScreen: Boolean) =
         pinsMessages(widthDp, heightDp) && hasChannel && !boardFullScreen && (mode == ViewMode.LIST || mode == ViewMode.BOARD)
 
     /** iOS offersFullScreen: a board affordance, on a wide window. */
-    fun offersFullScreen(widthDp: Int, mode: ViewMode) = widthDp >= WIDE_MIN_WIDTH && mode == ViewMode.BOARD
+    fun offersFullScreen(widthDp: Int, mode: ViewMode) = isWide(widthDp) && mode == ViewMode.BOARD
 
     /** With messages pinned beside, "messages" is no longer a view of the main pane. */
     fun effectiveMode(mode: ViewMode, messagesPinned: Boolean) =
