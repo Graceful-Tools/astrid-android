@@ -124,7 +124,6 @@ fun TaskRowView(
                     horizontal = if (embedded) TouchLayout.boardCardPaddingX else TouchLayout.rowPaddingX,
                     vertical = if (embedded) TouchLayout.boardCardPaddingY else TouchLayout.rowPaddingY,
                 )
-                .alpha(if (row.isPending) 0.7f else 1f)
                 .testTag("taskRow"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TouchLayout.rowGap),
@@ -250,7 +249,7 @@ private fun Metadata(row: TaskRow) {
     val colors = AstridTheme.colors
     val due = rowDueText(row)
     val identifier = row.identifier.takeIf { row.showsIdentifier }
-    if (due == null && row.listChips.isEmpty() && identifier == null && !row.isPending) return
+    if (due == null && row.listChips.isEmpty() && identifier == null) return
     Row(
         Modifier.heightIn(min = ControlHeight.rowMetadata),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s8), verticalAlignment = Alignment.CenterVertically,
@@ -263,8 +262,6 @@ private fun Metadata(row: TaskRow) {
                 if (row.listChips.size > 2) Text("+${row.listChips.size - 2}", style = TextStyles.subheadline, color = colors.textMuted)
             }
         }
-        // Android only: the Outbox is visible per row (iOS marks only GitHub-board syncing). PARITY.md.
-        if (row.isPending) Text(stringResource(R.string.tasks_waiting_to_send), style = TextStyles.caption, color = colors.textMuted, maxLines = 1)
     }
 }
 

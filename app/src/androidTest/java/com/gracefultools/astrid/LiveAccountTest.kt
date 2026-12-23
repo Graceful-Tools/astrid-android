@@ -70,6 +70,17 @@ class LiveAccountTest {
         }.isSuccess
     }
 
+    /** The Outbox holds nothing unsent. Asked of the core, because a row does not say so (ADEV-1095). */
+    private fun waitUntilSent() {
+        val core = (androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>() as AstridApplication).graph.core
+        compose.waitUntil(30_000) {
+            val stats = kotlinx.coroutines.runBlocking {
+                runCatching { core.run(CoreJson.parseToJsonElement("""{"kind":"outboxStats"}""").jsonObject) }.getOrNull()
+            }
+            stats?.jsonObject?.get("hasUnsentWork")?.jsonPrimitive?.content == "false"
+        }
+    }
+
     /** iOS draws the Bugs list's own picture and the public sections; so must the sidebar (AATD-39/46). */
     @Test
     fun the_bugs_list_picture_and_the_public_lists_come_from_the_server() {
@@ -107,11 +118,10 @@ class LiveAccountTest {
         compose.onNode(hasSetTextAction()).performTextInput(title)
         compose.onNode(hasSetTextAction()).performImeAction()
         waitForRow(title)
-        // Sent: the Outbox empties and the row stops saying so.
-        compose.waitUntil(30_000) { compose.onAllNodesWithText("Waiting to send", substring = true).fetchSemanticsNodes().isEmpty() }
+        waitUntilSent()
         compose.onNodeWithContentDescription("Complete $title").performClick()
         compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Complete $title")).fetchSemanticsNodes().isEmpty() }
-        compose.waitUntil(30_000) { compose.onAllNodesWithText("Waiting to send", substring = true).fetchSemanticsNodes().isEmpty() }
+        waitUntilSent()
     }
 
     @Test
