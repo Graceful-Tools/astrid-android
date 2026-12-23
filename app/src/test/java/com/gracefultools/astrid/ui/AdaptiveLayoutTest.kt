@@ -45,7 +45,7 @@ class AdaptiveLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w1000dp-h800dp")
+    @Config(qualifiers = "w1200dp-h800dp")
     fun `AATD-26 on a wide screen the detail opens beside the list and the sidebar stays`() {
         show(core())
         assertEquals(0, compose.onAllNodesWithContentDescription("Open the sidebar").fetchSemanticsNodes().size)
@@ -57,7 +57,7 @@ class AdaptiveLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w700dp-h1000dp")
+    @Config(qualifiers = "w800dp-h1200dp")
     fun `AATD-61 the list keeps its full width until a task is picked, and a second tap closes the pane`() {
         show(core())
         // No "Select a task" pane held open beside an untouched list (iPadTaskManagerView 380-436).
@@ -82,11 +82,39 @@ class AdaptiveLayoutTest {
     }
 
     @Test
-    @Config(qualifiers = "w900dp-h1200dp")
+    @Config(qualifiers = "w1200dp-h1900dp")
     fun `AATD-61 a wide portrait window keeps messages in the rotator`() {
         show(core())
         assertEquals(0, compose.onAllNodes(hasTestTag("messagesPane")).fetchSemanticsNodes().size)
         assertEquals(1, compose.onAllNodesWithContentDescription("Switch to messages").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp")
+    fun `ADEV-1093 a small tablet opens a task full screen, as a phone does`() {
+        show(core())
+        compose.onNodeWithText("Water plants").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Description").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        assertEquals(0, compose.onAllNodes(hasTestTag("detailPane")).fetchSemanticsNodes().size)
+        assertEquals("the list is behind the task", 0, compose.onAllNodes(hasTestTag("taskRow"), useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    @Config(qualifiers = "w1000dp-h800dp")
+    fun `ADEV-1093 below 1100 the sidebar is a drawer and a task still opens beside the list`() {
+        show(core())
+        assertEquals(0, compose.onAllNodes(hasTestTag("messagesPane")).fetchSemanticsNodes().size)
+        assertEquals("messages stay a step of the rotator", 1, compose.onAllNodesWithContentDescription("Switch to messages").fetchSemanticsNodes().size)
+        compose.onNodeWithContentDescription("Open the sidebar").assertIsDisplayed()
+        compose.onNodeWithText("Water plants").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("detailPane")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasTestTag("detailPane")).assertIsDisplayed()
+        assertEquals(1, compose.onAllNodes(hasTestTag("taskRow"), useUnmergedTree = true).fetchSemanticsNodes().size)
+        // The drawer the sidebar moved into still opens.
+        compose.onNodeWithContentDescription("Open the sidebar").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Home").assertIsDisplayed()
     }
 
     @Test

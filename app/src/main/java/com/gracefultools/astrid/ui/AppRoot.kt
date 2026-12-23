@@ -178,8 +178,8 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
 
     NavHost(nav, startDestination = "list") {
         composable("list") {
-            // iPhone, iPad portrait, iPad landscape — by width, as Android's window size classes cut
-            // it (AATD-61, iOS iPadPaneLayout): see PaneLayout.
+            // iPhone, iPad portrait, iPad landscape — by width, at the size classes every client
+            // shares (AATD-61, ADEV-1093, iOS iPadPaneLayout): see PaneLayout.
             val config = androidx.compose.ui.platform.LocalConfiguration.current
             val width = config.screenWidthDp
             val height = config.screenHeightDp

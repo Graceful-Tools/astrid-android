@@ -8,8 +8,25 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** AATD-61: iOS iPadPaneLayout, at Android's window size classes. */
+/** AATD-61: iOS iPadPaneLayout, at the size classes every client shares (ADEV-1093). */
 class PaneLayoutTest {
+    @Test
+    fun `ADEV-1093 the layout changes at the shared widths, 744 and 1100`() {
+        assertFalse(PaneLayout.showsDetailPane(600))
+        assertFalse(PaneLayout.showsDetailPane(743))
+        assertTrue(PaneLayout.showsDetailPane(744))
+
+        assertFalse(PaneLayout.permanentSidebar(840, boardFullScreen = false))
+        assertFalse(PaneLayout.permanentSidebar(1099, boardFullScreen = false))
+        assertTrue(PaneLayout.permanentSidebar(1100, boardFullScreen = false))
+
+        assertFalse(PaneLayout.pinsMessages(1099, 800))
+        assertTrue(PaneLayout.pinsMessages(1100, 800))
+
+        assertFalse(PaneLayout.offersFullScreen(1099, ViewMode.BOARD))
+        assertTrue(PaneLayout.offersFullScreen(1100, ViewMode.BOARD))
+    }
+
     @Test
     fun `AATD-61 the list keeps its full width until a task is selected`() {
         val closed = PaneLayout.widths(1000.dp, showsMessages = false, messagesHidden = false, besideBoard = false, detailOpen = false)
@@ -31,7 +48,7 @@ class PaneLayoutTest {
     fun `AATD-61 messages are pinned only in landscape on a wide window`() {
         assertTrue(PaneLayout.showsMessagesPane(1200, 800, ViewMode.LIST, hasChannel = true, boardFullScreen = false))
         assertTrue(PaneLayout.showsMessagesPane(1200, 800, ViewMode.BOARD, hasChannel = true, boardFullScreen = false))
-        assertFalse(PaneLayout.showsMessagesPane(900, 1200, ViewMode.LIST, hasChannel = true, boardFullScreen = false))
+        assertFalse(PaneLayout.showsMessagesPane(1200, 1900, ViewMode.LIST, hasChannel = true, boardFullScreen = false))
         assertFalse(PaneLayout.showsMessagesPane(800, 600, ViewMode.LIST, hasChannel = true, boardFullScreen = false))
         assertFalse(PaneLayout.showsMessagesPane(1200, 800, ViewMode.LIST, hasChannel = false, boardFullScreen = false))
         assertFalse(PaneLayout.showsMessagesPane(1200, 800, ViewMode.BOARD, hasChannel = true, boardFullScreen = true))
@@ -66,11 +83,11 @@ class PaneLayoutTest {
     fun `AATD-61 pinned messages leave the rotator, and full screen is a wide board's`() {
         assertEquals(ViewMode.LIST, PaneLayout.effectiveMode(ViewMode.MESSAGES, messagesPinned = true))
         assertEquals(ViewMode.MESSAGES, PaneLayout.effectiveMode(ViewMode.MESSAGES, messagesPinned = false))
-        assertTrue(PaneLayout.offersFullScreen(1000, ViewMode.BOARD))
-        assertFalse(PaneLayout.offersFullScreen(1000, ViewMode.LIST))
+        assertTrue(PaneLayout.offersFullScreen(1200, ViewMode.BOARD))
+        assertFalse(PaneLayout.offersFullScreen(1200, ViewMode.LIST))
         assertFalse(PaneLayout.offersFullScreen(700, ViewMode.BOARD))
-        assertTrue(PaneLayout.permanentSidebar(1000, boardFullScreen = false))
-        assertFalse(PaneLayout.permanentSidebar(1000, boardFullScreen = true))
+        assertTrue(PaneLayout.permanentSidebar(1200, boardFullScreen = false))
+        assertFalse(PaneLayout.permanentSidebar(1200, boardFullScreen = true))
         assertFalse(PaneLayout.permanentSidebar(700, boardFullScreen = false))
     }
 }
