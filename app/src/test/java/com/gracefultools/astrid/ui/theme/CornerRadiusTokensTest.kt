@@ -31,9 +31,9 @@ class CornerRadiusTokensTest {
         assertTrue("sources not found from ${File(".").absolutePath}", base.isDirectory)
         val literal = Regex("""RoundedCornerShape\(\s*\d+(?:\.\d+)?\.dp""")
         val offenders = listOf("ui", "platform").map { File(base, it) }.flatMap { root ->
-            root.walkTopDown().filter { it.extension == "kt" && !it.path.contains("/ui/theme/") }.flatMap { file ->
+            root.walkTopDown().filter { it.extension == "kt" && !it.invariantSeparatorsPath.contains("/ui/theme/") }.flatMap { file ->
                 file.readLines().withIndex().filter { (_, line) -> literal.containsMatchIn(line) }
-                    .map { (i, _) -> "${file.relativeTo(base)}:${i + 1}" }
+                    .map { (i, _) -> "${file.relativeTo(base).invariantSeparatorsPath}:${i + 1}" }
             }.toList()
         }
         assertTrue("hand-typed corner radii:\n" + offenders.joinToString("\n"), offenders.isEmpty())

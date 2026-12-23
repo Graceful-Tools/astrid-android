@@ -30,10 +30,10 @@ class TypeSizeLiteralsTest {
         assertTrue("sources not found from ${File(".").absolutePath}", base.isDirectory)
         val literal = Regex("""\b\d+(?:\.\d+)?\.sp\b""")
         val offenders = listOf("ui", "platform").map { File(base, it) }.flatMap { root ->
-            root.walkTopDown().filter { it.extension == "kt" && !it.path.contains("/ui/theme/") }.flatMap { file ->
+            root.walkTopDown().filter { it.extension == "kt" && !it.invariantSeparatorsPath.contains("/ui/theme/") }.flatMap { file ->
                 file.readLines().withIndex()
                     .filter { (_, line) -> literal.containsMatchIn(line.substringBefore("//")) }
-                    .map { (i, _) -> "${file.relativeTo(base)}:${i + 1}" }
+                    .map { (i, _) -> "${file.relativeTo(base).invariantSeparatorsPath}:${i + 1}" }
             }.toList()
         }
         assertTrue("hand-typed font sizes:\n" + offenders.joinToString("\n"), offenders.isEmpty())
