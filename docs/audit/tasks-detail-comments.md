@@ -39,7 +39,7 @@ I compared the task screens in both apps by reading the code. Nothing was run or
 | R13 | Row spacing | Insets: 8 leading/trailing, 4 top/bottom, first row 8 top (`TaskListView.swift:860-865`). | 12dp horizontal padding, 8dp gaps (`TaskListScreen.kt:122-123`). | Use 8dp sides and 8dp between rows. |
 | R14 | Leading-control picker (project mode) | When the shared rule says `openPicker`, the row opens a 280pt popover: priority buttons, assignee picker, "Project state" chips, and a Complete / "Mark Incomplete" button (`TaskRowView.swift:132-139`; `Views/Components/TaskQuickChanger.swift`). | Only a column-name dialog titled "Move to" (`ui/common/StatusPicker.kt`). | Build the full quick-changer content (priority, assignee, state, complete). |
 | R15 | Haptics | Success haptic on complete, light haptic on reopen (`TaskRowView.swift:69-76`). | None. | Use `HapticFeedback` (Android's own conventions). |
-| R16 | Pending state | iOS shows no "pending" text on rows (it shows the sync chip only for GitHub boards). | 0.7 alpha plus "Waiting to send" (`TaskRowView.kt:78,160`). | Fine as an Android offline cue, but record it in PARITY.md. |
+| R16 | Pending state | iOS shows no "pending" text on rows (it shows the sync chip only for GitHub boards). | 0.7 alpha plus "Waiting to send" (`TaskRowView.kt:78,160`). | Removed, text and dimming both, to match iOS (Jon, 2026-12-22, ADEV-1095). |
 | R17 | Leading control in search results | Search results use the same row as the list, so the checkbox completes (`TaskListView.swift:829-842`). | Search rows open the task when the leading control is tapped (`ui/search/SearchScreen.kt:67`). | Wire it to complete or leading as in the list. |
 
 ## 2. List: swipe, reorder, completion, undo
