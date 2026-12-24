@@ -378,11 +378,12 @@ private fun ListHeader(
                 onClick = onToggleBoardFullScreen,
             )
         }
-        // ADEV-739: the trailing button, shared by the list and the board, says when filters are on —
-        // tinted accent and heard as "Filtered" (Windows ADEV-704; the word is the core's filter.button.active).
+        // ADEV-739: the funnel says when filters are on — tinted accent and heard as "Filtered" (Windows
+        // ADEV-704; the word is the core's filter.button.active). A named list's gear never changes with
+        // them (core surfaceHeader, ADEV-1194): who may configure a list has nothing to do with its filters.
         val filtered = if (filtersOn) stringResource(R.string.core_filter_button_active) else null
         if (onFilter != null) HeaderButton(Icons.Outlined.FilterList, stringResource(R.string.my_tasks_filters_title), filtered, "filtersButton", onFilter)
-        else if (onListSettings != null) HeaderButton(Icons.Outlined.Settings, stringResource(R.string.lists_list_settings), filtered, "listSettingsButton", onListSettings)
+        else if (onListSettings != null) HeaderButton(Icons.Outlined.Settings, stringResource(R.string.lists_list_settings), tag = "listSettingsButton", onClick = onListSettings)
     }
 }
 
