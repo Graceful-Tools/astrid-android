@@ -47,7 +47,7 @@ data class TaskListState(
     val copyListFailed: Boolean = false,
     /**
      * The open list's filters narrow it (core `filterOptions.isFiltered`, ADEV-739): the header's
-     * button, shared by the list and the board, says so — as Windows' Filters button does (ADEV-704).
+     * funnel says so, as Windows' Filters button does (ADEV-704). A named list's gear does not (ADEV-1194).
      */
     val filtersOn: Boolean = false,
     /**
@@ -180,9 +180,8 @@ class TaskListViewModel(
     }
 
     /**
-     * Re-read whether the open list is filtered (ADEV-739). Call it when the list is back on screen:
-     * a filter chosen in List Settings is a local `setFilter`, which raises no change until it is
-     * delivered — the same reason the board re-reads (ADEV-703).
+     * Re-read whether the open list is filtered (ADEV-739), for a change that touches no row of it.
+     * A local `setFilter` raises no change until it is delivered, so closing the filter sheet reloads.
      */
     fun refreshFilterMark() = work { readFilterMark() }
 
