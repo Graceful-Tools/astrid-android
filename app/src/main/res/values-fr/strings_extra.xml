@@ -167,7 +167,8 @@
     <string name="agents_connections_title">Agents &amp; Connections</string>
     <string name="agents_connections_description">The agents that work for you, the tools that can access %1$s, and the services %1$s can access</string>
     <string name="agents_connections_connected">Connected</string>
-    <string name="agents_connections_not_connected">Not connected</string>
+    <string name="agents_connections_not_connected">Non connecté</string>
+    <string name="assignee_agent_connect_to_use">Connecter pour utiliser</string>
     <string name="agents_connections_last_seen">Last seen %1$s</string>
     <string name="agents_connections_never_seen">Never seen</string>
     <string name="agents_connections_section_agents">Agents</string>

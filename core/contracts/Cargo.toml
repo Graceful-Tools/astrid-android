@@ -20,6 +20,8 @@ astrid-uniffi = { workspace = true, features = ["require-base-url"] }
 
 [dev-dependencies]
 serde_json = "1"
+# Drives the pinned core's async commands (assignee_options_pin.rs). Already in the core's own graph.
+tokio = { version = "1", features = ["macros", "rt"] }
 
 # The core's wire schema (AATD-94) and generated deny.toml (AATD-112), for `tests/` only. A DEV
 # dependency, so under resolver 2 `schemars` never reaches the library the app ships. Sectioned

@@ -384,6 +384,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     onDismissError = tasks::dismissError,
                     onPickPriority = tasks::choosePriority,
                     onPickAssignee = tasks::chooseAssignee,
+                    onConnectAgents = { nav.navigate(com.gracefultools.astrid.ui.agentsconnections.ROUTE_AGENTS_CONNECTIONS) },
                     onDrop = { id, zone, target, at -> tasks.drop(id, zone, target, at) },
                     selectedTaskId = paneTaskId,
                     selection = tasks.selection,
@@ -398,7 +399,10 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
             val detailPane: @Composable (String) -> Unit = { id ->
                 val detail: TaskDetailViewModel = viewModel(key = "pane-$id", factory = factory { TaskDetailViewModel(graph.core, id) })
                 detail.onDueDateSet = graph.notificationPrompt::request
-                TaskDetailScreen(detail, onBack = { paneTaskId = null }, onOpenTask = { paneTaskId = it }, onOpenList = { sidebar.select(it) })
+                TaskDetailScreen(
+                    detail, onBack = { paneTaskId = null }, onOpenTask = { paneTaskId = it }, onOpenList = { sidebar.select(it) },
+                    onConnectAgents = { nav.navigate(com.gracefultools.astrid.ui.agentsconnections.ROUTE_AGENTS_CONNECTIONS) },
+                )
             }
             val panes: @Composable () -> Unit = {
                 androidx.compose.foundation.layout.BoxWithConstraints(androidx.compose.ui.Modifier.fillMaxSize()) {
@@ -466,6 +470,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                 detail, onBack = { nav.popBackStack() },
                 onOpenTask = { nav.navigate("task/$it") },
                 onOpenList = { sidebar.select(it); nav.popBackStack("list", inclusive = false) },
+                onConnectAgents = { nav.navigate(com.gracefultools.astrid.ui.agentsconnections.ROUTE_AGENTS_CONNECTIONS) },
             )
         }
         composable("list/{id}") { entry ->

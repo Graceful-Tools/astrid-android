@@ -154,6 +154,7 @@
     <string name="tasks_assignee">Who</string>
     <string name="assignee_unassigned">Unassigned</string>
     <string name="assignee_you">You</string>
+    <string name="assignee_agent_connect_to_use">Connect to use</string>
     <string name="profile_ai_agent">AI Agent</string>
     <string name="chat_show_messages">Switch to messages</string>
     <string name="my_tasks_filters_title">Sort &amp; Filters</string>

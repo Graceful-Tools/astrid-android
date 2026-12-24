@@ -39,11 +39,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.AddCircle
@@ -103,9 +105,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gracefultools.astrid.R
+import com.gracefultools.astrid.model.AssigneeOption
 import com.gracefultools.astrid.model.TaskRow
 import com.gracefultools.astrid.ui.common.Avatar
 import com.gracefultools.astrid.ui.common.CheckboxArt
+import com.gracefultools.astrid.ui.common.ConnectToUse
 import com.gracefultools.astrid.ui.common.EmptyState
 import com.gracefultools.astrid.ui.common.HamburgerIcon
 import com.gracefultools.astrid.ui.common.RowFaceShape
@@ -116,6 +120,7 @@ import com.gracefultools.astrid.ui.common.SelectionMenuItems
 import com.gracefultools.astrid.ui.common.SelectionNoticeBanner
 import com.gracefultools.astrid.ui.common.TaskSelection
 import com.gracefultools.astrid.ui.common.TaskSelectionState
+import com.gracefultools.astrid.ui.common.assigneeCaption
 import com.gracefultools.astrid.ui.common.selectionKeys
 import com.gracefultools.astrid.ui.theme.AstridShadows
 import com.gracefultools.astrid.ui.theme.AstridTheme
@@ -177,6 +182,8 @@ fun TaskListScreen(
     canAdd: Boolean = true,
     onPickPriority: (Int) -> Unit = {},
     onPickAssignee: (String?) -> Unit = {},
+    /** "Connect to use" on an agent with no connection: Agents & Connections (ADEV-1205). */
+    onConnectAgents: () -> Unit = {},
     selectedTaskId: String? = null,
     /** My Tasks' active filters after the title (iOS: "My Tasks - Today !! !"). */
     titleSuffix: androidx.compose.ui.text.AnnotatedString? = null,
@@ -236,7 +243,7 @@ fun TaskListScreen(
                 }
             }
             if (viewMode == ViewMode.LIST && canAdd) {
-                QuickAddBar(state.quickAdd, onAdd, onOpenTask, onPickPriority, onPickAssignee, state.newTaskListName)
+                QuickAddBar(state.quickAdd, onAdd, onOpenTask, onPickPriority, onPickAssignee, onConnectAgents, state.newTaskListName)
             } else {
                 Spacer(Modifier.navigationBarsPadding())
             }
@@ -440,6 +447,7 @@ private fun QuickAddBar(
     onOpen: (String) -> Unit,
     onPickPriority: (Int) -> Unit,
     onPickAssignee: (String?) -> Unit,
+    onConnectAgents: () -> Unit,
     /** A project view's target list (ADEV-787): "Add a task to {list}" instead of the plain words. */
     targetList: String? = null,
 ) {
@@ -520,17 +528,22 @@ private fun QuickAddBar(
                 defaults,
                 onPriority = { onPickPriority(it); picker = false },
                 onAssignee = { onPickAssignee(it); picker = false },
+                onConnectAgents = { picker = false; onConnectAgents() },
             )
         }
     }
 }
 
-/** iOS's QuickAddPickerSheet: Priority (○ ! !! !!!), then Assignee (nobody first, then people). */
+/**
+ * iOS's QuickAddPickerSheet: Priority (○ ! !! !!!), then Assignee: nobody first, then the core's
+ * people in the core's order, the same as the task details' picker (ADEV-1205, register AN7).
+ */
 @Composable
-private fun QuickAddPicker(defaults: QuickAddDefaults, onPriority: (Int) -> Unit, onAssignee: (String?) -> Unit) {
+private fun QuickAddPicker(defaults: QuickAddDefaults, onPriority: (Int) -> Unit, onAssignee: (String?) -> Unit, onConnectAgents: () -> Unit) {
     val colors = AstridTheme.colors
     val haptics = LocalHapticFeedback.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.s16).padding(bottom = Spacing.s24), verticalArrangement = Arrangement.spacedBy(Spacing.s12)) {
+    // Scrolls, so the last people of a long list can be reached.
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.s16).padding(bottom = Spacing.s24), verticalArrangement = Arrangement.spacedBy(Spacing.s12)) {
         Text(stringResource(R.string.tasks_priority), style = TextStyles.headline, color = colors.textPrimary)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
             listOf("○", "!", "!!", "!!!").forEachIndexed { p, glyph ->
@@ -547,42 +560,36 @@ private fun QuickAddPicker(defaults: QuickAddDefaults, onPriority: (Int) -> Unit
         }
         HorizontalDivider(Modifier.padding(vertical = Spacing.s12), color = colors.border)
         Text(stringResource(R.string.tasks_assignee), style = TextStyles.headline, color = colors.textPrimary)
-        val people = defaults.options.filter { it.userId != null }
-            .sortedWith(compareBy({ !it.isAgent }, { !it.isCurrentUser }, { (it.name ?: "").lowercase() }))
-        AssigneeChoice(null, null, "", stringResource(R.string.assignee_unassigned), null, defaults.assigneeId == null) { onAssignee(null) }
-        for (person in people) {
-            AssigneeChoice(
-                person.userId, person.image, person.initials, person.name ?: person.userId.orEmpty(),
-                when {
-                    person.isCurrentUser -> stringResource(R.string.assignee_you)
-                    person.isAgent -> stringResource(R.string.profile_ai_agent)
-                    else -> null
-                },
-                defaults.assigneeId == person.userId,
-            ) { onAssignee(person.userId) }
+        // Unassigned is always offered, even before the core has answered.
+        AssigneeChoice(AssigneeOption(), defaults.assigneeId == null, onConnectAgents) { onAssignee(null) }
+        for (person in defaults.options.filter { it.userId != null }) {
+            AssigneeChoice(person, defaults.assigneeId == person.userId, onConnectAgents) { onAssignee(person.userId) }
         }
     }
 }
 
 @Composable
-private fun AssigneeChoice(id: String?, image: String?, initials: String, name: String, caption: String?, selected: Boolean, onClick: () -> Unit) {
+private fun AssigneeChoice(person: AssigneeOption, selected: Boolean, onConnectAgents: () -> Unit, onClick: () -> Unit) {
     val colors = AstridTheme.colors
+    val name = if (person.userId == null) stringResource(R.string.assignee_unassigned) else person.name ?: person.userId
+    val caption = assigneeCaption(person)
     val shape = RoundedCornerShape(Radius.medium)
     Row(
         Modifier.fillMaxWidth().clip(shape).background(if (selected) colors.bgSecondary else Color.Transparent)
             .border(BorderWidth.thin, if (selected) colors.accent else Color.Transparent, shape)
-            .clickable(onClick = onClick).padding(horizontal = Spacing.s12, vertical = Spacing.s8),
+            .clickable(enabled = person.isAssignable, onClick = onClick).padding(horizontal = Spacing.s12, vertical = Spacing.s8),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12),
     ) {
-        if (id == null) {
+        if (person.userId == null) {
             Box(Modifier.size(AvatarSize.lg).clip(CircleShape).background(colors.bgSecondary), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.PersonOff, null, tint = colors.textMuted, modifier = Modifier.size(IconSize.lg))
             }
-        } else Avatar(image, initials, AvatarSize.lg)
+        } else Avatar(person.image, person.initials, AvatarSize.lg, grayscale = !person.isAssignable)
         Column(Modifier.weight(1f)) {
-            Text(name, style = TextStyles.body, color = colors.textPrimary)
+            Text(name, style = TextStyles.body, color = if (person.isAssignable) colors.textPrimary else colors.textMuted)
             if (caption != null) Text(caption, style = TextStyles.caption2, color = colors.textMuted)
         }
+        if (!person.isAssignable) ConnectToUse(onConnectAgents)
         if (selected) Icon(Icons.Filled.Check, null, tint = colors.accentInk, modifier = Modifier.size(IconSize.lg))
     }
 }
