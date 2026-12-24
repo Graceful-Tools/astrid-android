@@ -162,6 +162,8 @@ fun TaskDetailScreen(
     onBack: () -> Unit,
     onOpenTask: (String) -> Unit = {},
     onOpenList: (String) -> Unit = {},
+    /** "Connect to use" on an agent with no connection: Agents & Connections (ADEV-1205). */
+    onConnectAgents: () -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val colors = AstridTheme.colors
@@ -191,7 +193,7 @@ fun TaskDetailScreen(
                         HorizontalDivider(color = colors.divider)
                         Spacer(Modifier.height(Spacing.s4))
                         for (field in detail.fieldOrder) when (field) {
-                            "assignee" -> if (!detail.isCopyOnly) WhoRow(detail, state, vm)
+                            "assignee" -> if (!detail.isCopyOnly) WhoRow(detail, state, vm, onConnectAgents)
                             "when" -> WhenRow(detail, state, vm)
                             "priority" -> if (!detail.isCopyOnly) PriorityRow(detail.task.priority, vm::setPriority)
                             "lists" -> ListsRow(detail, state, vm, onOpenList)
@@ -448,7 +450,7 @@ internal fun ValueBox(
 }
 
 @Composable
-private fun WhoRow(detail: TaskDetail, state: TaskDetailState, vm: TaskDetailViewModel) {
+private fun WhoRow(detail: TaskDetail, state: TaskDetailState, vm: TaskDetailViewModel, onConnectAgents: () -> Unit) {
     val colors = AstridTheme.colors
     var picking by remember { mutableStateOf(false) }
     IconRow(stringResource(R.string.tasks_assignee), Icons.Outlined.AccountCircle) {
@@ -466,7 +468,10 @@ private fun WhoRow(detail: TaskDetail, state: TaskDetailState, vm: TaskDetailVie
             Icon(Icons.Outlined.ChevronRight, null, tint = colors.textMuted, modifier = Modifier.size(IconSize.lg))
         }
     }
-    if (picking) AssigneeSheet(state, vm, onPick = { picking = false; vm.setAssignee(it) }, onDismiss = { picking = false })
+    if (picking) AssigneeSheet(
+        state, vm, onPick = { picking = false; vm.setAssignee(it) },
+        onConnectAgents = { picking = false; onConnectAgents() }, onDismiss = { picking = false },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

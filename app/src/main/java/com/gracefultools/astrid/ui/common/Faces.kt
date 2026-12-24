@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -48,20 +49,23 @@ fun Avatar(
     shape: Shape = CircleShape,
     border: Color? = null,
     borderWidth: Dp = BorderWidth.thick,
+    /** Someone who cannot be picked: the face without its colour (ADEV-1205). */
+    grayscale: Boolean = false,
 ) {
     val colors = AstridTheme.colors
     var failed by remember(image) { mutableStateOf(false) }
     Box(
-        modifier.size(size).clip(shape).background(colors.accent)
+        modifier.size(size).clip(shape).background(if (grayscale) colors.bgTertiary else colors.accent)
             .then(if (border != null) Modifier.border(borderWidth, border, shape) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         if (image.isNullOrBlank() || failed) {
-            Text(initials.ifBlank { "?" }, color = colors.accentText, fontSize = (size.value * 0.41f).sp, fontWeight = FontWeight.SemiBold)
+            Text(initials.ifBlank { "?" }, color = if (grayscale) colors.textMuted else colors.accentText, fontSize = (size.value * 0.41f).sp, fontWeight = FontWeight.SemiBold)
         } else {
             AsyncImage(
                 model = image, contentDescription = null, contentScale = ContentScale.Crop,
                 onError = { failed = true }, modifier = Modifier.size(size).clip(shape),
+                colorFilter = if (grayscale) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
             )
             if (border != null) Box(Modifier.size(size).border(borderWidth, border, shape))
         }

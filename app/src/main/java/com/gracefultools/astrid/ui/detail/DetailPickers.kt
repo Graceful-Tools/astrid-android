@@ -73,6 +73,8 @@ import com.gracefultools.astrid.R
 import com.gracefultools.astrid.model.TaskDetail
 import com.gracefultools.astrid.ui.common.AstridTextButton
 import com.gracefultools.astrid.ui.common.Avatar
+import com.gracefultools.astrid.ui.common.ConnectToUse
+import com.gracefultools.astrid.ui.common.assigneeCaption
 import com.gracefultools.astrid.ui.common.coreLabel
 import com.gracefultools.astrid.ui.theme.AstridTheme
 import com.gracefultools.astrid.ui.theme.Radius
@@ -108,14 +110,20 @@ internal fun PickerSheet(title: String, onDismiss: () -> Unit, content: @Composa
 
 /** iOS's picker row: the label, a check when chosen; selected rows tinted accent 15% with a border. */
 @Composable
-internal fun PickRow(label: String, selected: Boolean, color: Color? = null, subtitle: String? = null, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+internal fun PickRow(
+    label: String, selected: Boolean, color: Color? = null, subtitle: String? = null, leading: (@Composable () -> Unit)? = null,
+    /** False draws the row without letting it be picked; [trailing] can still be tapped. */
+    enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     val colors = AstridTheme.colors
     val shape = RoundedCornerShape(Radius.medium)
     Row(
         Modifier.fillMaxWidth().clip(shape)
             .background(if (selected) colors.accent.copy(alpha = 0.15f) else colors.bgSecondary)
             .border(BorderWidth.thin, if (selected) colors.accent else Color.Transparent, shape)
-            .clickable(onClick = onClick).semantics { this.selected = selected }
+            .clickable(enabled = enabled, onClick = onClick).semantics { this.selected = selected }
             .heightIn(min = ControlHeight.settingRow).padding(horizontal = Spacing.s12, vertical = Spacing.s8),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12),
     ) {
@@ -124,6 +132,7 @@ internal fun PickRow(label: String, selected: Boolean, color: Color? = null, sub
             Text(label, style = TextStyles.body, color = color ?: colors.textPrimary)
             if (subtitle != null) Text(subtitle, style = TextStyles.caption2, color = colors.textMuted)
         }
+        trailing?.invoke()
         if (selected) Icon(Icons.Filled.Check, null, tint = color ?: colors.accentInk, modifier = Modifier.size(IconSize.lg))
     }
 }
@@ -134,7 +143,7 @@ internal fun PickRow(label: String, selected: Boolean, color: Color? = null, sub
  * assigned (AATD-51).
  */
 @Composable
-internal fun AssigneeSheet(state: TaskDetailState, vm: TaskDetailViewModel, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
+internal fun AssigneeSheet(state: TaskDetailState, vm: TaskDetailViewModel, onPick: (String?) -> Unit, onConnectAgents: () -> Unit, onDismiss: () -> Unit) {
     val colors = AstridTheme.colors
     LaunchedEffect(Unit) { vm.resetSomeoneElse() }
     LaunchedEffect(state.someoneElse.assigned) { if (state.someoneElse.assigned) { vm.resetSomeoneElse(); onDismiss() } }
@@ -142,25 +151,25 @@ internal fun AssigneeSheet(state: TaskDetailState, vm: TaskDetailViewModel, onPi
         val options = state.assignees?.options
         if (options == null) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally), color = colors.accent)
         options?.forEach { option ->
-            val caption = when {
-                option.isCurrentUser -> stringResource(R.string.assignee_you)
-                option.isAgent -> stringResource(R.string.profile_ai_agent)
-                else -> null
-            }
             // Several at once where the list allows it (a GitHub board): each tap toggles, and the
             // sheet stays open (iOS AssigneeSelection, AATD-51).
             val multiple = state.assignees.allowsMultiple
+            val selected = if (multiple) option.userId?.let { it in state.assignees.assigneeIds } ?: state.assignees.assigneeIds.isEmpty()
+            else option.userId == state.assignees.assigneeId
             PickRow(
                 label = option.name ?: if (option.userId == null) stringResource(R.string.assignee_unassigned) else "",
-                selected = if (multiple) option.userId?.let { it in state.assignees.assigneeIds } ?: state.assignees.assigneeIds.isEmpty()
-                else option.userId == state.assignees.assigneeId,
-                subtitle = caption,
+                selected = selected,
+                color = if (option.isAssignable) null else colors.textMuted,
+                subtitle = assigneeCaption(option),
+                // Where a tap toggles, someone already on the task can still be taken off it.
+                enabled = option.isAssignable || (multiple && selected),
+                trailing = if (option.isAssignable) null else ({ ConnectToUse(onConnectAgents) }),
                 leading = {
                     if (option.userId == null) {
                         Box(Modifier.size(AvatarSize.md).clip(CircleShape).background(colors.bgTertiary), contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.PersonOff, null, tint = colors.textMuted, modifier = Modifier.size(IconSize.md))
                         }
-                    } else Avatar(option.image, option.initials, AvatarSize.md)
+                    } else Avatar(option.image, option.initials, AvatarSize.md, grayscale = !option.isAssignable)
                 },
             ) { if (multiple) vm.toggleAssignee(option.userId) else onPick(option.userId) }
         }

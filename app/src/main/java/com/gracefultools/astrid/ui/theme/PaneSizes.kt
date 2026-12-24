@@ -21,11 +21,7 @@ object PaneWidth {
  * astrid-core `docs/CONTRACTS.md`, "The one size-class definition", read from the iPad.
  */
 object SizeClass {
-    /**
-     * Core's `layout.size-class-regular-min-width`: the narrowest iPad. The pinned core is older than
-     * that token, so it is written here until the pin moves (ADEV-1055); SizeClassTokensTest then fails.
-     */
-    val regularMinWidth = 744.dp
-    /** Core's `layout.size-class-wide-min-width`, by the older name it keeps as an alias. */
-    val wideMinWidth = AstridTokens.Layout.threeColumnBreakpoint
+    /** The narrowest iPad. */
+    val regularMinWidth = AstridTokens.Layout.sizeClassRegularMinWidth
+    val wideMinWidth = AstridTokens.Layout.sizeClassWideMinWidth
 }

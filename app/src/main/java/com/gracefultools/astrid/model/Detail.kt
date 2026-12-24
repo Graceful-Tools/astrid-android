@@ -148,6 +148,8 @@ data class AssigneeOption(
     val initials: String = "",
     val isCurrentUser: Boolean = false,
     val isAgent: Boolean = false,
+    /** False for a list's agent with no connection: drawn, but not to be picked (ADEV-1205). */
+    val isAssignable: Boolean = true,
     val image: String? = null,
 )
 
