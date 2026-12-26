@@ -51,7 +51,7 @@ class GearNeverChangesTest {
     private fun showHeader(gear: Boolean) = compose.setContent {
         AstridTheme {
             TaskListScreen(
-                title = "Garden", state = state, onMenu = {}, onOpenTask = {}, onComplete = {}, onDelete = {},
+                title = "Garden", state = state, onMenu = {}, onOpenTask = {}, onComplete = {},
                 onAdd = { null }, onRefresh = {}, onLoadMore = {}, onDismissError = {}, emptyMessage = "",
                 viewMode = mode, hasBoard = true,
                 onFilter = if (gear) null else ({ opened++ }),
