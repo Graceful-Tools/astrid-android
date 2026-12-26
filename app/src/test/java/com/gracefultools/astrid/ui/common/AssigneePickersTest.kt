@@ -61,7 +61,7 @@ class AssigneePickersTest {
             AstridTheme {
                 TaskListScreen(
                     title = "Garden", state = TaskListState(listId = "l1", quickAdd = defaults), onMenu = {}, onOpenTask = {},
-                    onComplete = {}, onDelete = {}, onAdd = { null }, onRefresh = {}, onLoadMore = {}, onDismissError = {},
+                    onComplete = {}, onAdd = { null }, onRefresh = {}, onLoadMore = {}, onDismissError = {},
                     emptyMessage = "", onPickAssignee = { picked += it }, onConnectAgents = { connects++ },
                 )
             }

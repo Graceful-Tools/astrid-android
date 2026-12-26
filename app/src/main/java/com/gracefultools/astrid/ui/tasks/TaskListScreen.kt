@@ -50,7 +50,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.CloseFullscreen
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.FilterList
@@ -63,11 +62,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -124,7 +120,6 @@ import com.gracefultools.astrid.ui.common.assigneeCaption
 import com.gracefultools.astrid.ui.common.selectionKeys
 import com.gracefultools.astrid.ui.theme.AstridShadows
 import com.gracefultools.astrid.ui.theme.AstridTheme
-import com.gracefultools.astrid.ui.theme.Error
 import com.gracefultools.astrid.ui.theme.Radius
 import com.gracefultools.astrid.ui.theme.Spacing
 import com.gracefultools.astrid.ui.theme.TextStyles
@@ -149,7 +144,7 @@ fun nextViewMode(current: ViewMode, hasBoard: Boolean, includesMessages: Boolean
 /**
  * A list, as iOS's TaskListView on iPhone (AATD-35/37/38): the floating header (menu, title, view
  * rotator, filters or settings), the rows or the board or the messages, and the floating quick-add
- * bar. Pull to refresh; swipe left to delete, as iOS's only row swipe.
+ * bar. Pull to refresh. A row has no swipe, so a sideways drag is the sidebar's (ADEV-1263, core D80).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -160,7 +155,6 @@ fun TaskListScreen(
     onMenu: (() -> Unit)?,
     onOpenTask: (String) -> Unit,
     onComplete: (TaskRow) -> Unit,
-    onDelete: (TaskRow) -> Unit,
     /** Adds a task; answers its id (empty while it is only queued), null when nothing was made. */
     onAdd: suspend (String) -> String?,
     onRefresh: () -> Unit,
@@ -238,8 +232,8 @@ fun TaskListScreen(
                     }
                     val focus = LocalFocusManager.current
                     val sections = state.sections
-                    if (sections != null) SectionedRows(sections, listState, onDelete, onComplete, onOpenTask, selectedTaskId, rowSelection, onSectionReorder)
-                    else RowDragArea(state, listState, onDrop, onDelete, onComplete, onOpenTask, selectedTaskId, focus, rowSelection)
+                    if (sections != null) SectionedRows(sections, listState, onComplete, onOpenTask, selectedTaskId, rowSelection, onSectionReorder)
+                    else RowDragArea(state, listState, onDrop, onComplete, onOpenTask, selectedTaskId, focus, rowSelection)
                 }
             }
             if (viewMode == ViewMode.LIST && canAdd) {
@@ -410,26 +404,6 @@ private fun HeaderButton(
             .then(if (stateWords != null) Modifier.semantics { stateDescription = stateWords } else Modifier)
             .then(if (tag != null) Modifier.testTag(tag) else Modifier),
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value -> if (value == SwipeToDismissBoxValue.EndToStart) { onDelete(); true } else false },
-    )
-    SwipeToDismissBox(
-        state = state,
-        enableDismissFromStartToEnd = false,
-        backgroundContent = {
-            // Only while a swipe is under way: the cards are translucent (white 0.8 on Ocean), so a
-            // background drawn at rest would tint every row red.
-            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) Box(
-                Modifier.fillMaxSize().background(Error, RoundedCornerShape(Radius.medium)).padding(horizontal = Spacing.s20),
-                contentAlignment = Alignment.CenterEnd,
-            ) { Icon(Icons.Filled.Delete, stringResource(R.string.tasks_delete), tint = AstridTheme.colors.onFill) }
-        },
-    ) { content() }
 }
 
 /**
@@ -622,7 +596,6 @@ private fun RowDragArea(
     state: TaskListState,
     listState: androidx.compose.foundation.lazy.LazyListState,
     onDrop: (String, String, String?, Int?) -> Unit,
-    onDelete: (TaskRow) -> Unit,
     onComplete: (TaskRow) -> Unit,
     onOpenTask: (String) -> Unit,
     selectedTaskId: String?,
@@ -719,15 +692,12 @@ private fun RowDragArea(
                             }
                         },
                 ) {
-                    val face: @Composable () -> Unit = {
-                        TaskRowView(
-                            row, onLeading = { onComplete(row) }, onOpen = { rows.tap(row.id, onOpenTask) },
-                            isSelected = rows.isSelected(row.id, selectedTaskId), compact = selectedTaskId != null,
-                        )
-                    }
                     // Someone else's task in a public list is read-only: its control copies it (the
-                    // core's `copy`), and it can be neither swiped away nor moved (iOS 1227-1241).
-                    if (row.action == "copy") face() else SwipeToDelete(onDelete = { onDelete(row) }) { face() }
+                    // core's `copy`), and it cannot be moved (iOS 1227-1241).
+                    TaskRowView(
+                        row, onLeading = { onComplete(row) }, onOpen = { rows.tap(row.id, onOpenTask) },
+                        isSelected = rows.isSelected(row.id, selectedTaskId), compact = selectedTaskId != null,
+                    )
                     RowSelectionMenu(rows, row.id, menuFor == row.id) { menuFor = null }
                     if (current == DropTarget.OnRow(row.id)) {
                         Box(Modifier.matchParentSize().border(BorderWidth.thick, colors.accent, RoundedCornerShape(Radius.medium)))
@@ -789,7 +759,6 @@ private fun Modifier.graphicsLayerRotate180() = this.then(Modifier.graphicsLayer
 private fun SectionedRows(
     sections: List<RowSection>,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    onDelete: (TaskRow) -> Unit,
     onComplete: (TaskRow) -> Unit,
     onOpenTask: (String) -> Unit,
     selectedTaskId: String?,
@@ -858,12 +827,6 @@ private fun SectionedRows(
                 }
             }
             itemsIndexed(section.rows, key = { _, row -> "$at:${row.id}" }) { index, row ->
-                val face: @Composable () -> Unit = {
-                    TaskRowView(
-                        row, onLeading = { onComplete(row) }, onOpen = { rows.tap(row.id, onOpenTask) },
-                        isSelected = rows.isSelected(row.id, selectedTaskId), compact = selectedTaskId != null,
-                    )
-                }
                 val key = "$at:${row.id}"
                 val reorders = section.canReorder && row.action != "copy"
                 val upLabel = stringResource(R.string.tasks_move_up)
@@ -892,7 +855,10 @@ private fun SectionedRows(
                             }
                         },
                 ) {
-                    if (row.action == "copy") face() else SwipeToDelete(onDelete = { onDelete(row) }) { face() }
+                    TaskRowView(
+                        row, onLeading = { onComplete(row) }, onOpen = { rows.tap(row.id, onOpenTask) },
+                        isSelected = rows.isSelected(row.id, selectedTaskId), compact = selectedTaskId != null,
+                    )
                     RowSelectionMenu(rows, row.id, menuFor == key) { menuFor = null }
                 }
             }

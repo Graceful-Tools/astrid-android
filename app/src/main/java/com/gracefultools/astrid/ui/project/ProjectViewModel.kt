@@ -330,15 +330,6 @@ class ProjectViewModel(
         read(null)
     }
 
-    fun delete(taskId: String) = work {
-        try {
-            core.run(command("deleteTask", "taskId" to taskId))
-        } catch (failure: CoreFailure) {
-            if (!failure.isStillPending) _state.update { it.copy(error = failure.message) }
-        }
-        read(null)
-    }
-
     /** AATD-98: asks what a task moved into Waiting waits for. */
     val waiting = com.gracefultools.astrid.ui.common.WaitingMoves(core) { reload() }
 

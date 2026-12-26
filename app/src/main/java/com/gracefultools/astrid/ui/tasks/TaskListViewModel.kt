@@ -299,16 +299,6 @@ class TaskListViewModel(
         reload()
     }
 
-    fun delete(taskId: String) = work {
-        _state.update { s -> s.copy(rows = s.rows.filterNot { it.id == taskId }, total = maxOf(0, s.total - 1)) }
-        try {
-            core.run(command("deleteTask", "taskId" to taskId))
-        } catch (failure: CoreFailure) {
-            if (!failure.isStillPending) _state.update { it.copy(error = failure.message) }
-        }
-        reload()
-    }
-
     /** AATD-98: asks what a task moved into Waiting waits for. */
     val waiting = com.gracefultools.astrid.ui.common.WaitingMoves(core) { reload() }
 

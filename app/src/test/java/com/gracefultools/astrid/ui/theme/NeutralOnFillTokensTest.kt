@@ -8,7 +8,7 @@ import java.io.File
 
 /**
  * AATD-85 (step 5): iOS's neutral grey (SwiftUI `.gray`) and the white it draws on a coloured fill
- * (a chosen priority, a list colour, the delete swipe, the error banner) are named once, in
+ * (a chosen priority, a list colour, the error banner) are named once, in
  * `ui/theme` (`AstridColors.neutral`, `AstridColors.onFill`). A screen typing `Color.Gray`, or giving
  * an icon or text a literal white, is one of those drifting by hand. The full-screen timer and
  * attachment viewer (detail/DetailRelated.kt) are black and white by design, as on iOS.
