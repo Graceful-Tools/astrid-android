@@ -20,7 +20,8 @@ import org.junit.Test
 /**
  * ADEV-1287: the one line over the message box that says where an agent's answer is. Whether Astrid
  * answers a message is the real core's rule (`astridReply`); the computer's state is the core's
- * `chatComputer`. Every test ends with [ChatViewModel.closed]: an open message is read again for ever.
+ * `chatComputer`. Tests run in [chatTest], which closes every chat they open: an open message is
+ * read again for ever, so a failed test would hang instead of failing.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatReplyLineTest {
@@ -39,32 +40,36 @@ class ChatReplyLineTest {
     }
 
     private fun TestScope.open(core: FakeCore, listId: String = "virtual:my-tasks") =
-        ChatViewModel(core, listId, UnconfinedTestDispatcher(testScheduler)).apply { opened() }
+        ChatViewModel(core, listId, UnconfinedTestDispatcher(testScheduler)).apply { opened() }.also { chats += it }
+
+    private val chats = mutableListOf<ChatViewModel>()
+
+    private fun chatTest(body: suspend TestScope.() -> Unit) = runTest {
+        try { body() } finally { chats.forEach { it.closed() } }
+    }
 
     private val ChatViewModel.reply get() = state.value.reply
     private fun FakeCore.reads() = kinds().count { it == "chatComputer" }
 
     @Test
-    fun `ADEV-1287 a message Astrid will answer shows her working at once`() = runTest {
+    fun `ADEV-1287 a message Astrid will answer shows her working at once`() = chatTest {
         val vm = open(core())
         assertNull(vm.reply)
         vm.send("what is due?")
         assertEquals(ReplyLine(ReplyStage.WORKING, Brand.appName), vm.reply)
-        vm.closed()
     }
 
     @Test
-    fun `ADEV-1287 in a list only a message to Astrid shows her working`() = runTest {
+    fun `ADEV-1287 in a list only a message to Astrid shows her working`() = chatTest {
         val vm = open(core(), "l1")
         vm.send("hello all")
         assertNull(vm.reply)
         vm.send("@[Astrid](u-astrid) what is due?")
         assertEquals(ReplyStage.WORKING, vm.reply?.stage)
-        vm.closed()
     }
 
     @Test
-    fun `ADEV-1287 nobody is working on a message written offline, or refused`() = runTest {
+    fun `ADEV-1287 nobody is working on a message written offline, or refused`() = chatTest {
         val core = core()
         val vm = open(core)
         vm.send("what is due?", online = false)
@@ -72,11 +77,10 @@ class ChatReplyLineTest {
         core.answer("sendChatMessage") { throw CoreFailure(FailureKind.REFUSED, "nope") }
         vm.send("what is due?")
         assertNull(vm.reply)
-        vm.closed()
     }
 
     @Test
-    fun `ADEV-1287 opening a conversation shows the state the server saved`() = runTest {
+    fun `ADEV-1287 opening a conversation shows the state the server saved`() = chatTest {
         for ((state, stage) in listOf("waiting" to ReplyStage.WAITING, "working" to ReplyStage.WORKING, "offline" to ReplyStage.OFFLINE)) {
             val core = core(state)
             val vm = open(core)
@@ -87,7 +91,7 @@ class ChatReplyLineTest {
     }
 
     @Test
-    fun `ADEV-1287 the computer's state takes over from working, and its end brings nothing back`() = runTest {
+    fun `ADEV-1287 the computer's state takes over from working, and its end brings nothing back`() = chatTest {
         val core = core()
         val vm = open(core)
         vm.send("what is due?")
@@ -99,11 +103,10 @@ class ChatReplyLineTest {
         core.computer(null)
         core.emit("chatComputer", """{"change":"chatComputer","channelId":"c1"}""")
         assertNull(vm.reply)
-        vm.closed()
     }
 
     @Test
-    fun `ADEV-1287 a waiting message is read again until it is answered, and a failed read keeps the line`() = runTest {
+    fun `ADEV-1287 a waiting message is read again until it is answered, and a failed read keeps the line`() = chatTest {
         val core = core("working")
         val vm = open(core)
         core.computer("offline")
@@ -118,11 +121,10 @@ class ChatReplyLineTest {
         val reads = core.reads()
         advanceTimeBy(ScreenTiming.chatComputerReadMillis * 3)
         assertEquals(reads, core.reads())
-        vm.closed()
     }
 
     @Test
-    fun `ADEV-1287 a conversation nobody is looking at is not read, and is read again on return`() = runTest {
+    fun `ADEV-1287 a conversation nobody is looking at is not read, and is read again on return`() = chatTest {
         val core = core("waiting")
         val vm = open(core)
         vm.closed()
@@ -132,11 +134,10 @@ class ChatReplyLineTest {
         core.computer("offline")
         vm.opened()
         assertEquals(ReplyStage.OFFLINE, vm.reply?.stage)
-        vm.closed()
     }
 
     @Test
-    fun `ADEV-1287 working ends on the answer, or when it is not renewed`() = runTest {
+    fun `ADEV-1287 working ends on the answer, or when it is not renewed`() = chatTest {
         val core = core()
         val vm = open(core)
         val typing = """{"change":"agentTyping","channelId":"c1","agentName":"Claude","active":true}"""
@@ -155,6 +156,5 @@ class ChatReplyLineTest {
         assertEquals(ReplyStage.WORKING, vm.reply?.stage)
         advanceTimeBy(16_000)
         assertNull(vm.reply)
-        vm.closed()
     }
 }
