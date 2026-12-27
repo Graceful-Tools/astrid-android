@@ -101,7 +101,7 @@ fun OfflineStrip(modifier: Modifier = Modifier) {
 /** A typing dot's lift in dp, for tests: 0 at rest, -4 at the top of its bounce. */
 val TypingDotLift = SemanticsPropertyKey<Float>("TypingDotLift")
 
-/** iOS's AgentTypingIndicator: three bouncing dots and "<agent> is thinking...". The dots keep still under reduced motion. */
+/** iOS's AgentTypingIndicator: three bouncing dots and "<agent> is working…" (web's words, ADEV-1287). The dots keep still under reduced motion. */
 @Composable
 fun AgentTypingIndicator(agentName: String?, modifier: Modifier = Modifier) {
     val colors = AstridTheme.colors
@@ -123,6 +123,6 @@ fun AgentTypingIndicator(agentName: String?, modifier: Modifier = Modifier) {
                 Box(Modifier.offset(y = lift.dp).testTag("typingDot$index").semantics { this[TypingDotLift] = lift }.size(DotSize.typing).clip(CircleShape).background(colors.textMuted))
             }
         }
-        Text(stringResource(R.string.chat_agent_thinking, name), style = TextStyles.caption2, color = colors.textMuted)
+        Text(stringResource(R.string.chat_agent_working, name), style = TextStyles.caption2, color = colors.textMuted)
     }
 }

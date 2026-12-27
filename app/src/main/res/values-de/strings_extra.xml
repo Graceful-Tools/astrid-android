@@ -96,7 +96,6 @@
     <string name="timer_start">Timer starten</string>
     <string name="timer_stop">Timer stoppen</string>
     <string name="comments_offline">Offline</string>
-    <string name="chat_agent_thinking">%1$s denkt nach…</string>
     <string name="core_repeat_none" formatted="false">Keine Wiederholung</string>
     <string name="core_repeat_every_day" formatted="false">Jeden Tag</string>
     <string name="core_repeat_every_n_days" formatted="false">Alle %1$s Tage</string>
@@ -231,4 +230,16 @@
     <string name="navigation_hide_section">%1$s ausblenden</string>
     <string name="navigation_section_expanded">Ausgeklappt</string>
     <string name="navigation_section_collapsed">Eingeklappt</string>
+    <!-- ADEV-1287: who answers Messages. astrid-core strings/generated/android, unchanged. -->
+    <string name="chat_agent_working">%1$s arbeitet…</string>
+    <string name="chat_computer_choice">Wer Nachrichten beantwortet</string>
+    <string name="chat_computer_connected">Verbunden. Dein Computer beantwortet Nachrichten.</string>
+    <string name="chat_computer_not_seen">Dein Computer hat sich nicht gemeldet. Prüfe, ob der Befehl läuft, und teste dann erneut.</string>
+    <string name="chat_computer_offline">Dein Computer scheint offline zu sein. Ich antworte, sobald er wieder da ist.</string>
+    <string name="chat_computer_own_note">Antworten dauern länger und kommen nur, solange dein Computer an ist. Nutzt dein eigenes Claude-Abo.</string>
+    <string name="chat_computer_server_note">Antwortet in Sekunden. Nutzt deinen API-Schlüssel.</string>
+    <string name="chat_computer_step_install">Installiere Claude Code auf deinem Computer und melde dich dort mit deinem eigenen Abo an.</string>
+    <string name="chat_computer_step_run">Führe dort diesen Befehl aus und lass ihn laufen.</string>
+    <string name="chat_computer_step_test">Prüfe, ob dein Computer verbunden ist.</string>
+    <string name="chat_computer_waiting">Warten auf deinen Computer…</string>
 </resources>

@@ -20,4 +20,7 @@
 # reply asked by the core (ADEV-1292, ADEV-1301), and brings which view a chosen list opens in
 # (ADEV-1240) and a clean cache for a different person signing in (ADEV-1260).
 # Measured about 11,800,000 bytes (+100 KB).
-arm64-v8a=11810000
+# 2026-12-26, raised 11.81 -> 11.83 MB (ADEV-1287): the pin moved a1ec801 -> 287c8bc, for the state of
+# a message the person's own computer answers (ADEV-1286) and a question about an undelivered message
+# waiting for its delivery (ADEV-1303). The old pin measured 11.80 MB.
+arm64-v8a=11830000

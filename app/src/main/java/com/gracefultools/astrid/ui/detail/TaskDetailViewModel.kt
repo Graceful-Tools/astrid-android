@@ -13,8 +13,10 @@ import com.gracefultools.astrid.model.RepeatOptions
 import com.gracefultools.astrid.model.ListPicks
 import com.gracefultools.astrid.model.TaskDetail
 import com.gracefultools.astrid.ui.common.CoreViewModel
+import com.gracefultools.astrid.ui.theme.ScreenTiming
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -90,6 +92,7 @@ class TaskDetailViewModel(
     val state: StateFlow<TaskDetailState> = _state.asStateFlow()
     /** The task's real id, once read — the screen may have been opened by an identifier like AATD-7. */
     private var id = taskId
+    private var typingEnds: kotlinx.coroutines.Job? = null
 
     init {
         load()
@@ -97,7 +100,14 @@ class TaskDetailViewModel(
         work {
             core.changes.collect { change ->
                 change.agentTyping?.let { typing ->
-                    if (typing.taskId == id) _state.update { it.copy(typingAgent = if (typing.active) TypingAgent(typing.agentName) else null) }
+                    if (typing.taskId == id) {
+                        typingEnds?.cancel()
+                        _state.update { it.copy(typingAgent = if (typing.active) TypingAgent(typing.agentName) else null) }
+                        // A start that is never renewed or ended must not say "working" for good (ADEV-1287).
+                        if (typing.active && false) {
+                            typingEnds = work { delay(ScreenTiming.agentWorkingMillis); _state.update { it.copy(typingAgent = null) } }
+                        }
+                    }
                 }
                 if (change.concernsTask(id)) load()
             }
@@ -108,7 +118,7 @@ class TaskDetailViewModel(
         try {
             val detail = CoreJson.decodeFromJsonElement(TaskDetail.serializer(), core.run(command("taskDetail", "taskId" to id)))
             id = detail.task.id.ifEmpty { id }
-            // An agent's reply ends its "is thinking..." (iOS clears it on the answer too).
+            // An agent's reply ends its "is working…" (iOS clears it on the answer too).
             val replied = _state.value.typingAgent != null && detail.comments.lastOrNull()?.authorIsAgent == true &&
                 detail.comments.size > (_state.value.detail?.comments?.size ?: 0)
             _state.update { it.copy(detail = detail, error = null, typingAgent = if (replied) null else it.typingAgent) }

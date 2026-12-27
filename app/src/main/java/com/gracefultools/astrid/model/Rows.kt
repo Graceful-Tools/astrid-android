@@ -250,9 +250,26 @@ data class ChatMessage(
     val authorName: String? = null,
     val initials: String = "",
     val isMine: Boolean = false,
+    val isSystem: Boolean = false,
     val isPending: Boolean = false,
     val createdAt: String? = null,
 )
+
+/** `chatComputer` (ADEV-1287): the person's own computer, and the one line a conversation shows about it. */
+@Serializable
+data class ChatComputerStatus(
+    val enabled: Boolean = false,
+    val computer: ChatComputer = ChatComputer(),
+    val status: OpenMessage? = null,
+)
+
+/** [lastSeenAt] is null until a computer has checked in. */
+@Serializable
+data class ChatComputer(val online: Boolean = false, val lastSeenAt: String? = null, val name: String? = null)
+
+/** Where a message is while the sender's own computer answers it: `waiting`, `working` or `offline`. */
+@Serializable
+data class OpenMessage(val state: String = "", val agentName: String? = null)
 
 @Serializable
 data class Chat(val channelId: String? = null, val messages: List<ChatMessage> = emptyList())

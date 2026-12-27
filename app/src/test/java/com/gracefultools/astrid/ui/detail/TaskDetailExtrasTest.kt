@@ -227,6 +227,17 @@ class TaskDetailExtrasTest {
     }
 
     @Test
+    fun `ADEV-1287 an agent whose work on this task is never renewed stops showing`() = runTest {
+        val core = core()
+        val vm = TaskDetailViewModel(core, "t1", UnconfinedTestDispatcher(testScheduler))
+        core.emit("agentTyping", """{"change":"agentTyping","taskId":"t1","agentName":"Claude","active":true}""")
+        testScheduler.advanceTimeBy(44_000)
+        assertEquals("Claude", vm.state.value.typingAgent?.name)
+        testScheduler.advanceTimeBy(2_000)
+        assertNull(vm.state.value.typingAgent)
+    }
+
+    @Test
     fun `AATD-53 the composer's popup is the core's suggestions, and a pick is put in by the core`() = runTest {
         val core = core().apply {
             answer("commentSuggestions", """{"trigger":{"kind":"mention","start":4,"query":"cl"},
