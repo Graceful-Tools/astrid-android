@@ -16,4 +16,8 @@
 # for the assignee rule (ADEV-1190), and brings the shared rules Android has yet to adopt (ADEV-1055):
 # empty state, surface header, composer, comment access, view options, sidebar sections, mentions.
 # Measured 11,698,408 bytes (+208 KB).
-arm64-v8a=11710000
+# 2026-12-26, raised 11.71 -> 11.81 MB (ADEV-1298): the pin moved 7fc1ad7 -> a1ec801, for Astrid's
+# reply asked by the core (ADEV-1292, ADEV-1301), and brings which view a chosen list opens in
+# (ADEV-1240) and a clean cache for a different person signing in (ADEV-1260).
+# Measured about 11,800,000 bytes (+100 KB).
+arm64-v8a=11810000
