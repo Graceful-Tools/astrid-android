@@ -4,6 +4,7 @@ import com.gracefultools.astrid.FakeCore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,6 +34,16 @@ class ChatViewModelTest {
         vm.send("first")
         assertEquals(JsonPrimitive("l1"), core.last("resolveChatChannel")!!["listId"])
         assertEquals(JsonPrimitive("c-new"), core.last("sendChatMessage")!!["channelId"])
+    }
+
+    @Test
+    fun `ADEV-1298 every message has the core ask for Astrid's reply, and names no on-device model`() = runTest {
+        val core = FakeCore().apply { answer("chat", """{"channelId":"c1","messages":[]}""") }
+        val vm = ChatViewModel(core, "l1", UnconfinedTestDispatcher())
+        vm.send("@Astrid what is due?")
+        assertEquals(JsonObject(emptyMap()), core.last("sendChatMessage")!!["askAstrid"])
+        // The core asks once the message is delivered; asking here too would ask twice.
+        assertFalse(core.kinds().contains("requestAstridResponse"))
     }
 
     @Test
