@@ -104,7 +104,7 @@ class TaskDetailViewModel(
                         typingEnds?.cancel()
                         _state.update { it.copy(typingAgent = if (typing.active) TypingAgent(typing.agentName) else null) }
                         // A start that is never renewed or ended must not say "working" for good (ADEV-1287).
-                        if (typing.active && false) {
+                        if (typing.active) {
                             typingEnds = work { delay(ScreenTiming.agentWorkingMillis); _state.update { it.copy(typingAgent = null) } }
                         }
                     }

@@ -48,9 +48,9 @@ data class ChatState(
                 "working" -> ReplyStage.WORKING
                 "waiting" -> ReplyStage.WAITING
                 "offline" -> ReplyStage.OFFLINE
-                else -> return null
+                else -> return typingAgent?.let { ReplyLine(ReplyStage.WORKING, it.name) }
             }
-            return null.takeIf { stage == ReplyStage.WORKING }
+            return ReplyLine(stage, computer?.agentName)
         }
 }
 

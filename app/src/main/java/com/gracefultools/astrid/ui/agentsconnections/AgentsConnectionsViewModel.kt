@@ -207,7 +207,7 @@ class AgentsConnectionsViewModel(
             val catalog = catalog().offered(integrations)
             _state.update {
                 built.copy(
-                    messages = null.takeIf { messagesRunner(hub.getOrNull(), null) != null },
+                    messages = messagesRunner(hub.getOrNull(), it.messages),
                     isLoading = false,
                     error = failure?.reason(),
                     requiresWebSession = failure?.requiresWebSession() == true,
