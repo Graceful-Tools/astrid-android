@@ -64,7 +64,9 @@ class ChatViewModel(private val core: Core, private val listId: String, dispatch
                 (core.run(command("resolveChatChannel", "listId" to listId)) as? JsonObject)
                     ?.let { (it["channelId"] ?: it["id"]) as? JsonPrimitive }?.contentOrNull
                 ) ?: return@work
-            core.run(command("sendChatMessage", "channelId" to channel, "content" to content))
+            // The core decides whether Astrid answers, and asks once the message is delivered, on a
+            // later launch if need be (ADEV-1298). Empty: Android has no on-device model.
+            core.run(command("sendChatMessage", "channelId" to channel, "content" to content, "askAstrid" to emptyMap<String, Any>()))
         } catch (failure: CoreFailure) {
             if (!failure.isStillPending) _state.update { it.copy(error = failure.message) }
         }
