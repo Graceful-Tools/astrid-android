@@ -40,6 +40,7 @@ import com.gracefultools.astrid.ui.agents.BrandIcon
 import com.gracefultools.astrid.ui.agents.Caption
 import com.gracefultools.astrid.ui.agents.Caption2
 import com.gracefultools.astrid.ui.agents.CopyableCodeBlock
+import com.gracefultools.astrid.ui.agents.CredentialCopyRow
 import com.gracefultools.astrid.ui.agents.FormDivider
 import com.gracefultools.astrid.ui.agents.FormSection
 import com.gracefultools.astrid.ui.agents.HubPage
@@ -102,7 +103,7 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
             footer = stringResource(R.string.agents_connections_section_agents_description),
         ) {
             state.messages?.let { messages ->
-                MessagesRow(messages, app, onChoose = vm::chooseMessagesRunner, onTest = vm::testComputer)
+                MessagesRow(messages, app, vm::chooseMessagesRunner, vm::createComputerCredentials, vm::testComputer)
                 FormDivider()
             }
             state.agents.forEach { row ->
@@ -157,7 +158,7 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
  * for "I run it" the three steps that connect the person's computer, as web and Windows show them.
  */
 @Composable
-private fun MessagesRow(messages: MessagesRunner, app: String, onChoose: (Boolean) -> Unit, onTest: () -> Unit) {
+private fun MessagesRow(messages: MessagesRunner, app: String, onChoose: (Boolean) -> Unit, onCreate: () -> Unit, onTest: () -> Unit) {
     val colors = AstridTheme.colors
     Column(Modifier.fillMaxWidth().testTag("ac-messages"), verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
@@ -177,6 +178,17 @@ private fun MessagesRow(messages: MessagesRunner, app: String, onChoose: (Boolea
         if (messages.ownComputer) {
             MessagesStep(1, stringResource(R.string.chat_computer_step_install))
             MessagesStep(2, stringResource(R.string.chat_computer_step_run))
+            // The pair takes the button's place, so a second press cannot make a second key.
+            val pair = messages.minted
+            if (pair == null) {
+                Box(Modifier.testTag("ac-messages-create")) {
+                    InlineButton(stringResource(R.string.settings_agents_webhook_create_credentials), enabled = !messages.busy, onClick = onCreate)
+                }
+            } else {
+                ProblemLabel(stringResource(R.string.settings_agents_webhook_credentials_warning), colors.warningInk)
+                CredentialCopyRow(stringResource(R.string.settings_openclaw_credential_client_id), pair.clientId)
+                CredentialCopyRow(stringResource(R.string.settings_openclaw_credential_client_secret), pair.clientSecret, secret = true)
+            }
             CopyableCodeBlock(MESSAGES_COMPUTER_COMMAND)
             MessagesStep(3, stringResource(R.string.chat_computer_step_test))
             Box(Modifier.testTag("ac-messages-test")) {

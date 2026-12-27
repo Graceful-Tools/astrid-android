@@ -120,6 +120,46 @@ class MessagesRunnerTest {
         assertTrue(core.kinds().count { it == "chatComputer" } >= 2)
     }
 
+    /** Whole, as web has it: web's copy once lost a space and could not run (ADEV-1314). */
+    @Test
+    fun `ADEV-1287 the setup command is web's, word for word`() {
+        assertEquals("npx --yes --package=@gracefultools/astrid-sdk@1.2 astrid-agent chat --install", MESSAGES_COMPUTER_COMMAND)
+    }
+
+    @Test
+    fun `ADEV-1287 step 2 creates the pair the command asks for, and keeps it until the choice changes`() {
+        val core = core("polling")
+        core.answer("mintTransportCredentials", """{"clientId":"astrid_client_mine","clientSecret":"shown-once","name":""}""")
+        val vm = vm(core)
+        compose.setContent { AstridTheme { AgentsConnectionsScreen(vm, onBack = {}, onOpen = {}) } }
+        compose.onNodeWithText("Create credentials, then run this command on that computer and paste them when it asks.").assertExists()
+        compose.onNodeWithTag("ac-messages-create").performScrollTo().performClick()
+
+        assertEquals(JsonPrimitive("ownComputer"), core.last("mintTransportCredentials")!!["preset"])
+        assertEquals(JsonPrimitive("claude"), core.last("mintTransportCredentials")!!["agent"])
+        compose.onNodeWithText("astrid_client_mine").assertExists()
+        compose.onNodeWithText("shown-once").assertExists()
+        compose.onNodeWithTag("ac-messages-create").assertDoesNotExist()
+
+        // Back from another app, where the secret may have been pasted: it is still here.
+        vm.load()
+        assertEquals("shown-once", vm.state.value.messages?.minted?.clientSecret)
+        core.answer("setAgentMode") { core.hub("api"); JsonPrimitive(true) }
+        vm.chooseMessagesRunner(ownComputer = false)
+        assertNull(vm.state.value.messages?.minted)
+    }
+
+    @Test
+    fun `ADEV-1287 a refused pair says why and can be asked for again`() {
+        val core = core("polling")
+        val vm = vm(core)
+        core.answer("mintTransportCredentials") { throw CoreFailure(FailureKind.REFUSED, "nope") }
+        vm.createComputerCredentials()
+        assertNull(vm.state.value.messages?.minted)
+        assertEquals("nope", vm.state.value.messages?.error)
+        assertEquals(false, vm.state.value.messages?.busy)
+    }
+
     @Test
     fun `ADEV-1287 the chat line has the words of each state`() {
         val words = mapOf(

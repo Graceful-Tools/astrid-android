@@ -98,8 +98,8 @@ sealed interface ConnectionFlow {
 /** The mailbox Astrid's own choice is stored under. */
 private const val MESSAGES_MAILBOX = "astrid"
 
-/** What the person runs on their computer, as web and Windows show it (ADEV-1284). */
-const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1 astrid-agent chat"
+/** What the person runs on their computer, as web and Windows show it. 1.2 is the first that starts at sign-in on Windows. */
+const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.2 astrid-agent chat --install"
 
 /** Who answers Messages (ADEV-1287): the person's own computer ("I run it"), or the app on a key it holds. */
 data class MessagesRunner(
@@ -110,7 +110,12 @@ data class MessagesRunner(
     val connected: Boolean? = null,
     val busy: Boolean = false,
     val error: String? = null,
-)
+    /** The ID and secret the command asks for, the once the server shows them. In memory only. */
+    val minted: MintedClient? = null,
+) {
+    /** The secret stays out of anything that prints the state. */
+    override fun toString(): String = "MessagesRunner(ownComputer=$ownComputer, connected=$connected, busy=$busy, minted=${minted != null})"
+}
 
 data class AgentsConnectionsState(
     /** Null where the server does not offer the choice. */
@@ -181,6 +186,17 @@ class AgentsConnectionsViewModel(
         }
         updateMessages { it.copy(busy = false) }
         if (ownComputer) readComputer()
+    }
+
+    /** The pair [MESSAGES_COMPUTER_COMMAND] asks for. Claude's, because the setup installs Claude Code. */
+    fun createComputerCredentials() = work {
+        val shown = _state.value.messages ?: return@work
+        if (shown.busy || shown.minted != null) return@work
+        updateMessages { it.copy(busy = true, error = null) }
+        val made = runCatching {
+            decode(MintedClient.serializer(), core.run(command("mintTransportCredentials", "preset" to "ownComputer", "agent" to "claude")))
+        }
+        updateMessages { it.copy(busy = false, minted = made.getOrNull(), error = made.exceptionOrNull()?.reason()) }
     }
 
     /** Whether the person's computer has checked in. No answer is not a result. */
