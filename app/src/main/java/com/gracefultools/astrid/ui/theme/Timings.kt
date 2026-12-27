@@ -35,6 +35,15 @@ object ScreenTiming {
     /** The pull-to-refresh indicator shows for at least this long. */
     const val refreshIndicatorMillis: Long = 600L
 
+    /** An agent's "is working" stands this long without a renewal (astrid-web docs/API_CONTRACT.md). */
+    const val agentWorkingMillis: Long = 45_000L
+
+    /**
+     * How often a message still with the person's computer is asked about again. A computer going
+     * quiet comes from the clock, so the server sends no event for it (ADEV-1287).
+     */
+    const val chatComputerReadMillis: Long = 20_000L
+
     /** One frame of the board's edge scroll while dragging. */
     const val frameMillis: Long = 16L
 

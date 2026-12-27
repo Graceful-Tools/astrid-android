@@ -28,6 +28,8 @@ data class AgentHubAnswer(
     val copilot: CopilotStatus = CopilotStatus(),
     /** Agent address → the last time one of the user's connections worked as it (ADEV-437, core ADEV-459). */
     val lastWorkedAt: Map<String, String?> = emptyMap(),
+    /** Mailbox → stored mode. Holds `astrid` only where the server offers who answers Messages (ADEV-1287). */
+    val modes: Map<String, String?> = emptyMap(),
 )
 
 /** `webhookSettings` — every key optional but `configured`, as iOS's `WebhookSettings`. */

@@ -4,6 +4,8 @@ import com.gracefultools.astrid.Brand
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreRules
 import com.gracefultools.astrid.core.command
+import com.gracefultools.astrid.model.ChatComputer
+import com.gracefultools.astrid.model.ChatComputerStatus
 import com.gracefultools.astrid.ui.agents.AgentHubAnswer
 import com.gracefultools.astrid.ui.agents.HubCredential
 import com.gracefultools.astrid.ui.agents.MintedClient
@@ -93,7 +95,31 @@ sealed interface ConnectionFlow {
     data class Add(val direction: String, val stage: AddStage = AddStage.Pick, val query: String = "") : ConnectionFlow
 }
 
+/** The mailbox Astrid's own choice is stored under. */
+private const val MESSAGES_MAILBOX = "astrid"
+
+/** What the person runs on their computer, as web and Windows show it. 1.2 is the first that starts at sign-in on Windows. */
+const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.2 astrid-agent chat --install"
+
+/** Who answers Messages (ADEV-1287): the person's own computer ("I run it"), or the app on a key it holds. */
+data class MessagesRunner(
+    val ownComputer: Boolean,
+    /** When a computer last checked in, ISO; null when none has. */
+    val lastSeenAt: String? = null,
+    /** What the last Test found; null before one. */
+    val connected: Boolean? = null,
+    val busy: Boolean = false,
+    val error: String? = null,
+    /** The ID and secret the command asks for, the once the server shows them. In memory only. */
+    val minted: MintedClient? = null,
+) {
+    /** The secret stays out of anything that prints the state. */
+    override fun toString(): String = "MessagesRunner(ownComputer=$ownComputer, connected=$connected, busy=$busy, minted=${minted != null})"
+}
+
 data class AgentsConnectionsState(
+    /** Null where the server does not offer the choice. */
+    val messages: MessagesRunner? = null,
     val isLoading: Boolean = true,
     val error: String? = null,
     val requiresWebSession: Boolean = false,
@@ -132,7 +158,57 @@ class AgentsConnectionsViewModel(
     fun load() = work {
         _state.update { it.copy(isLoading = it.agents.isEmpty(), error = null, requiresWebSession = false) }
         reload()
+        if (_state.value.messages?.ownComputer == true) readComputer()
     }
+
+    // ── Who answers Messages (ADEV-1287) ──────────────────────────────────────────────────────
+
+    /** The choice as the server has it. What was learned about the computer stands while the choice does. */
+    private fun messagesRunner(hub: AgentHubAnswer?, shown: MessagesRunner?): MessagesRunner? {
+        if (hub == null || shown?.busy == true) return shown
+        val own = (hub.modes[MESSAGES_MAILBOX] ?: return null) == "polling"
+        return if (shown?.ownComputer == own) shown else MessagesRunner(own)
+    }
+
+    private fun updateMessages(change: (MessagesRunner) -> MessagesRunner) =
+        _state.update { it.copy(messages = it.messages?.let(change)) }
+
+    /** "I run it" or "Astrid runs it". Shown at once, and put back if the server refuses. */
+    fun chooseMessagesRunner(ownComputer: Boolean) = work {
+        val before = _state.value.messages ?: return@work
+        if (before.busy || before.ownComputer == ownComputer) return@work
+        updateMessages { MessagesRunner(ownComputer, busy = true) }
+        try {
+            core.run(command("setAgentMode", "agent" to MESSAGES_MAILBOX, "mode" to if (ownComputer) "polling" else "api"))
+        } catch (failure: Throwable) {
+            updateMessages { before.copy(error = failure.reason()) }
+            return@work
+        }
+        updateMessages { it.copy(busy = false) }
+        if (ownComputer) readComputer()
+    }
+
+    /** The pair [MESSAGES_COMPUTER_COMMAND] asks for. Claude's, because the setup installs Claude Code. */
+    fun createComputerCredentials() = work {
+        val shown = _state.value.messages ?: return@work
+        if (shown.busy || shown.minted != null) return@work
+        updateMessages { it.copy(busy = true, error = null) }
+        val made = runCatching {
+            decode(MintedClient.serializer(), core.run(command("mintTransportCredentials", "preset" to "ownComputer", "agent" to "claude")))
+        }
+        updateMessages { it.copy(busy = false, minted = made.getOrNull(), error = made.exceptionOrNull()?.reason()) }
+    }
+
+    /** Whether the person's computer has checked in. No answer is not a result. */
+    fun testComputer() = work {
+        updateMessages { it.copy(busy = true, connected = null, error = null) }
+        val asked = readComputer()
+        updateMessages { it.copy(busy = false, connected = asked.getOrNull()?.online, error = asked.exceptionOrNull()?.reason()) }
+    }
+
+    private suspend fun readComputer(): Result<ChatComputer> =
+        runCatching { decode(ChatComputerStatus.serializer(), core.run(command("chatComputer"))).computer }
+            .onSuccess { computer -> updateMessages { it.copy(lastSeenAt = computer.lastSeenAt) } }
 
     /** Re-read the rows; an open flow, its key and its result stay as they are. */
     private suspend fun reload() {
@@ -147,6 +223,7 @@ class AgentsConnectionsViewModel(
             val catalog = catalog().offered(integrations)
             _state.update {
                 built.copy(
+                    messages = messagesRunner(hub.getOrNull(), it.messages),
                     isLoading = false,
                     error = failure?.reason(),
                     requiresWebSession = failure?.requiresWebSession() == true,

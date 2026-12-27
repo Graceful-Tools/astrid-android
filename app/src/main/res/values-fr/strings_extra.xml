@@ -96,7 +96,6 @@
     <string name="timer_start">Démarrer le minuteur</string>
     <string name="timer_stop">Arrêter le minuteur</string>
     <string name="comments_offline">Hors ligne</string>
-    <string name="chat_agent_thinking">%1$s réfléchit…</string>
     <string name="core_repeat_none" formatted="false">Ne se répète pas</string>
     <string name="core_repeat_every_day" formatted="false">Tous les jours</string>
     <string name="core_repeat_every_n_days" formatted="false">Tous les %1$s jours</string>
@@ -231,4 +230,16 @@
     <string name="navigation_hide_section">Masquer %1$s</string>
     <string name="navigation_section_expanded">Développé</string>
     <string name="navigation_section_collapsed">Réduit</string>
+    <!-- ADEV-1287: who answers Messages. astrid-core strings/generated/android, unchanged. -->
+    <string name="chat_agent_working">%1$s travaille…</string>
+    <string name="chat_computer_choice">Qui répond aux messages</string>
+    <string name="chat_computer_connected">Connecté. Votre ordinateur répond aux messages.</string>
+    <string name="chat_computer_not_seen">Votre ordinateur ne s\'est pas manifesté. Vérifiez que la commande tourne, puis testez à nouveau.</string>
+    <string name="chat_computer_offline">Votre ordinateur semble hors ligne. Je répondrai à son retour.</string>
+    <string name="chat_computer_own_note">Les réponses prennent plus de temps et n\'arrivent que si votre ordinateur est allumé. Utilise votre propre abonnement Claude.</string>
+    <string name="chat_computer_server_note">Répond en quelques secondes. Utilise votre clé API.</string>
+    <string name="chat_computer_step_install">Sur votre ordinateur, installez Claude Code et connectez-vous avec votre propre abonnement.</string>
+    <string name="chat_computer_step_run">Créez des identifiants, puis lancez cette commande sur cet ordinateur et collez-les quand elle les demande.</string>
+    <string name="chat_computer_step_test">Vérifiez que votre ordinateur est connecté.</string>
+    <string name="chat_computer_waiting">En attente de votre ordinateur…</string>
 </resources>

@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gracefultools.astrid.R
 import com.gracefultools.astrid.ui.markdown.MarkdownView
@@ -71,6 +72,11 @@ fun ChatPanel(vm: ChatViewModel, modifier: Modifier = Modifier) {
         if (last >= 0) { if (still) list.scrollToItem(last) else list.animateScrollToItem(last) }
     }
     val online by com.gracefultools.astrid.ui.common.rememberIsOnline()
+    // Read the computer's state on every return to the conversation, and for nobody while it is away.
+    LifecycleResumeEffect(vm) {
+        vm.opened()
+        onPauseOrDispose { vm.closed() }
+    }
     Column(modifier.fillMaxSize()) {
         // iOS's ChatPanelView: the offline strip over the messages (AATD-62).
         if (!online) com.gracefultools.astrid.ui.common.OfflineStrip()
@@ -98,8 +104,8 @@ fun ChatPanel(vm: ChatViewModel, modifier: Modifier = Modifier) {
                 }
             }
         }
-        // iOS's AgentTypingIndicator above the input, while an agent works in this channel (AATD-62).
-        state.typingAgent?.let { com.gracefultools.astrid.ui.common.AgentTypingIndicator(it.name) }
+        // Where an agent's answer is: working (AATD-62), or waiting for the person's computer (ADEV-1287).
+        state.reply?.let { com.gracefultools.astrid.ui.common.AgentReplyLine(it) }
         var text by rememberSaveable { mutableStateOf("") }
         Row(Modifier.fillMaxWidth().background(colors.headerBg).navigationBarsPadding().imePadding().padding(Spacing.s8), verticalAlignment = Alignment.CenterVertically) {
             TextField(
@@ -111,7 +117,7 @@ fun ChatPanel(vm: ChatViewModel, modifier: Modifier = Modifier) {
                 ),
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { vm.send(text); text = "" }, enabled = text.isNotBlank()) {
+            IconButton(onClick = { vm.send(text, online); text = "" }, enabled = text.isNotBlank()) {
                 Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.detail_send), tint = colors.accentInk)
             }
         }

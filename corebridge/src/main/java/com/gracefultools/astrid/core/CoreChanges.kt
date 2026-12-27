@@ -16,6 +16,8 @@ object ChangeKind {
     const val COMMENTS = "comments"
     const val CHAT = "chat"
     const val AGENT_TYPING = "agentTyping"
+    /** What the person's own computer is doing in a channel moved (ADEV-1287): ask `chatComputer`. */
+    const val CHAT_COMPUTER = "chatComputer"
     const val SETTINGS = "settings"
     const val REMINDERS_DUE = "remindersDue"
     const val NEEDS_SYNC = "needsSync"
@@ -26,7 +28,7 @@ object ChangeKind {
     /** A project's goals and guardrails moved in the cache (ADEV-187); `id` is the project. */
     const val PROJECT_GOALS = "projectGoals"
 
-    val ALL = setOf(TASK, LIST, COMMENTS, CHAT, AGENT_TYPING, SETTINGS, REMINDERS_DUE, NEEDS_SYNC, SYNCED, DELIVERED, NOTIFICATIONS, STREAM, PROJECT_GOALS)
+    val ALL = setOf(TASK, LIST, COMMENTS, CHAT, AGENT_TYPING, CHAT_COMPUTER, SETTINGS, REMINDERS_DUE, NEEDS_SYNC, SYNCED, DELIVERED, NOTIFICATIONS, STREAM, PROJECT_GOALS)
 }
 
 private fun CoreChange.string(key: String) = (raw[key] as? JsonPrimitive)?.contentOrNull
@@ -68,6 +70,16 @@ fun CoreChange.concernsChat(channelId: String? = null): Boolean = when (kind) {
     ChangeKind.SYNCED -> true
     ChangeKind.CHAT -> channelId == null || string("channelId") == channelId
     ChangeKind.DELIVERED -> undescribed || (if (channelId == null) ids("channelIds").isNotEmpty() else channelId in ids("channelIds"))
+    else -> false
+}
+
+/**
+ * What the person's own computer is doing in channel [channelId] may have moved (ADEV-1287): the
+ * server said so, or the live stream dropped or came back and an event may have been missed.
+ */
+fun CoreChange.concernsChatComputer(channelId: String): Boolean = when (kind) {
+    ChangeKind.CHAT_COMPUTER -> string("channelId") == channelId
+    ChangeKind.STREAM, ChangeKind.SYNCED -> true
     else -> false
 }
 
