@@ -121,6 +121,37 @@
     <string name="core_reminder_2_hours_before" formatted="false">2 horas antes</string>
     <string name="core_reminder_day_before" formatted="false">Um dia antes</string>
     <string name="core_reminder_week_before" formatted="false">Uma semana antes</string>
+    <string name="core_lists_incomplete_completed_recently" formatted="false">A fazer + Concluídas recentemente</string>
+    <string name="core_lists_all" formatted="false">Todas</string>
+    <string name="core_tasks_completed" formatted="false">Concluída</string>
+    <string name="core_tasks_incomplete" formatted="false">A fazer</string>
+    <string name="core_lists_all_priorities" formatted="false">Todas as prioridades</string>
+    <string name="core_lists_overdue" formatted="false">Atrasadas</string>
+    <string name="core_time_today" formatted="false">Hoje</string>
+    <string name="core_lists_this_week" formatted="false">Esta semana</string>
+    <string name="core_lists_this_month" formatted="false">Este mês</string>
+    <string name="core_lists_no_date" formatted="false">Sem data</string>
+    <string name="core_lists_me" formatted="false">Eu</string>
+    <string name="core_lists_not_me" formatted="false">Não eu (Outros)</string>
+    <string name="core_assignee_unassigned" formatted="false">Não atribuído</string>
+    <string name="core_lists_not_repeating" formatted="false">Não repetitiva</string>
+    <string name="core_lists_all_tasks" formatted="false">Todas as tarefas</string>
+    <string name="core_lists_in_any_list" formatted="false">Em qualquer lista</string>
+    <string name="core_lists_not_in_any_list" formatted="false">Sem lista</string>
+    <string name="core_lists_auto" formatted="false">Automático</string>
+    <string name="core_lists_manual" formatted="false">Manual</string>
+    <string name="core_lists_due_date" formatted="false">Data de vencimento</string>
+    <string name="core_tasks_priority" formatted="false">Prioridade</string>
+    <string name="core_lists_created_date" formatted="false">Data de criação</string>
+    <string name="core_lists_recently_completed" formatted="false">Concluídas recentemente</string>
+    <string name="core_lists_sort_policy" formatted="false">Política</string>
+    <string name="core_lists_list_membership" formatted="false">Associação à lista</string>
+    <string name="core_lists_sort_by" formatted="false">Ordenar por</string>
+    <string name="core_lists_task_completion" formatted="false">Conclusão de tarefa</string>
+    <string name="core_tasks_assignee" formatted="false">Quem</string>
+    <string name="core_tasks_due_date" formatted="false">Data</string>
+    <string name="core_lists_assigned_by" formatted="false">Atribuído por</string>
+    <string name="core_lists_repeating" formatted="false">Repetitiva</string>
     <string name="core_filter_any" formatted="false">Qualquer</string>
     <string name="core_filter_button_active" formatted="false">Filtrado</string>
     <string name="core_filter_completion" formatted="false">Tarefas concluídas</string>

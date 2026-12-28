@@ -4,6 +4,7 @@ import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.CoreJson
 import com.gracefultools.astrid.core.command
+import com.gracefultools.astrid.core.movesLists
 import com.gracefultools.astrid.ui.common.CoreViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +86,12 @@ class FiltersViewModel(
     private val _state = MutableStateFlow(FiltersState())
     val state: StateFlow<FiltersState> = _state.asStateFlow()
 
-    init { load() }
+    init {
+        load()
+        // A cleared view keeps its old filters until the server answers with the default's (core
+        // `returnToListDefaultView`), so the screen reads again when the lists move (ADEV-718).
+        work { core.changes.collect { if (it.movesLists) load() } }
+    }
 
     fun load() = work {
         val read = projectId?.let { command("projectViewFilterOptions", "projectId" to it, "wide" to false) }

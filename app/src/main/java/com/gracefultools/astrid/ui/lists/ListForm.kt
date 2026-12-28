@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.gracefultools.astrid.ui.theme.AstridTheme
 import com.gracefultools.astrid.ui.theme.Radius
 import com.gracefultools.astrid.ui.theme.Spacing
@@ -138,7 +139,8 @@ internal fun SegmentedTabs(items: List<Pair<ImageVector?, String>>, selected: In
         indicator = { positions ->
             if (selected in positions.indices) {
                 Box(
-                    androidx.compose.material3.TabRowDefaults.run { Modifier.tabIndicatorOffset(positions[selected]) }
+                    // TabRow places its indicator last, over the tabs: without this the thumb hides the chosen label (ADEV-718).
+                    androidx.compose.material3.TabRowDefaults.run { Modifier.zIndex(-1f).tabIndicatorOffset(positions[selected]) }
                         .padding(Gap.s1).fillMaxWidth().heightIn(min = ControlHeight.segmentThumb)
                         .shadow(AstridShadows.segmentThumb, SegmentedShapes.thumb).clip(SegmentedShapes.thumb).background(thumb)
                         .border(Hairline, ImmersiveColors.hairline, SegmentedShapes.thumb),

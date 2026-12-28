@@ -121,6 +121,37 @@
     <string name="core_reminder_2_hours_before" formatted="false">提前 2 小时</string>
     <string name="core_reminder_day_before" formatted="false">提前 1 天</string>
     <string name="core_reminder_week_before" formatted="false">提前 1 周</string>
+    <string name="core_lists_incomplete_completed_recently" formatted="false">待办 + 最近完成</string>
+    <string name="core_lists_all" formatted="false">全部</string>
+    <string name="core_tasks_completed" formatted="false">已完成</string>
+    <string name="core_tasks_incomplete" formatted="false">待办</string>
+    <string name="core_lists_all_priorities" formatted="false">所有优先级</string>
+    <string name="core_lists_overdue" formatted="false">已逾期</string>
+    <string name="core_time_today" formatted="false">今天</string>
+    <string name="core_lists_this_week" formatted="false">本周</string>
+    <string name="core_lists_this_month" formatted="false">本月</string>
+    <string name="core_lists_no_date" formatted="false">无日期</string>
+    <string name="core_lists_me" formatted="false">我</string>
+    <string name="core_lists_not_me" formatted="false">非我（其他人）</string>
+    <string name="core_assignee_unassigned" formatted="false">未分配</string>
+    <string name="core_lists_not_repeating" formatted="false">不重复</string>
+    <string name="core_lists_all_tasks" formatted="false">所有任务</string>
+    <string name="core_lists_in_any_list" formatted="false">在任何列表中</string>
+    <string name="core_lists_not_in_any_list" formatted="false">不在任何列表中</string>
+    <string name="core_lists_auto" formatted="false">自动</string>
+    <string name="core_lists_manual" formatted="false">手动</string>
+    <string name="core_lists_due_date" formatted="false">截止日期</string>
+    <string name="core_tasks_priority" formatted="false">优先级</string>
+    <string name="core_lists_created_date" formatted="false">创建日期</string>
+    <string name="core_lists_recently_completed" formatted="false">最近完成</string>
+    <string name="core_lists_sort_policy" formatted="false">策略</string>
+    <string name="core_lists_list_membership" formatted="false">列表成员资格</string>
+    <string name="core_lists_sort_by" formatted="false">排序依据</string>
+    <string name="core_lists_task_completion" formatted="false">任务完成</string>
+    <string name="core_tasks_assignee" formatted="false">谁</string>
+    <string name="core_tasks_due_date" formatted="false">日期</string>
+    <string name="core_lists_assigned_by" formatted="false">分配者</string>
+    <string name="core_lists_repeating" formatted="false">重复</string>
     <string name="core_filter_any" formatted="false">任意</string>
     <string name="core_filter_button_active" formatted="false">已筛选</string>
     <string name="core_filter_completion" formatted="false">已完成的任务</string>
