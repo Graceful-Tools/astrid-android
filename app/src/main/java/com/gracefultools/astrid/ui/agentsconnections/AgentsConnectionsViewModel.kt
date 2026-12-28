@@ -6,6 +6,8 @@ import com.gracefultools.astrid.core.CoreRules
 import com.gracefultools.astrid.core.command
 import com.gracefultools.astrid.model.ChatComputer
 import com.gracefultools.astrid.model.ChatComputerStatus
+import com.gracefultools.astrid.ui.agents.CustomAgentRegistration
+import com.gracefultools.astrid.ui.agents.CustomAgent
 import com.gracefultools.astrid.ui.agents.AgentHubAnswer
 import com.gracefultools.astrid.ui.agents.HubCredential
 import com.gracefultools.astrid.ui.agents.MintedClient
@@ -77,8 +79,11 @@ data class AgentRowView(
     val astridCanRun: Boolean get() = "api" in modes
 }
 
-/** The Connect flow's stages: who runs it, then what that choice needs. */
-enum class ConnectStage { CHOOSE, SELF, ASTRID }
+/**
+ * The Connect flow's stages: who runs it; for "I run it", whose agent it is (ADEV-1383); then what
+ * that choice needs. MINE and SELF are the same steps, for the person's own agent and the shared one.
+ */
+enum class ConnectStage { CHOOSE, WHOSE, MINE, SELF, ASTRID }
 
 /** The Add flow's stages (web's `AddStage`). */
 sealed interface AddStage {
@@ -137,6 +142,12 @@ data class AgentsConnectionsState(
     val flowError: String? = null,
     /** The access key just made: shown once. */
     val minted: MintedClient? = null,
+    /** Whether the server has personal agents, so "I run it" can ask whose. */
+    val personalAgents: Boolean = false,
+    /** The person's own agent the MINE steps are for. */
+    val myAgent: String? = null,
+    /** The personal agent just made, with its key: shown once. */
+    val registration: CustomAgentRegistration? = null,
     /** The result of the last key test in a flow. */
     val keyWorks: Boolean? = null,
 )
@@ -228,6 +239,9 @@ class AgentsConnectionsViewModel(
                     error = failure?.reason(),
                     requiresWebSession = failure?.requiresWebSession() == true,
                     catalog = catalog,
+                    personalAgents = integrations["customAgents"] ?: true,
+                    myAgent = it.myAgent,
+                    registration = it.registration,
                     flow = it.flow,
                     flowBusy = it.flowBusy,
                     flowError = it.flowError,
@@ -328,11 +342,49 @@ class AgentsConnectionsViewModel(
         when (val flow = _state.value.flow) {
             is ConnectionFlow.Add -> if (flow.stage == AddStage.Pick) closeFlow() else updateAdd { it.copy(stage = AddStage.Pick) }
             is ConnectionFlow.ConnectAgent ->
-                if (flow.stage == ConnectStage.CHOOSE) closeFlow()
-                else _state.update { it.copy(flow = flow.copy(stage = ConnectStage.CHOOSE), flowError = null, keyWorks = null) }
+                when (flow.stage) {
+                    ConnectStage.CHOOSE -> closeFlow()
+                    ConnectStage.MINE, ConnectStage.SELF -> toStage(flow, if (_state.value.personalAgents) ConnectStage.WHOSE else ConnectStage.CHOOSE)
+                    ConnectStage.WHOSE, ConnectStage.ASTRID -> toStage(flow, ConnectStage.CHOOSE)
+                }
             null -> Unit
         }
     }
+
+    private fun toStage(flow: ConnectionFlow.ConnectAgent, stage: ConnectStage) =
+        _state.update { it.copy(flow = flow.copy(stage = stage), flowError = null, keyWorks = null) }
+
+    /** "I run it": whose, where the server has personal agents; else straight to the shared agent's steps. */
+    fun runItMyself() {
+        val flow = _state.value.flow as? ConnectionFlow.ConnectAgent ?: return
+        if (_state.value.personalAgents) toStage(flow, ConnectStage.WHOSE) else chooseOwnership(astrid = false)
+    }
+
+    /**
+     * "Just mine" (ADEV-1383): the person's own agent of this kind. One they already have is used,
+     * and if that cannot be read none is made, so a second visit never leaves them with two. Who
+     * runs the shared agent is a separate choice and stays as it is.
+     */
+    fun chooseJustMine() {
+        val flow = _state.value.flow as? ConnectionFlow.ConnectAgent ?: return
+        if (_state.value.flowBusy) return
+        work {
+            flowAction(reload = false) {
+                val mine = decode(ListSerializer(CustomAgent.serializer()), core.run(command("customAgents"))).firstOrNull { it.kind == flow.rowKey }
+                val made = if (mine != null) null
+                else decode(CustomAgentRegistration.serializer(), core.run(command("registerCustomAgent", "agentKind" to flow.rowKey)))
+                // The key is shown once, so it is kept even if the person has gone back meanwhile.
+                _state.update {
+                    it.copy(
+                        registration = made ?: it.registration, myAgent = mine?.name ?: made?.agent?.name,
+                        flow = if (it.flow == flow) flow.copy(stage = ConnectStage.MINE) else it.flow,
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissRegistration() = _state.update { it.copy(registration = null) }
 
     /** The open Add flow's list: its direction's entries that match the search, less "Something else". */
     fun listed(): List<CatalogEntry> = search(somethingElse = false)

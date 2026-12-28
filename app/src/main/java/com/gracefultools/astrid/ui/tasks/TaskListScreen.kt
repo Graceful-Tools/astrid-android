@@ -117,6 +117,7 @@ import com.gracefultools.astrid.ui.common.SelectionNoticeBanner
 import com.gracefultools.astrid.ui.common.TaskSelection
 import com.gracefultools.astrid.ui.common.TaskSelectionState
 import com.gracefultools.astrid.ui.common.assigneeCaption
+import com.gracefultools.astrid.ui.common.assigneeName
 import com.gracefultools.astrid.ui.common.selectionKeys
 import com.gracefultools.astrid.ui.theme.AstridShadows
 import com.gracefultools.astrid.ui.theme.AstridTheme
@@ -176,6 +177,8 @@ fun TaskListScreen(
     canAdd: Boolean = true,
     onPickPriority: (Int) -> Unit = {},
     onPickAssignee: (String?) -> Unit = {},
+    /** The quick-add picker opened: time to ask about the list's agents. */
+    onOpenQuickAdd: () -> Unit = {},
     /** "Connect to use" on an agent with no connection: Agents & Connections (ADEV-1205). */
     onConnectAgents: () -> Unit = {},
     selectedTaskId: String? = null,
@@ -237,7 +240,7 @@ fun TaskListScreen(
                 }
             }
             if (viewMode == ViewMode.LIST && canAdd) {
-                QuickAddBar(state.quickAdd, onAdd, onOpenTask, onPickPriority, onPickAssignee, onConnectAgents, state.newTaskListName)
+                QuickAddBar(state.quickAdd, onAdd, onOpenTask, onPickPriority, onPickAssignee, onOpenQuickAdd, onConnectAgents, state.newTaskListName)
             } else {
                 Spacer(Modifier.navigationBarsPadding())
             }
@@ -421,6 +424,7 @@ private fun QuickAddBar(
     onOpen: (String) -> Unit,
     onPickPriority: (Int) -> Unit,
     onPickAssignee: (String?) -> Unit,
+    onOpenPicker: () -> Unit,
     onConnectAgents: () -> Unit,
     /** A project view's target list (ADEV-787): "Add a task to {list}" instead of the plain words. */
     targetList: String? = null,
@@ -459,7 +463,7 @@ private fun QuickAddBar(
     ) {
         val pickLabel = stringResource(R.string.quick_add_picker_a11y)
         Box(
-            Modifier.size(TouchSize.leadingControl).clip(RoundedCornerShape(Radius.medium)).clickable { focus.clearFocus(); picker = true }
+            Modifier.size(TouchSize.leadingControl).clip(RoundedCornerShape(Radius.medium)).clickable { focus.clearFocus(); onOpenPicker(); picker = true }
                 .semantics { contentDescription = pickLabel },
         ) {
             val chosen = defaults.options.firstOrNull { it.userId != null && it.userId == defaults.assigneeId }
@@ -545,7 +549,7 @@ private fun QuickAddPicker(defaults: QuickAddDefaults, onPriority: (Int) -> Unit
 @Composable
 private fun AssigneeChoice(person: AssigneeOption, selected: Boolean, onConnectAgents: () -> Unit, onClick: () -> Unit) {
     val colors = AstridTheme.colors
-    val name = if (person.userId == null) stringResource(R.string.assignee_unassigned) else person.name ?: person.userId
+    val name = if (person.userId == null) stringResource(R.string.assignee_unassigned) else assigneeName(person) ?: person.userId
     val caption = assigneeCaption(person)
     val shape = RoundedCornerShape(Radius.medium)
     Row(
@@ -563,7 +567,7 @@ private fun AssigneeChoice(person: AssigneeOption, selected: Boolean, onConnectA
             Text(name, style = TextStyles.body, color = if (person.isAssignable) colors.textPrimary else colors.textMuted)
             if (caption != null) Text(caption, style = TextStyles.caption2, color = colors.textMuted)
         }
-        if (!person.isAssignable) ConnectToUse(onConnectAgents)
+        ConnectToUse(person, onConnectAgents)
         if (selected) Icon(Icons.Filled.Check, null, tint = colors.accentInk, modifier = Modifier.size(IconSize.lg))
     }
 }

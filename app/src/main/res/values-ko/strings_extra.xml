@@ -258,4 +258,12 @@
     <string name="notification_commented">댓글</string>
     <string name="notification_status_changed">상태 변경됨</string>
     <string name="notifications_unread">읽지 않음</string>
+    <string name="lists_your_agents">내 에이전트</string>
+    <string name="agents_connections_just_mine">나만의 에이전트</string>
+    <string name="agents_connections_just_mine_description">내 이름이 붙습니다. 목록에 공개하지 않는 한 나만 작업을 맡길 수 있습니다.</string>
+    <string name="agents_connections_shared">공유 %1$s</string>
+    <string name="agents_connections_shared_description">모두가 하나의 %1$s을(를) %2$s(으)로 사용합니다.</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">이 목록의 모든 사람</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">나만</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">작업을 맡길 수 있는 사람</string>
 </resources>

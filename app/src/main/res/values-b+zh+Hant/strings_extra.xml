@@ -258,4 +258,12 @@
     <string name="notification_commented">已留言</string>
     <string name="notification_status_changed">狀態已變更</string>
     <string name="notifications_unread">未讀</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">此清單中的所有人</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">僅自己</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">誰可以指派工作給它</string>
+    <string name="lists_your_agents">你的代理</string>
+    <string name="agents_connections_just_mine">僅屬於我</string>
+    <string name="agents_connections_just_mine_description">以你的名字命名。除非你向某個清單開放，否則只有你能指派工作給它。</string>
+    <string name="agents_connections_shared">共用的 %1$s</string>
+    <string name="agents_connections_shared_description">所有人共用一個 %1$s，身分為 %2$s。</string>
 </resources>

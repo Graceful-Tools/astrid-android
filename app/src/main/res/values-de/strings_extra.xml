@@ -260,4 +260,12 @@
     <string name="notification_commented">Hat kommentiert</string>
     <string name="notification_status_changed">Status geändert</string>
     <string name="notifications_unread">Ungelesen</string>
+    <string name="lists_your_agents">Deine Agenten</string>
+    <string name="agents_connections_just_mine">Nur meiner</string>
+    <string name="agents_connections_just_mine_description">Nach dir benannt. Nur du gibst ihm Arbeit, außer du gibst ihn für eine Liste frei.</string>
+    <string name="agents_connections_shared">Gemeinsamer %1$s</string>
+    <string name="agents_connections_shared_description">Ein %1$s für alle, als %2$s.</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">Alle in dieser Liste</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">Nur ich</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">Wer ihm Arbeit geben kann</string>
 </resources>

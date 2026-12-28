@@ -258,4 +258,12 @@
     <string name="notification_commented">已评论</string>
     <string name="notification_status_changed">状态已更改</string>
     <string name="notifications_unread">未读</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">此列表中的所有人</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">仅自己</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">谁可以给它分配工作</string>
+    <string name="lists_your_agents">你的智能体</string>
+    <string name="agents_connections_just_mine">仅属于我</string>
+    <string name="agents_connections_just_mine_description">以你的名字命名。除非你向某个列表开放，否则只有你能给它分配工作。</string>
+    <string name="agents_connections_shared">共享的 %1$s</string>
+    <string name="agents_connections_shared_description">所有人共用一个 %1$s，身份为 %2$s。</string>
 </resources>

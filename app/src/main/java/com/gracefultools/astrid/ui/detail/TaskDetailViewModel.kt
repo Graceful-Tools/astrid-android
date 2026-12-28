@@ -274,7 +274,19 @@ class TaskDetailViewModel(
         }.onSuccess { picks -> _state.update { it.copy(listPicks = picks) } }
     }
 
-    fun loadAssignees() = work {
+    /**
+     * The picker opens on what the core has, then asks the server about this task's agents: whose a
+     * personal agent is and who may give it work depend on the lists, and the core learns both from
+     * that answer (ADEV-1383). Best effort: offline, the first answer stands.
+     */
+    fun openAssignees() = work {
+        readAssignees()
+        runCatching { core.run(command("searchUsers", "query" to "", "taskId" to id, "includeAgents" to true)) }.onSuccess { readAssignees() }
+    }
+
+    fun loadAssignees() = work { readAssignees() }
+
+    private suspend fun readAssignees() {
         runCatching { CoreJson.decodeFromJsonElement(AssigneeOptions.serializer(), core.run(command("assigneeOptions", "taskId" to id))) }
             .onSuccess { options -> _state.update { it.copy(assignees = options) } }
     }

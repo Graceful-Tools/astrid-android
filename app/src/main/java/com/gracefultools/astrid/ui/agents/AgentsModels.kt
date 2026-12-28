@@ -72,7 +72,21 @@ data class CustomAgent(
     val status: String = "idle",
     val registeredAt: String = "",
     val lastActiveAt: String? = null,
+    /** `claude`, `codex`, … `custom`: which tool it is. */
+    val kind: String = "custom",
+    /** The lists it is on, each with who its owner lets give it work there (ADEV-1383). */
+    val lists: List<AgentList> = emptyList(),
 )
+
+@Serializable
+data class AgentList(val id: String = "", val name: String = "", val workFrom: String? = null)
+
+/** The core's `personalAgentWorkFrom`: "Who can give it work" and its rows, by label key. */
+@Serializable
+data class WorkFromSetting(val titleKey: String = "", val choices: List<WorkFromChoice> = emptyList())
+
+@Serializable
+data class WorkFromChoice(val value: String = "", val titleKey: String = "", val isSelected: Boolean = false)
 
 @Serializable
 data class RegisteredAgent(val id: String = "", val email: String = "", val name: String = "")

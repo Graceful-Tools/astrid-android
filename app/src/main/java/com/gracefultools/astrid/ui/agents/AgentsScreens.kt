@@ -759,7 +759,7 @@ private fun RegisterAgentSheet(vm: CustomAgentsViewModel, state: CustomAgentsSta
 }
 
 @Composable
-private fun CredentialsSheet(result: CustomAgentRegistration, onDone: () -> Unit) {
+internal fun CredentialsSheet(result: CustomAgentRegistration, onDone: () -> Unit) {
     HubSheet(
         stringResource(R.string.settings_openclaw_credentials_title), onDismiss = onDone,
         trailingAction = { AstridTextButton(onClick = onDone) { Text(stringResource(R.string.actions_done)) } },

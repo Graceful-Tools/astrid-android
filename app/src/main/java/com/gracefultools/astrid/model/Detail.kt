@@ -151,7 +151,31 @@ data class AssigneeOption(
     /** False for a list's agent with no connection: drawn, but not to be picked (ADEV-1205). */
     val isAssignable: Boolean = true,
     val image: String? = null,
+    /** The person's own record, as the server sent it. */
+    val user: AssigneeRecord? = null,
+) {
+    /** Set for a personal agent only: whose it is and who may give it work (ADEV-1383). */
+    val agent: PersonalAgentFacts? get() = user?.agent
+}
+
+@Serializable
+data class AssigneeRecord(val agent: PersonalAgentFacts? = null)
+
+/** What the server says about a personal agent on the lists it was asked about, by the core's rules (ADEV-1376). */
+@Serializable
+data class PersonalAgentFacts(
+    val kind: String = "",
+    val name: PersonalAgentName? = null,
+    val reason: PersonalAgentReason? = null,
 )
+
+/** The core's `personalAgentName`: the name its owner chose, or the pattern [key] over [owner] and [agent]. */
+@Serializable
+data class PersonalAgentName(val chosen: String? = null, val key: String? = null, val owner: String? = null, val agent: String? = null)
+
+/** Why it cannot be given work here: the pattern [key], over [owner] when there is one. */
+@Serializable
+data class PersonalAgentReason(val code: String = "", val key: String = "", val owner: String? = null)
 
 /** `assigneeOptions`: who the picker offers, in the core's order, first entry "nobody". */
 @Serializable

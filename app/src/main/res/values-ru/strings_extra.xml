@@ -264,4 +264,12 @@
     <string name="notification_commented">Комментарий</string>
     <string name="notification_status_changed">Статус изменён</string>
     <string name="notifications_unread">Не прочитано</string>
+    <string name="lists_your_agents">Ваши агенты</string>
+    <string name="agents_connections_just_mine">Только мой</string>
+    <string name="agents_connections_just_mine_description">Назван в вашу честь. Работу ему даёте только вы, если не откроете его для списка.</string>
+    <string name="agents_connections_shared">Общий %1$s</string>
+    <string name="agents_connections_shared_description">Один %1$s для всех, от имени %2$s.</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">Все участники этого списка</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">Только я</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">Кто может давать ему работу</string>
 </resources>

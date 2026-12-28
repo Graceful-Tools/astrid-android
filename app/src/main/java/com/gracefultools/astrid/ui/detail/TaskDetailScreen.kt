@@ -453,7 +453,7 @@ private fun WhoRow(detail: TaskDetail, state: TaskDetailState, vm: TaskDetailVie
     val colors = AstridTheme.colors
     var picking by remember { mutableStateOf(false) }
     IconRow(stringResource(R.string.tasks_assignee), Icons.Outlined.AccountCircle) {
-        ValueBox(Modifier.fillMaxWidth(), onClick = { vm.loadAssignees(); picking = true }) {
+        ValueBox(Modifier.fillMaxWidth(), onClick = { vm.openAssignees(); picking = true }) {
             val who = detail.assignee
             if (who != null && who.id.isNotEmpty()) {
                 Avatar(who.image, initialsOf(who.name, who.email), AvatarSize.xs)

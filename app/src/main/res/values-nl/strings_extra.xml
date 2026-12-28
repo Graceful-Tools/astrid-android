@@ -260,4 +260,12 @@
     <string name="notification_commented">Opmerking</string>
     <string name="notification_status_changed">Status gewijzigd</string>
     <string name="notifications_unread">Ongelezen</string>
+    <string name="lists_your_agents">Jouw agents</string>
+    <string name="agents_connections_just_mine">Alleen van mij</string>
+    <string name="agents_connections_just_mine_description">Naar jou genoemd. Alleen jij geeft hem werk, tenzij je hem voor een lijst openstelt.</string>
+    <string name="agents_connections_shared">Gedeelde %1$s</string>
+    <string name="agents_connections_shared_description">Eén %1$s voor iedereen, als %2$s.</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">Iedereen in deze lijst</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">Alleen ik</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">Wie het werk kan geven</string>
 </resources>

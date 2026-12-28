@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +49,7 @@ import com.gracefultools.astrid.R
 import com.gracefultools.astrid.model.Member
 import com.gracefultools.astrid.model.UserSummary
 import com.gracefultools.astrid.ui.common.Avatar
+import com.gracefultools.astrid.ui.common.CoreLabels
 import com.gracefultools.astrid.ui.common.initialsOf
 import com.gracefultools.astrid.ui.detail.PickRow
 import com.gracefultools.astrid.ui.detail.PickerSheet
@@ -72,6 +74,8 @@ internal fun ListMembersTab(state: ListSettingsState, vm: ListSettingsViewModel,
     var sharing by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
     LaunchedEffect(settings.canTransferOwnership) { if (settings.canTransferOwnership) vm.loadTransfer() }
+    // Again when the members change: a new role changes which of my agents I may add.
+    LaunchedEffect(settings.members) { vm.loadOwnAgents() }
     LaunchedEffect(settings.canManageList) { if (settings.canManageList && state.agentOptions == null) vm.loadAgentOptions() }
 
     FormColumn {
@@ -117,8 +121,11 @@ internal fun ListMembersTab(state: ListSettingsState, vm: ListSettingsViewModel,
             FormButtonRow(Icons.Outlined.IosShare, stringResource(R.string.lists_share_list), colors.accentInk) { sharing = true; vm.requestShareLink() }
         }
 
+        if (state.ownAgents.isNotEmpty()) YourAgentsSection(state.ownAgents, vm)
+
         // AI Agents — admins, when the account has agents (listAgentOptions).
-        val agents = state.agentOptions?.agents.orEmpty()
+        val own = state.ownAgents.map { it.agent.id }.toSet()
+        val agents = state.agentOptions?.agents.orEmpty().filterNot { it.id in own }
         if (settings.canManageList && agents.isNotEmpty()) {
             val github = state.agentOptions?.githubConnected == true
             FormSection(
@@ -186,6 +193,43 @@ internal fun ListMembersTab(state: ListSettingsState, vm: ListSettingsViewModel,
             stringResource(R.string.lists_leave_list), stringResource(R.string.lists_leave_confirm), stringResource(R.string.lists_leave_list),
             onConfirm = vm::leave, onDismiss = { confirmLeave = false },
         )
+    }
+}
+
+/**
+ * "Your agents" (ADEV-1383, web's list settings): the account's own agents, for anyone who can edit
+ * the list. Add or take one off, and choose who can give it work here.
+ */
+@Composable
+private fun YourAgentsSection(agents: List<OwnAgent>, vm: ListSettingsViewModel) {
+    val colors = AstridTheme.colors
+    val context = LocalContext.current
+    var choosing by remember { mutableStateOf<String?>(null) }
+    FormSection(stringResource(R.string.lists_your_agents)) {
+        agents.forEachIndexed { index, own ->
+            if (index > 0) FormDivider()
+            FormRow {
+                Avatar(own.agent.image ?: "/api/v1/agent-icon/${own.agent.kind}", initialsOf(own.agent.name), AvatarSize.md)
+                Text(own.agent.name, style = TextStyles.body, color = colors.textPrimary, modifier = Modifier.weight(1f))
+                if (own.onList) Pill(stringResource(R.string.actions_remove), colors.errorInk) { vm.removeOwnAgent(own.agent) }
+                else Pill(stringResource(R.string.actions_add), colors.accentInk) { vm.addOwnAgent(own.agent) }
+            }
+            own.workFrom?.let { setting ->
+                val chosen = setting.choices.firstOrNull { it.isSelected }
+                FormPickerRow(CoreLabels.resolve(context, setting.titleKey), chosen?.let { CoreLabels.resolve(context, it.titleKey) }.orEmpty()) { choosing = own.agent.id }
+            }
+        }
+    }
+    val open = agents.firstOrNull { it.agent.id == choosing }
+    open?.workFrom?.let { setting ->
+        PickerSheet(CoreLabels.resolve(context, setting.titleKey), { choosing = null }) {
+            setting.choices.forEach { choice ->
+                PickRow(CoreLabels.resolve(context, choice.titleKey), choice.isSelected) {
+                    choosing = null
+                    if (!choice.isSelected) vm.setWorkFrom(open.agent, choice.value)
+                }
+            }
+        }
     }
 }
 

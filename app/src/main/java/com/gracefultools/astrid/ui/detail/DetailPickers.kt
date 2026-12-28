@@ -75,6 +75,7 @@ import com.gracefultools.astrid.ui.common.AstridTextButton
 import com.gracefultools.astrid.ui.common.Avatar
 import com.gracefultools.astrid.ui.common.ConnectToUse
 import com.gracefultools.astrid.ui.common.assigneeCaption
+import com.gracefultools.astrid.ui.common.assigneeName
 import com.gracefultools.astrid.ui.common.coreLabel
 import com.gracefultools.astrid.ui.theme.AstridTheme
 import com.gracefultools.astrid.ui.theme.Radius
@@ -157,13 +158,13 @@ internal fun AssigneeSheet(state: TaskDetailState, vm: TaskDetailViewModel, onPi
             val selected = if (multiple) option.userId?.let { it in state.assignees.assigneeIds } ?: state.assignees.assigneeIds.isEmpty()
             else option.userId == state.assignees.assigneeId
             PickRow(
-                label = option.name ?: if (option.userId == null) stringResource(R.string.assignee_unassigned) else "",
+                label = assigneeName(option) ?: if (option.userId == null) stringResource(R.string.assignee_unassigned) else "",
                 selected = selected,
                 color = if (option.isAssignable) null else colors.textMuted,
                 subtitle = assigneeCaption(option),
                 // Where a tap toggles, someone already on the task can still be taken off it.
                 enabled = option.isAssignable || (multiple && selected),
-                trailing = if (option.isAssignable) null else ({ ConnectToUse(onConnectAgents) }),
+                trailing = if (option.isAssignable) null else ({ ConnectToUse(option, onConnectAgents) }),
                 leading = {
                     if (option.userId == null) {
                         Box(Modifier.size(AvatarSize.md).clip(CircleShape).background(colors.bgTertiary), contentAlignment = Alignment.Center) {

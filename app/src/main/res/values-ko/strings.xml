@@ -835,4 +835,12 @@
     <string name="core_filter_assigned_by_me" formatted="false">나</string>
     <string name="core_filter_lists" formatted="false">목록</string>
     <string name="core_reminder_toast_complete" formatted="false">완료</string>
+    <string name="core_agents_personal_cannot_edit_list" formatted="false">이 목록의 작업을 변경할 수 없습니다</string>
+    <string name="core_agents_personal_name" formatted="false">%1$s의 %2$s</string>
+    <string name="core_agents_personal_name_custom" formatted="false">%1$s의 에이전트</string>
+    <string name="core_agents_personal_name_custom_no_owner" formatted="false">개인 에이전트</string>
+    <string name="core_agents_personal_name_no_owner" formatted="false">개인 %1$s</string>
+    <string name="core_agents_personal_not_your_agent" formatted="false">내 에이전트만 추가할 수 있습니다</string>
+    <string name="core_agents_personal_only_owner" formatted="false">이 에이전트에게 작업을 맡길 수 있는 사람: %1$s</string>
+    <string name="core_agents_personal_only_owner_no_name" formatted="false">소유자만 이 에이전트에게 작업을 맡길 수 있습니다</string>
 </resources>
