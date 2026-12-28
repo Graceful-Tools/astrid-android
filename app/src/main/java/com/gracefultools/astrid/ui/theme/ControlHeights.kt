@@ -18,7 +18,7 @@ object ControlHeight {
     val sm = 32.dp
     /** A text button in a row: save a key, a connection's actions. */
     val md = 36.dp
-    /** A one-line field or dropdown: board quick add, detail pickers, the comment box, hub form. */
+    /** A one-line field or dropdown: board quick add, detail pickers, hub form. */
     val field = 40.dp
     /**
      * A full-width setting row (filters, agent and detail pickers). This is Android's 48 dp minimum touch

@@ -144,7 +144,6 @@ import com.gracefultools.astrid.ui.theme.shadow
 import com.gracefultools.astrid.ui.theme.TypeSize
 import kotlinx.coroutines.launch
 import com.gracefultools.astrid.ui.theme.IconSize
-import com.gracefultools.astrid.ui.theme.CircleSize
 import com.gracefultools.astrid.ui.theme.FrameSize
 import com.gracefultools.astrid.ui.theme.Gap
 
@@ -771,7 +770,7 @@ private fun SubtasksSection(detail: TaskDetail, vm: TaskDetailViewModel, onOpenT
 
 /**
  * iOS's RichTextInput in the detail: a floating card with a white bordered field ("Add a
- * comment..."), the paperclip menu (From Photos / From Documents / From Camera) whose files queue
+ * comment..."), as tall as the add-task field (ADEV-1361; no microphone, as on iOS, ADEV-1351), the paperclip menu (From Photos / From Documents / From Camera) whose files queue
  * as thumbnails with × until Send, and the paper plane — or, while there is nothing to send, the
  * timer. Typing @, # or ! opens the core's suggestions above the field. A reply shows who it answers.
  */
@@ -826,7 +825,7 @@ private fun CommentComposer(
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s8)) {
             Box(
                 Modifier.weight(1f).clip(RoundedCornerShape(Radius.medium)).background(colors.field)
-                    .border(BorderWidth.thin, colors.fieldBorder, RoundedCornerShape(Radius.medium)).heightIn(min = ControlHeight.field, max = MaxSize.commentBox).padding(horizontal = Spacing.s12, vertical = Gap.s9),
+                    .border(BorderWidth.thin, colors.fieldBorder, RoundedCornerShape(Radius.medium)).heightIn(min = TouchSize.hitTarget, max = MaxSize.commentBox).padding(horizontal = Spacing.s12, vertical = Gap.s10),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (text.text.isEmpty()) Text(stringResource(R.string.comments_add_placeholder), style = TextStyles.body, color = colors.inputPlaceholder)
@@ -959,7 +958,7 @@ private fun ComposerButton(icon: ImageVector, label: String, onClick: () -> Unit
 private fun ComposerButton(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit) {
     val colors = AstridTheme.colors
     Box(
-        Modifier.size(CircleSize.lg).clip(CircleShape).background(colors.field).border(BorderWidth.thin, colors.fieldBorder, CircleShape).clickable(onClick = onClick),
+        Modifier.size(TouchSize.hitTarget).clip(CircleShape).background(colors.field).border(BorderWidth.thin, colors.fieldBorder, CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, tint = tint, modifier = Modifier.size(IconSize.xl)) }
 }

@@ -23,7 +23,7 @@ object CircleSize {
     /** The repeat arrows drawn round someone else's or nobody's checkbox (AATD-84): the checkbox's
      *  art at 42 rather than 34, so the face or mark fits inside the loop. */
     val repeatFrame = 42.dp
-    /** Sidebar search and the comment composer's buttons (iOS ListSidebarView, PriorityButtonPicker). */
+    /** Sidebar search (iOS ListSidebarView). */
     val lg = 40.dp
     /** The close button on the full-screen timer. */
     val close = 56.dp
