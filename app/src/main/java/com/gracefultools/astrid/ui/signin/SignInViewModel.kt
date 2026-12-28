@@ -1,6 +1,7 @@
 package com.gracefultools.astrid.ui.signin
 
 import com.gracefultools.astrid.Brand
+import com.gracefultools.astrid.core.ChangeKind
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.command
@@ -133,6 +134,29 @@ class SignInViewModel(
         runCatching { core.run(command("cancelSignIn")) }
         _openBrowser.value = null
         _state.value = SignInState.SignedOut(null)
+    }
+
+    private var checkingSession = false
+
+    init {
+        work { core.changes.collect { if (it.kind == ChangeKind.SESSION_REFUSED) sessionRefused() } }
+    }
+
+    /**
+     * The core was refused where nobody asked (ADEV-1370, iOS `sessionRefusedInBackground`). Ask the
+     * server: a real refusal sends the person to sign in; an answer, or no network, changes nothing.
+     *
+     * Never `signOut` here: it erases the cache and what is waiting to be sent. The core keeps both
+     * for the same person signing back in, and clears them itself if somebody else does.
+     */
+    private fun sessionRefused() {
+        if (checkingSession || _state.value != SignInState.SignedIn) return
+        checkingSession = true
+        work {
+            val failure = runCatching { core.run(command("refreshSettings")) }.exceptionOrNull()
+            checkingSession = false
+            if ((failure as? CoreFailure)?.needsSignIn == true && _state.value == SignInState.SignedIn) signedOut()
+        }
     }
 
     /** After the core forgets everything (`signOut`), the app is back at the start. */
