@@ -259,7 +259,7 @@ private fun AgentSection(vm: AgentsViewModel, state: AgentsState, agent: HubAgen
                 if (vm.usesOAuth(agent)) CopilotConnection(vm, state) else KeyEditor(vm, state, agent.id)
             }
             "polling" -> {
-                Caption(stringResource(R.string.settings_agents_polling_description, agent.name))
+                Caption(stringResource(R.string.settings_agents_polling_description, agent.name, stringResource(R.string.board_status_ready)))
                 Caption2(stringResource(R.string.settings_agents_polling_guide_hint))
             }
             "webhook" -> {
@@ -269,7 +269,7 @@ private fun AgentSection(vm: AgentsViewModel, state: AgentsState, agent: HubAgen
                     leading = { Icon(Icons.Filled.Hub, null, tint = colors.accentInk, modifier = Modifier.size(IconSize.xl)) },
                 ) { onOpen(AgentRoutes.WEBHOOK) }
             }
-            else -> Caption(stringResource(R.string.settings_agents_off_description, app))
+            else -> Caption(stringResource(R.string.settings_agents_off_description))
         }
     }
 }

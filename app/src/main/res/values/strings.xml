@@ -533,12 +533,13 @@
     <string name="settings_agents_transport_polling">Native coding harness</string>
     <string name="settings_agents_transport_webhook">Webhook server</string>
     <string name="settings_agents_transport_sse">Custom Agent (SSE)</string>
-    <string name="settings_agents_api_description">%1$s runs this agent in the cloud, so it works without a computer running at home.</string>
-    <string name="settings_agents_polling_description">Your own %1$s setup does the work. Connect it once, assign this agent a task, and mark the task Ready.</string>
+    <string name="settings_agents_api_description">%1$s does the work in the cloud.</string>
+    <string name="board_status_ready">Ready</string>
+    <string name="settings_agents_polling_description">Your own %1$s app picks up tasks you mark %2$s.</string>
     <string name="settings_agents_polling_guide_hint">Connect, install, schedule and test recipes for every harness live in the guide; the workflow skill is generated to match.</string>
-    <string name="settings_agents_webhook_description">A server you host is pushed this agent\'s work the moment it appears — for machines with a permanent address.</string>
+    <string name="settings_agents_webhook_description">This agent receives work at a webhook server you host.</string>
     <string name="settings_agents_webhook_configure">Configure webhook server</string>
-    <string name="settings_agents_off_description">This agent is hidden from assignee pickers and %1$s never runs it. Saved settings and keys are kept.</string>
+    <string name="settings_agents_off_description">Removed from your lists and hidden when you assign tasks.</string>
     <string name="settings_agents_copilot_connected">Connected. Your Copilot subscription can run this agent.</string>
     <string name="settings_agents_copilot_disconnected">Authorize GitHub so your Copilot subscription can run this agent.</string>
     <string name="settings_agents_copilot_connect">Connect GitHub Copilot</string>

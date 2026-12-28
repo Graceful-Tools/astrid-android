@@ -242,4 +242,22 @@
     <string name="chat_computer_step_run">Crea las credenciales, ejecuta este comando en ese ordenador y pégalas cuando las pida.</string>
     <string name="chat_computer_step_test">Comprueba que tu ordenador está conectado.</string>
     <string name="chat_computer_waiting">Esperando a tu ordenador…</string>
+    <!-- iOS no longer has these words; Android still shows them. -->
+    <string name="tasks_add_task_to_list">Añadir una tarea a %1$s</string>
+    <string name="empty_state_my_tasks">¡Bienvenido a %1$s! Agrega tu primera tarea para comenzar.</string>
+    <string name="empty_state_default">¿Listo para capturar tus pensamientos? ¡Crea tu primera tarea para comenzar!</string>
+    <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
+    <string name="settings_agents_your_agents">Your agents</string>
+    <string name="settings_agents_transport">Transport</string>
+    <string name="settings_agents_transport_polling">Native coding harness</string>
+    <string name="settings_agents_transport_sse">Custom Agent (SSE)</string>
+    <string name="settings_agents_polling_guide_hint">Connect, install, schedule and test recipes for every harness live in the guide; the workflow skill is generated to match.</string>
+    <string name="notifications_empty">Nada nuevo.</string>
+    <string name="notifications_mark_all_read">Marcar todo como leído</string>
+    <string name="notification_assigned">Te la han asignado</string>
+    <string name="notification_mentioned">Te ha mencionado</string>
+    <string name="notification_replied">Te ha respondido</string>
+    <string name="notification_commented">Comentario</string>
+    <string name="notification_status_changed">Cambio de estado</string>
+    <string name="notifications_unread">No leída</string>
 </resources>
