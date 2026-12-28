@@ -27,8 +27,13 @@ object ChangeKind {
     const val STREAM = "stream"
     /** A project's goals and guardrails moved in the cache (ADEV-187); `id` is the project. */
     const val PROJECT_GOALS = "projectGoals"
+    /**
+     * A background pass or the live stream was refused (ADEV-1336). Not proof the session is over:
+     * ask the server, and only its answer sends anybody to sign in.
+     */
+    const val SESSION_REFUSED = "sessionRefused"
 
-    val ALL = setOf(TASK, LIST, COMMENTS, CHAT, AGENT_TYPING, CHAT_COMPUTER, SETTINGS, REMINDERS_DUE, NEEDS_SYNC, SYNCED, DELIVERED, NOTIFICATIONS, STREAM, PROJECT_GOALS)
+    val ALL = setOf(TASK, LIST, COMMENTS, CHAT, AGENT_TYPING, CHAT_COMPUTER, SETTINGS, REMINDERS_DUE, NEEDS_SYNC, SYNCED, DELIVERED, NOTIFICATIONS, STREAM, PROJECT_GOALS, SESSION_REFUSED)
 }
 
 private fun CoreChange.string(key: String) = (raw[key] as? JsonPrimitive)?.contentOrNull
