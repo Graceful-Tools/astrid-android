@@ -240,4 +240,22 @@
     <string name="chat_computer_step_run">建立憑證，然後在那台電腦上執行此指令，並在提示時貼上。</string>
     <string name="chat_computer_step_test">檢查你的電腦是否已連線。</string>
     <string name="chat_computer_waiting">正在等待你的電腦…</string>
+    <!-- iOS no longer has these words; Android still shows them. -->
+    <string name="tasks_add_task_to_list">新增任務到 %1$s</string>
+    <string name="empty_state_my_tasks">歡迎使用 %1$s！添加您的第一個任務開始吧。</string>
+    <string name="empty_state_default">準備好記錄您的想法了嗎？創建您的第一個任務開始吧！</string>
+    <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
+    <string name="settings_agents_your_agents">Your agents</string>
+    <string name="settings_agents_transport">Transport</string>
+    <string name="settings_agents_transport_polling">Native coding harness</string>
+    <string name="settings_agents_transport_sse">Custom Agent (SSE)</string>
+    <string name="settings_agents_polling_guide_hint">Connect, install, schedule and test recipes for every harness live in the guide; the workflow skill is generated to match.</string>
+    <string name="notifications_empty">沒有新內容。</string>
+    <string name="notifications_mark_all_read">全部標為已讀</string>
+    <string name="notification_assigned">指派給你</string>
+    <string name="notification_mentioned">提及了你</string>
+    <string name="notification_replied">回覆了你</string>
+    <string name="notification_commented">已留言</string>
+    <string name="notification_status_changed">狀態已變更</string>
+    <string name="notifications_unread">未讀</string>
 </resources>

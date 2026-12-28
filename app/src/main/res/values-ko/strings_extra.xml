@@ -240,4 +240,22 @@
     <string name="chat_computer_step_run">자격 증명을 만든 다음 그 컴퓨터에서 이 명령을 실행하고, 요청하면 붙여넣으세요.</string>
     <string name="chat_computer_step_test">컴퓨터가 연결되었는지 확인하세요.</string>
     <string name="chat_computer_waiting">내 컴퓨터를 기다리는 중…</string>
+    <!-- iOS no longer has these words; Android still shows them. -->
+    <string name="tasks_add_task_to_list">%1$s에 작업 추가</string>
+    <string name="empty_state_my_tasks">%1$s에 오신 것을 환영합니다! 첫 번째 작업을 추가하여 시작해 보세요.</string>
+    <string name="empty_state_default">생각을 기록할 준비가 되셨나요? 첫 번째 작업을 만들어 시작해 보세요!</string>
+    <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
+    <string name="settings_agents_your_agents">Your agents</string>
+    <string name="settings_agents_transport">Transport</string>
+    <string name="settings_agents_transport_polling">Native coding harness</string>
+    <string name="settings_agents_transport_sse">Custom Agent (SSE)</string>
+    <string name="settings_agents_polling_guide_hint">Connect, install, schedule and test recipes for every harness live in the guide; the workflow skill is generated to match.</string>
+    <string name="notifications_empty">새로운 항목이 없어요.</string>
+    <string name="notifications_mark_all_read">모두 읽음으로 표시</string>
+    <string name="notification_assigned">나에게 할당됨</string>
+    <string name="notification_mentioned">나를 언급했어요</string>
+    <string name="notification_replied">나에게 답글을 남겼어요</string>
+    <string name="notification_commented">댓글</string>
+    <string name="notification_status_changed">상태 변경됨</string>
+    <string name="notifications_unread">읽지 않음</string>
 </resources>

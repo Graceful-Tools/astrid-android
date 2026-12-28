@@ -19,7 +19,6 @@
     <string name="time_yesterday">Gestern</string>
     <string name="tasks_add_task">Aufgabe hinzufügen</string>
     <string name="tasks_add_task_placeholder">Aufgabe hinzufügen</string>
-    <string name="tasks_add_task_to_list">Aufgabe zu %1$s hinzufügen</string>
     <string name="tasks_delete">Löschen</string>
     <string name="tasks_complete">Abschließen</string>
     <string name="tasks_mark_as_done">Als erledigt markieren</string>
@@ -111,18 +110,16 @@
     <string name="stats_inspired_tagline">Andere motivieren!</string>
     <string name="stats_supported_tagline">Dem Team zum Sieg verhelfen!</string>
     <string name="agents_title">KI-Agenten</string>
-    <string name="agents_mode_off">Off</string>
+    <string name="agents_mode_off">Aus</string>
     <string name="connections_title">Connections</string>
     <string name="connections_revoke">Revoke</string>
     <string name="tasks_task_id_copy">Aufgaben-ID kopieren</string>
     <string name="common_back">Zurück</string>
     <string name="tasks_loading">Aufgaben werden geladen...</string>
-    <string name="empty_state_my_tasks">Willkommen bei %1$s! Füge deine erste Aufgabe hinzu, um loszulegen.</string>
-    <string name="empty_state_today">Nichts für heute geplant! Genieß die freie Zeit.</string>
+    <string name="empty_state_today">Nichts für heute geplant! Genieße die freie Zeit oder füge etwas Neues hinzu.</string>
     <string name="empty_state_public_list">Teile deine Ideen! Füge Aufgaben hinzu – jeder kann diese Liste sehen.</string>
-    <string name="empty_state_shared_list">Leg los mit der Zusammenarbeit! Füge eine Aufgabe hinzu.</string>
-    <string name="empty_state_list_with_name">Füllen wir \"%1$s\"! Füge deine erste Aufgabe hinzu.</string>
-    <string name="empty_state_default">Bereit, deine Gedanken festzuhalten? Erstelle deine erste Aufgabe!</string>
+    <string name="empty_state_shared_list">Beginne zusammenzuarbeiten! Füge eine Aufgabe hinzu, um diese geteilte Liste zu starten.</string>
+    <string name="empty_state_list_with_name">Lass uns \"%1$s\" füllen! Füge deine erste Aufgabe hinzu, um zu starten.</string>
     <string name="tasks_priority">Priorität</string>
     <string name="tasks_assignee">Wer</string>
     <string name="assignee_unassigned">Nicht zugewiesen</string>
@@ -216,12 +213,12 @@
     <string name="core_lists_high_priority">Hoch</string>
     <string name="core_lists_medium_priority">Mittel</string>
     <string name="core_lists_low_priority">Niedrig</string>
-    <string name="core_sort">Sortieren nach</string>
+    <string name="core_sort">Sortieren</string>
     <string name="core_sort_auto">Automatisch</string>
     <string name="core_sort_priority">Priorität</string>
-    <string name="core_sort_when">Fälligkeit</string>
-    <string name="core_sort_created">Hinzugefügt am</string>
-    <string name="core_sort_manual">Meine Reihenfolge</string>
+    <string name="core_sort_when">Fälligkeitsdatum</string>
+    <string name="core_sort_created">Erstellungsdatum</string>
+    <string name="core_sort_manual">Manuell</string>
     <string name="core_repeat_daily">Täglich</string>
     <string name="core_repeat_weekly">Wöchentlich</string>
     <string name="core_repeat_monthly">Monatlich</string>
@@ -234,7 +231,7 @@
     <string name="settings_sync_now">Jetzt synchronisieren</string>
     <string name="settings_features">Funktionen</string>
     <string name="settings_exploratory_features">Experimentelle Funktionen</string>
-    <string name="settings_agents_title">AI Agents</string>
+    <string name="settings_agents_title">KI-Agenten</string>
     <string name="settings_connections_title">Connections</string>
     <string name="settings_preferences">Einstellungen</string>
     <string name="settings_language">Sprache</string>
@@ -381,52 +378,47 @@
     <string name="notifications_disabled">Benachrichtigungen deaktiviert</string>
     <string name="notifications_disabled_message">Push-Benachrichtigungen sind deaktiviert.</string>
     <string name="notifications_open_settings">Einstellungen öffnen</string>
-    <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
-    <string name="settings_agents_your_agents">Your agents</string>
-    <string name="settings_agents_guide_link">Connect my coding agent guide</string>
-    <string name="settings_agents_download_skill">Download the workflow skill</string>
+    <string name="settings_agents_guide_link">Anleitung: Meinen Coding-Agenten verbinden</string>
+    <string name="settings_agents_download_skill">Workflow-Skill herunterladen</string>
     <string name="settings_agents_loading">Loading agent settings…</string>
     <string name="settings_agents_load_failed">Could not load agent settings: %1$s</string>
     <string name="settings_agents_save_failed">Could not save agent mode: %1$s</string>
-    <string name="settings_agents_needs_setup">Needs setup</string>
-    <string name="settings_agents_ownership_astrid">%1$s runs it</string>
-    <string name="settings_agents_ownership_user">I run it</string>
-    <string name="settings_agents_ownership_off">Off</string>
-    <string name="settings_agents_transport">Transport</string>
-    <string name="settings_agents_transport_polling">Native coding harness</string>
-    <string name="settings_agents_transport_webhook">Webhook server</string>
-    <string name="settings_agents_transport_sse">Custom Agent (SSE)</string>
-    <string name="settings_agents_api_description">%1$s runs this agent in the cloud, so it works without a computer running at home.</string>
-    <string name="settings_agents_polling_description">Your own %1$s setup does the work. Connect it once, assign this agent a task, and mark the task Ready.</string>
-    <string name="settings_agents_polling_guide_hint">Connect, install, schedule and test recipes for every harness live in the guide; the workflow skill is generated to match.</string>
-    <string name="settings_agents_webhook_description">A server you host receives this agent\'s work as soon as it appears. Webhook secrets are session-protected, so configure the server on the web.</string>
+    <string name="settings_agents_needs_setup">Einrichtung nötig</string>
+    <string name="settings_agents_ownership_astrid">%1$s führt ihn aus</string>
+    <string name="settings_agents_ownership_user">Ich führe ihn aus</string>
+    <string name="settings_agents_ownership_off">Aus</string>
+    <string name="settings_agents_transport_webhook">Webhook-Server</string>
+    <string name="settings_agents_api_description">%1$s erledigt die Arbeit in der Cloud.</string>
+    <string name="board_status_ready">Bereit</string>
+    <string name="settings_agents_polling_description">Deine eigene %1$s-App übernimmt Aufgaben, die du als %2$s markierst.</string>
+    <string name="settings_agents_webhook_description">Dieser Agent erhält Arbeit über einen Webhook-Server, den du betreibst.</string>
     <string name="settings_agents_webhook_configure">Configure webhook server</string>
-    <string name="settings_agents_off_description">This agent is hidden from assignee pickers and %1$s never runs it. Saved settings and keys are kept.</string>
+    <string name="settings_agents_off_description">Wird aus deinen Listen entfernt und beim Zuweisen ausgeblendet.</string>
     <string name="settings_agents_copilot_connected">Connected. Your Copilot subscription can run this agent.</string>
     <string name="settings_agents_copilot_disconnected">Authorize GitHub so your Copilot subscription can run this agent.</string>
     <string name="settings_agents_copilot_connect">Connect GitHub Copilot</string>
     <string name="settings_agents_copilot_disconnect">Disconnect GitHub Copilot</string>
     <string name="settings_agents_copilot_waiting">Waiting for GitHub to confirm…</string>
     <string name="settings_agents_manage_key">Manage provider API key</string>
-    <string name="settings_agents_key_replace_placeholder">Key saved — paste to replace</string>
+    <string name="settings_agents_key_replace_placeholder">Schlüssel gespeichert – zum Ersetzen einfügen</string>
     <string name="settings_agents_test_key">Test</string>
-    <string name="settings_agents_key_footer">Encrypted at rest, used only server-side.</string>
-    <string name="settings_agents_get_key">Get a key</string>
-    <string name="settings_agents_custom_title">Custom Agents</string>
-    <string name="settings_agents_custom_subtitle">Agents you operate over OAuth + REST + SSE</string>
+    <string name="settings_agents_key_footer">Verschlüsselt gespeichert, nur serverseitig verwendet.</string>
+    <string name="settings_agents_get_key">Schlüssel holen</string>
+    <string name="settings_agents_custom_title">Eigene Agenten</string>
+    <string name="settings_agents_custom_subtitle">Agenten, die du selbst erstellst und betreibst.</string>
     <string name="settings_connections_subtitle">Everything that can act as your account</string>
     <string name="settings_agents_model_title">%1$s\'s model</string>
-    <string name="settings_agents_model_description">Only models %1$s can run server-side are listed: providers with a key, and Custom Agents.</string>
+    <string name="settings_agents_model_description">Wähle das Modell, das %1$s für Meine Aufgaben und deine privaten Listen antreibt.</string>
     <string name="settings_agents_model_footer">Choose the model that powers %1$s for My Tasks and your private lists. Mention @%2$s in any chat or comment to get help.</string>
-    <string name="settings_agents_github_title">GitHub connection</string>
-    <string name="settings_agents_github_description">Only needed when %1$s runs it: server-run agents create branches and pull requests through this connection. A harness or webhook server you run uses its own GitHub access. Pick the repository per list in List Settings → Admin.</string>
+    <string name="settings_agents_github_title">GitHub-Verbindung</string>
+    <string name="settings_agents_github_description">Damit kann %1$s Branches und Pull Requests erstellen.</string>
     <string name="settings_agents_github_manage">Manage on the web</string>
     <string name="settings_agents_session_required">This change needs a signed-in web session. Open the web settings to do it there.</string>
     <string name="settings_agents_open_web">Open web settings</string>
-    <string name="settings_agents_copied">Copied</string>
-    <string name="settings_agents_webhook_url">Webhook URL</string>
+    <string name="settings_agents_copied">Kopiert</string>
+    <string name="settings_agents_webhook_url">Webhook-URL</string>
     <string name="settings_agents_webhook_url_hint">Your server\'s endpoint. Runs on the %1$s SDK (npx astrid-agent serve). It needs the client credentials below to call the API and the webhook secret to verify deliveries.</string>
-    <string name="settings_agents_webhook_enabled">Enabled</string>
+    <string name="settings_agents_webhook_enabled">Aktiviert</string>
     <string name="settings_agents_webhook_agents">Agents this webhook handles</string>
     <string name="settings_agents_webhook_agents_hint">Unselected agents fall back to polling.</string>
     <string name="settings_agents_webhook_no_agents">No agents selected. All work falls back to polling.</string>
@@ -437,10 +429,10 @@
     <string name="settings_agents_webhook_remove_confirm">Remove your webhook configuration? Your server will stop receiving work.</string>
     <string name="settings_agents_webhook_test">Test webhook</string>
     <string name="settings_agents_webhook_status">Status</string>
-    <string name="settings_agents_webhook_active">Active</string>
-    <string name="settings_agents_webhook_disabled">Disabled</string>
-    <string name="settings_agents_webhook_failures">%1$d failures</string>
-    <string name="settings_agents_webhook_no_failures">No failures</string>
+    <string name="settings_agents_webhook_active">Aktiv</string>
+    <string name="settings_agents_webhook_disabled">Deaktiviert</string>
+    <string name="settings_agents_webhook_failures">Fehler: %1$d</string>
+    <string name="settings_agents_webhook_no_failures">Keine Fehler</string>
     <string name="settings_agents_webhook_last_fired">Last fired %1$s</string>
     <string name="settings_agents_webhook_secret_title">Save your webhook secret</string>
     <string name="settings_agents_webhook_secret_warning">Shown once. Add it to your server\'s environment as ASTRID_WEBHOOK_SECRET.</string>
@@ -806,6 +798,14 @@
     <string name="decision_tap_row_hint">Tippe auf eine Option, um sie zu wählen.</string>
     <string name="decision_confirm_title">Deine Wahl posten?</string>
     <string name="decision_choose_option">%1$s wählen</string>
+    <string name="notifications_title">Benachrichtigungen</string>
+    <string name="notification_completed">Abgeschlossen</string>
+    <string name="list_settings_section_board_rows">Board-Zeilen</string>
+    <string name="list_settings_board_rows_footer">Die Listen, die das Board dieses Projekts als Zeilen zeigt. Deine Auswahl, auf jedem Gerät gleich.</string>
+    <string name="project_mode_board_add_list">Liste hinzufügen</string>
+    <string name="project_mode_board_remove_row">%1$s von diesem Board entfernen</string>
+    <string name="project_mode_board_no_candidates">Alle Listen sind bereits auf diesem Board.</string>
+    <string name="project_mode_board_save_failed">Die Listen dieses Boards konnten nicht gespeichert werden. Bitte versuche es erneut.</string>
     <string name="core_picker_no_due_date" formatted="false">Kein Fälligkeitsdatum</string>
     <string name="core_picker_today" formatted="false">Heute</string>
     <string name="core_picker_tomorrow" formatted="false">Morgen</string>
@@ -830,26 +830,9 @@
     <string name="core_filter_due_this_week" formatted="false">Diese Woche</string>
     <string name="core_filter_due_this_month" formatted="false">Dieser Monat</string>
     <string name="core_filter_due_none" formatted="false">Kein Fälligkeitsdatum</string>
-    <string name="core_filter_assignee_me" formatted="false">Mich</string>
-    <string name="core_filter_repeat" formatted="false">Wiederholung</string>
-    <string name="core_filter_assigned_by_me" formatted="false">Mir</string>
+    <string name="core_filter_assignee_me" formatted="false">Ich</string>
+    <string name="core_filter_repeat" formatted="false">Wiederholen</string>
+    <string name="core_filter_assigned_by_me" formatted="false">Ich</string>
     <string name="core_filter_lists" formatted="false">Listen</string>
     <string name="core_reminder_toast_complete" formatted="false">Erledigen</string>
-    <!-- The inbox (ADEV-794): astrid-windows' words. -->
-    <string name="notifications_title">Benachrichtigungen</string>
-    <string name="notifications_empty">Nichts Neues.</string>
-    <string name="notifications_mark_all_read">Alle als gelesen markieren</string>
-    <string name="notification_assigned">Ihnen zugewiesen</string>
-    <string name="notification_mentioned">Hat Sie erwähnt</string>
-    <string name="notification_replied">Hat Ihnen geantwortet</string>
-    <string name="notification_commented">Hat kommentiert</string>
-    <string name="notification_status_changed">Status geändert</string>
-    <string name="notification_completed">Erledigt</string>
-    <string name="notifications_unread">Ungelesen</string>
-    <string name="list_settings_section_board_rows">Board-Zeilen</string>
-    <string name="list_settings_board_rows_footer">Die Listen, die das Board dieses Projekts als Zeilen zeigt. Deine Auswahl, auf jedem Gerät gleich.</string>
-    <string name="project_mode_board_add_list">Liste hinzufügen</string>
-    <string name="project_mode_board_remove_row">%1$s von diesem Board entfernen</string>
-    <string name="project_mode_board_no_candidates">Alle Listen sind bereits auf diesem Board.</string>
-    <string name="project_mode_board_save_failed">Die Listen dieses Boards konnten nicht gespeichert werden. Bitte versuche es erneut.</string>
 </resources>
