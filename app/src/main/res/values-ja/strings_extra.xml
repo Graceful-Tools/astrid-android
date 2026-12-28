@@ -121,6 +121,37 @@
     <string name="core_reminder_2_hours_before" formatted="false">2時間前</string>
     <string name="core_reminder_day_before" formatted="false">1日前</string>
     <string name="core_reminder_week_before" formatted="false">1週間前</string>
+    <string name="core_lists_incomplete_completed_recently" formatted="false">やること + 最近完了</string>
+    <string name="core_lists_all" formatted="false">すべて</string>
+    <string name="core_tasks_completed" formatted="false">完了</string>
+    <string name="core_tasks_incomplete" formatted="false">やること</string>
+    <string name="core_lists_all_priorities" formatted="false">すべての優先度</string>
+    <string name="core_lists_overdue" formatted="false">期限切れ</string>
+    <string name="core_time_today" formatted="false">今日</string>
+    <string name="core_lists_this_week" formatted="false">今週</string>
+    <string name="core_lists_this_month" formatted="false">今月</string>
+    <string name="core_lists_no_date" formatted="false">日付なし</string>
+    <string name="core_lists_me" formatted="false">自分</string>
+    <string name="core_lists_not_me" formatted="false">自分以外（他のユーザー）</string>
+    <string name="core_assignee_unassigned" formatted="false">未割り当て</string>
+    <string name="core_lists_not_repeating" formatted="false">繰り返しなし</string>
+    <string name="core_lists_all_tasks" formatted="false">すべてのタスク</string>
+    <string name="core_lists_in_any_list" formatted="false">リストに含まれる</string>
+    <string name="core_lists_not_in_any_list" formatted="false">リストに含まれない</string>
+    <string name="core_lists_auto" formatted="false">自動</string>
+    <string name="core_lists_manual" formatted="false">手動</string>
+    <string name="core_lists_due_date" formatted="false">期限日</string>
+    <string name="core_tasks_priority" formatted="false">優先度</string>
+    <string name="core_lists_created_date" formatted="false">作成日</string>
+    <string name="core_lists_recently_completed" formatted="false">最近完了</string>
+    <string name="core_lists_sort_policy" formatted="false">ポリシー</string>
+    <string name="core_lists_list_membership" formatted="false">リストメンバーシップ</string>
+    <string name="core_lists_sort_by" formatted="false">並び替え</string>
+    <string name="core_lists_task_completion" formatted="false">タスク完了</string>
+    <string name="core_tasks_assignee" formatted="false">誰</string>
+    <string name="core_tasks_due_date" formatted="false">日付</string>
+    <string name="core_lists_assigned_by" formatted="false">割り当て者</string>
+    <string name="core_lists_repeating" formatted="false">繰り返し</string>
     <string name="core_filter_any" formatted="false">すべて</string>
     <string name="core_filter_button_active" formatted="false">フィルタ中</string>
     <string name="core_filter_completion" formatted="false">完了したタスク</string>

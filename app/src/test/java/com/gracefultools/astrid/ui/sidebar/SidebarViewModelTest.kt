@@ -77,4 +77,27 @@ class SidebarViewModelTest {
         assertEquals(kotlinx.serialization.json.JsonPrimitive("Garden"), core.last("createList")!!["name"])
         assertEquals("l-new", vm.state.value.selectedId)
     }
+
+    @Test
+    fun `ADEV-718 a new list stays open when the server gives it its real id`() = runTest {
+        val core = core()
+        val vm = SidebarViewModel(core, UnconfinedTestDispatcher())
+        core.answer("sidebar", """{"myTasks":{"id":"my-tasks","name":"My Tasks"},"lists":[{"id":"temp_1","name":"Garden"}]}""")
+        vm.select("temp_1")
+        vm.load()
+        assertEquals("temp_1", vm.state.value.selectedId)
+        core.answer("sidebar", """{"myTasks":{"id":"my-tasks","name":"My Tasks"},"lists":[{"id":"l-real","name":"Garden"}]}""")
+        core.answer("resolveIds", """{"temp_1":"l-real"}""")
+        core.emit("delivered")
+        assertEquals("l-real", vm.state.value.selectedId)
+    }
+
+    @Test
+    fun `ADEV-718 an open list that is really gone still falls back to My Tasks`() = runTest {
+        val core = core().apply { answer("resolveIds", "{}") }
+        val vm = SidebarViewModel(core, UnconfinedTestDispatcher())
+        vm.select("temp_gone")
+        vm.load()
+        assertEquals("my-tasks", vm.state.value.selectedId)
+    }
 }

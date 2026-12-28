@@ -92,4 +92,26 @@ class CoreLabelsTest {
             summary("""[{"key":"repeat.every_n_weeks","count":1},{"key":"repeat.on_weekdays","values":["tuesday","saturday"]},{"key":"repeat.from_due_date"}]"""),
         )
     }
+
+    /** Every key the core's filter panel names (astrid-core rows/filter_picks.rs). */
+    private val filterKeys = listOf(
+        "lists.incomplete_completed_recently", "lists.all", "tasks.completed", "tasks.incomplete", "lists.all_priorities", "lists.overdue",
+        "time.today", "lists.this_week", "lists.this_month", "lists.no_date", "lists.me", "lists.not_me", "assignee.unassigned",
+        "lists.not_repeating", "lists.all_tasks", "lists.in_any_list", "lists.not_in_any_list", "lists.auto", "lists.manual", "lists.due_date",
+        "tasks.priority", "lists.created_date", "lists.recently_completed", "lists.sort_policy", "lists.list_membership", "lists.sort_by",
+        "lists.task_completion", "tasks.assignee", "tasks.due_date", "lists.assigned_by", "lists.repeating",
+    )
+
+    @Test
+    fun `ADEV-718 every filter and sort choice has the shared words, not its key spelled out`() {
+        assertEquals("To-do + Done recently", CoreLabels.resolve(context, "lists.incomplete_completed_recently"))
+        val wordless = filterKeys.filter { context.resources.getIdentifier("core_" + it.replace('.', '_'), "string", context.packageName) == 0 }
+        assertEquals(emptyList<String>(), wordless)
+    }
+
+    @Test
+    @Config(application = android.app.Application::class, qualifiers = "de")
+    fun `ADEV-718 the filter choices are in the reader's language`() {
+        assertEquals("Zu erledigen + Kürzlich erledigt", CoreLabels.resolve(context, "lists.incomplete_completed_recently"))
+    }
 }

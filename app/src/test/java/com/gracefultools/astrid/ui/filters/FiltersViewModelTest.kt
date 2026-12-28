@@ -107,4 +107,21 @@ class FiltersViewModelTest {
         assertNull(core.last("returnToListDefaultView"))
         assertEquals(JsonPrimitive("all"), core.last("setFilter")!!["value"])
     }
+
+    @Test
+    fun `ADEV-718 the screen shows the default once the server has answered Clear All Filters`() = runTest {
+        // The core keeps the old view until the write's answer brings the default's values.
+        val core = FakeCore().apply {
+            answer("filterOptions", listOptions(canSet = false))
+            answer("list", """{"id":"l1","name":"Home","followsDefaultView":false}""")
+        }
+        val vm = FiltersViewModel(core, "l1", UnconfinedTestDispatcher())
+        vm.clearAll()
+        core.answer("filterOptions", """{"listId":"l1","isFiltered":true,"followsDefaultView":true,"groups":[
+            {"field":"filterDueDate","titleKey":"filter.due","picks":[
+                {"field":"filterDueDate","value":"overdue","titleKey":"filter.due.overdue","isSelected":true}]}]}""")
+        core.emit("delivered")
+        assertEquals("overdue", vm.state.value.groups.single().picks.single { it.isSelected }.value)
+        assertTrue(vm.state.value.followsDefaultView)
+    }
 }

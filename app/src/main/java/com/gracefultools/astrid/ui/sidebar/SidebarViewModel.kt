@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.contentOrNull
 
 data class SidebarState(
     val myTasks: ListSummary? = null,
@@ -101,8 +102,9 @@ class SidebarViewModel(
             val mine = sections.myTasks
             val favorites = sections.favorites
             val others = sections.lists
+            val everything = listOfNotNull(mine) + favorites + others
+            followNewId(everything)
             _state.update { old ->
-                val everything = listOfNotNull(mine) + favorites + others
                 SidebarState(
                     myTasks = mine, favorites = favorites, lists = others,
                     selectedId = old.selectedId?.takeIf { id -> everything.any { it.id == id } || old.featured?.id == id }
@@ -122,6 +124,15 @@ class SidebarViewModel(
         } catch (failure: CoreFailure) {
             _state.update { it.copy(error = if (failure.isStillPending) null else failure.message) }
         }
+    }
+
+    /** A list made here is opened by its temporary id; once the server names it, stay on it (ADEV-718). */
+    private suspend fun followNewId(lists: List<ListSummary>) {
+        val open = _state.value.selectedId?.takeIf { id -> id.startsWith("temp") && lists.none { it.id == id } } ?: return
+        val real = runCatching {
+            ((core.run(command("resolveIds", "ids" to listOf(open))) as? kotlinx.serialization.json.JsonObject)?.get(open) as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+        }.getOrNull() ?: return
+        _state.update { if (it.selectedId == open) it.copy(selectedId = real) else it }
     }
 
     /** The reader and list pictures: best effort, each on its own, after the lists draw. */

@@ -121,6 +121,37 @@
     <string name="core_reminder_2_hours_before" formatted="false">За 2 часа</string>
     <string name="core_reminder_day_before" formatted="false">За день</string>
     <string name="core_reminder_week_before" formatted="false">За неделю</string>
+    <string name="core_lists_incomplete_completed_recently" formatted="false">К выполнению + Недавно сделанные</string>
+    <string name="core_lists_all" formatted="false">Все</string>
+    <string name="core_tasks_completed" formatted="false">Сделано</string>
+    <string name="core_tasks_incomplete" formatted="false">К выполнению</string>
+    <string name="core_lists_all_priorities" formatted="false">Все приоритеты</string>
+    <string name="core_lists_overdue" formatted="false">Просроченные</string>
+    <string name="core_time_today" formatted="false">Сегодня</string>
+    <string name="core_lists_this_week" formatted="false">На этой неделе</string>
+    <string name="core_lists_this_month" formatted="false">В этом месяце</string>
+    <string name="core_lists_no_date" formatted="false">Без даты</string>
+    <string name="core_lists_me" formatted="false">Я</string>
+    <string name="core_lists_not_me" formatted="false">Не я (Другие)</string>
+    <string name="core_assignee_unassigned" formatted="false">Не назначено</string>
+    <string name="core_lists_not_repeating" formatted="false">Не повторяющаяся</string>
+    <string name="core_lists_all_tasks" formatted="false">Все задачи</string>
+    <string name="core_lists_in_any_list" formatted="false">В любом списке</string>
+    <string name="core_lists_not_in_any_list" formatted="false">Не в списке</string>
+    <string name="core_lists_auto" formatted="false">Автоматически</string>
+    <string name="core_lists_manual" formatted="false">Вручную</string>
+    <string name="core_lists_due_date" formatted="false">Срок выполнения</string>
+    <string name="core_tasks_priority" formatted="false">Приоритет</string>
+    <string name="core_lists_created_date" formatted="false">Дата создания</string>
+    <string name="core_lists_recently_completed" formatted="false">Недавно завершённые</string>
+    <string name="core_lists_sort_policy" formatted="false">Политика</string>
+    <string name="core_lists_list_membership" formatted="false">Членство в списке</string>
+    <string name="core_lists_sort_by" formatted="false">Сортировать по</string>
+    <string name="core_lists_task_completion" formatted="false">Завершение задачи</string>
+    <string name="core_tasks_assignee" formatted="false">Кто</string>
+    <string name="core_tasks_due_date" formatted="false">Дата</string>
+    <string name="core_lists_assigned_by" formatted="false">Назначено</string>
+    <string name="core_lists_repeating" formatted="false">Повторяющаяся</string>
     <string name="core_filter_any" formatted="false">Любые</string>
     <string name="core_filter_button_active" formatted="false">Отфильтровано</string>
     <string name="core_filter_completion" formatted="false">Выполненные задачи</string>

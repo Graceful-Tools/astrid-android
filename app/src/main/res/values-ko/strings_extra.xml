@@ -121,6 +121,37 @@
     <string name="core_reminder_2_hours_before" formatted="false">2시간 전</string>
     <string name="core_reminder_day_before" formatted="false">1일 전</string>
     <string name="core_reminder_week_before" formatted="false">1주 전</string>
+    <string name="core_lists_incomplete_completed_recently" formatted="false">할 일 + 최근 완료</string>
+    <string name="core_lists_all" formatted="false">모두</string>
+    <string name="core_tasks_completed" formatted="false">완료</string>
+    <string name="core_tasks_incomplete" formatted="false">할 일</string>
+    <string name="core_lists_all_priorities" formatted="false">모든 우선순위</string>
+    <string name="core_lists_overdue" formatted="false">기한 초과</string>
+    <string name="core_time_today" formatted="false">오늘</string>
+    <string name="core_lists_this_week" formatted="false">이번 주</string>
+    <string name="core_lists_this_month" formatted="false">이번 달</string>
+    <string name="core_lists_no_date" formatted="false">날짜 없음</string>
+    <string name="core_lists_me" formatted="false">나</string>
+    <string name="core_lists_not_me" formatted="false">나 외 (다른 사람)</string>
+    <string name="core_assignee_unassigned" formatted="false">미할당</string>
+    <string name="core_lists_not_repeating" formatted="false">반복 안 함</string>
+    <string name="core_lists_all_tasks" formatted="false">모든 작업</string>
+    <string name="core_lists_in_any_list" formatted="false">목록에 포함</string>
+    <string name="core_lists_not_in_any_list" formatted="false">목록에 없음</string>
+    <string name="core_lists_auto" formatted="false">자동</string>
+    <string name="core_lists_manual" formatted="false">수동</string>
+    <string name="core_lists_due_date" formatted="false">마감일</string>
+    <string name="core_tasks_priority" formatted="false">우선순위</string>
+    <string name="core_lists_created_date" formatted="false">생성일</string>
+    <string name="core_lists_recently_completed" formatted="false">최근 완료</string>
+    <string name="core_lists_sort_policy" formatted="false">정책</string>
+    <string name="core_lists_list_membership" formatted="false">목록 멤버십</string>
+    <string name="core_lists_sort_by" formatted="false">정렬 기준</string>
+    <string name="core_lists_task_completion" formatted="false">작업 완료</string>
+    <string name="core_tasks_assignee" formatted="false">누구</string>
+    <string name="core_tasks_due_date" formatted="false">날짜</string>
+    <string name="core_lists_assigned_by" formatted="false">할당자</string>
+    <string name="core_lists_repeating" formatted="false">반복</string>
     <string name="core_filter_any" formatted="false">전체</string>
     <string name="core_filter_button_active" formatted="false">필터 적용됨</string>
     <string name="core_filter_completion" formatted="false">완료된 작업</string>
