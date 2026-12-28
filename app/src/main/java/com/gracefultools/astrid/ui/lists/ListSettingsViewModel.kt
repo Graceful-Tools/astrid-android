@@ -1,5 +1,9 @@
 package com.gracefultools.astrid.ui.lists
 
+import kotlinx.serialization.json.booleanOrNull
+import com.gracefultools.astrid.ui.agents.WorkFromSetting
+import com.gracefultools.astrid.ui.agents.CustomAgent
+import com.gracefultools.astrid.core.CoreRules
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.CoreJson
@@ -28,6 +32,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+/** One of the account's own agents, against this list. [workFrom] only while it is on it. */
+data class OwnAgent(val agent: CustomAgent, val onList: Boolean, val workFrom: WorkFromSetting?)
+
 /** A board operation that failed, and why — the screen words it. */
 data class BoardFailure(val creating: Boolean, val message: String)
 
@@ -47,6 +54,8 @@ data class ListSettingsState(
     val imageSource: String? = null,
     val imageUploading: Boolean = false,
     val agentOptions: ListAgentOptions? = null,
+    /** The account's own agents that are on this list or may be put on it (ADEV-1383). */
+    val ownAgents: List<OwnAgent> = emptyList(),
     val transfer: TransferAvailability? = null,
     val transferring: Boolean = false,
     val boardBusy: Boolean = false,
@@ -411,6 +420,51 @@ class ListSettingsViewModel(
     }
 
     // ---- Members: AI agents ----
+
+    /**
+     * The account's own agents (ADEV-1383). Whether one may be added is the core's `mayAddAgent`:
+     * anybody who can edit the list may add their own, an admin or not. One already here stays
+     * shown, to be taken off. Best effort: a server without personal agents answers none.
+     */
+    fun loadOwnAgents() = work { readOwnAgents() }
+
+    private suspend fun readOwnAgents() {
+        val mine = runCatching {
+            CoreJson.decodeFromJsonElement(ListSerializer(CustomAgent.serializer()), core.run(command("customAgents")))
+        }.getOrNull() ?: return
+        val settings = _state.value.settings ?: return
+        val shown = runCatching {
+            mine.mapNotNull { agent ->
+                val here = agent.lists.firstOrNull { it.id == listId }
+                val onList = here != null || _state.value.isMember(agent.id)
+                if (!onList && !mayAdd(agent, settings)) return@mapNotNull null
+                val setting = if (!onList) null
+                else CoreJson.decodeFromJsonElement(WorkFromSetting.serializer(), CoreRules.ask(command("personalAgentWorkFrom", "chosen" to here?.workFrom)))
+                OwnAgent(agent, onList, setting)
+            }
+        }.getOrDefault(emptyList())
+        _state.update { it.copy(ownAgents = shown) }
+    }
+
+    private fun mayAdd(agent: CustomAgent, settings: ListSettings): Boolean {
+        val me = settings.currentUserId ?: return false
+        val list = mapOf(
+            "ownerId" to settings.ownerId.orEmpty(), "privacy" to (settings.privacy ?: "PRIVATE"),
+            "listMembers" to settings.members.filter { it.who != null && !it.isPending && !it.isInvitation }.map { mapOf("userId" to it.who, "role" to it.role) },
+        )
+        // `customAgents` answers the account's own, so the owner is whoever asked.
+        val answer = CoreRules.ask(command("mayAddAgent", "agent" to mapOf("id" to agent.id, "ownerId" to me), "list" to list, "actorId" to me))
+        return ((answer as? JsonObject)?.get("allowed") as? JsonPrimitive)?.booleanOrNull == true
+    }
+
+    fun addOwnAgent(agent: CustomAgent) = act { core.run(command("inviteToList", "listId" to listId, "email" to agent.email, "role" to "member")); readOwnAgents() }
+    fun removeOwnAgent(agent: CustomAgent) = act { core.run(command("removeMember", "listId" to listId, "userId" to agent.id)); readOwnAgents() }
+
+    /** "Who can give it work", for this list alone: `onlyMe` or `everyoneOnList`. */
+    fun setWorkFrom(agent: CustomAgent, workFrom: String) = act {
+        core.run(command("updateCustomAgent", "agentId" to agent.id, "workFrom" to mapOf(listId to workFrom)))
+        readOwnAgents()
+    }
 
     fun addAgent(email: String) = invite(email, "member")
     fun removeAgent(userId: String) = remove(userId)

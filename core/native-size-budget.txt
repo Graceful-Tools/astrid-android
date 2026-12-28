@@ -23,4 +23,6 @@
 # 2026-12-26, raised 11.81 -> 11.83 MB (ADEV-1287): the pin moved a1ec801 -> 287c8bc, for the state of
 # a message the person's own computer answers (ADEV-1286) and a question about an undelivered message
 # waiting for its delivery (ADEV-1303). Measured 11.82 MB; the old pin measured 11.80 MB.
-arm64-v8a=11830000
+# 2026-12-28, raised 11.83 -> 11.98 MB (ADEV-1383): the pin moved 852207a -> 9990e38, for the personal
+# agent rules (ADEV-1376) and the commands that carry them (ADEV-1382). Measured 11,965,416 bytes.
+arm64-v8a=11980000

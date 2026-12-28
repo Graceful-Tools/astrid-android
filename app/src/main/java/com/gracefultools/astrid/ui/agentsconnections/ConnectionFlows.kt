@@ -31,9 +31,11 @@ import com.gracefultools.astrid.Brand
 import com.gracefultools.astrid.R
 import com.gracefultools.astrid.ui.agents.ActionRow
 import com.gracefultools.astrid.ui.agents.AgentRoutes
+import com.gracefultools.astrid.ui.agents.BrandIcon
 import com.gracefultools.astrid.ui.agents.Caption
 import com.gracefultools.astrid.ui.agents.Caption2
 import com.gracefultools.astrid.ui.agents.CopyableCodeBlock
+import com.gracefultools.astrid.ui.agents.CredentialsSheet
 import com.gracefultools.astrid.ui.agents.FormDivider
 import com.gracefultools.astrid.ui.agents.FormSection
 import com.gracefultools.astrid.ui.agents.FormTextField
@@ -42,8 +44,10 @@ import com.gracefultools.astrid.ui.agents.InlineButton
 import com.gracefultools.astrid.ui.agents.NavRow
 import com.gracefultools.astrid.ui.agents.ProblemLabel
 import com.gracefultools.astrid.ui.agents.TransportCredentialsSheet
+import com.gracefultools.astrid.ui.agents.agentIcon
 import com.gracefultools.astrid.ui.agents.openInCustomTab
 import com.gracefultools.astrid.ui.theme.AstridTheme
+import com.gracefultools.astrid.ui.theme.AvatarSize
 import com.gracefultools.astrid.ui.theme.IconSize
 import com.gracefultools.astrid.ui.theme.Spacing
 import com.gracefultools.astrid.ui.theme.TextStyles
@@ -53,7 +57,8 @@ import com.gracefultools.astrid.ui.theme.TextStyles
  * connection catalog as web's `components/Settings/ConnectionFlows.tsx` draws them. Web opens a
  * dialog; here each flow is a page of its own, as the rest of Settings is (docs/PARITY.md).
  *
- *   Connect an agent: "I run it" or "Astrid runs it", then that tool's steps or the provider key.
+ *   Connect an agent: "I run it" or "Astrid runs it"; "I run it" asks whether it is just mine or the
+ *                     shared agent (ADEV-1383); then that tool's steps or the provider key.
  *   Add:              a searchable list of names plus "Something else"; then, only when the tool
  *                     can be more than one thing, "works as me or as an agent"; then the steps.
  */
@@ -65,6 +70,7 @@ internal fun ConnectionFlowPage(vm: AgentsConnectionsViewModel, state: AgentsCon
         null -> Unit
     }
     state.minted?.let { TransportCredentialsSheet(it, onDone = vm::dismissMinted) }
+    state.registration?.let { CredentialsSheet(it, onDone = vm::dismissRegistration) }
 }
 
 @Composable
@@ -72,12 +78,15 @@ private fun ConnectAgentPage(vm: AgentsConnectionsViewModel, state: AgentsConnec
     val app = stringResource(R.string.app_name)
     val row = state.agents.firstOrNull { it.key == flow.rowKey } ?: return
     HubPage(stringResource(R.string.agents_connections_connect_agent_title, row.label), onBack = vm::back) {
-        Caption(stringResource(R.string.agents_connections_connect_agent_description, row.label, row.mailbox), modifier = Modifier.fillMaxWidth())
+        // The shared agent's address, which a personal agent does not have.
+        if (flow.stage != ConnectStage.WHOSE && flow.stage != ConnectStage.MINE) {
+            Caption(stringResource(R.string.agents_connections_connect_agent_description, row.label, row.mailbox), modifier = Modifier.fillMaxWidth())
+        }
         state.flowError?.let { FormSection { ProblemLabel(it) } }
         when (flow.stage) {
             ConnectStage.CHOOSE -> FormSection(Modifier.testTag("ac-connect-choose")) {
                 ChoiceRow(Icons.Filled.Terminal, stringResource(R.string.settings_agents_ownership_user), stringResource(R.string.agents_connections_self_description, row.label, app)) {
-                    vm.chooseOwnership(astrid = false)
+                    vm.runItMyself()
                 }
                 if (row.astridCanRun) {
                     FormDivider()
@@ -86,10 +95,26 @@ private fun ConnectAgentPage(vm: AgentsConnectionsViewModel, state: AgentsConnec
                     }
                 }
             }
-            ConnectStage.SELF -> {
+            ConnectStage.WHOSE -> FormSection(Modifier.testTag("ac-connect-whose")) {
+                ChoiceRow(Icons.Filled.Person, stringResource(R.string.agents_connections_just_mine), stringResource(R.string.agents_connections_just_mine_description), vm::chooseJustMine)
+                FormDivider()
+                ChoiceRow(Icons.Filled.SmartToy, stringResource(R.string.agents_connections_shared, row.label), stringResource(R.string.agents_connections_shared_description, row.label, row.mailbox)) {
+                    vm.chooseOwnership(astrid = false)
+                }
+            }
+            ConnectStage.MINE, ConnectStage.SELF -> {
+                val mine = flow.stage == ConnectStage.MINE
+                state.myAgent?.takeIf { mine }?.let { name ->
+                    FormSection {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
+                            BrandIcon(agentIcon(row.key), size = AvatarSize.md)
+                            Text(name, style = TextStyles.headline, color = AstridTheme.colors.textPrimary)
+                        }
+                    }
+                }
                 val entry = vm.connectEntry(row.key)
                 if (entry == null) FormSection { Caption(stringResource(R.string.agents_connections_no_steps, row.label)) }
-                else EntrySteps(vm, state, entry, mailbox = row.mailbox.substringBefore('@'), onOpen = onOpen)
+                else EntrySteps(vm, state, entry, mailbox = row.mailbox.substringBefore('@').takeUnless { mine }, onOpen = onOpen)
                 DoneSection(vm)
             }
             ConnectStage.ASTRID -> {

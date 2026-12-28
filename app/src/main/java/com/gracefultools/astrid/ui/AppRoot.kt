@@ -382,6 +382,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     onDismissError = tasks::dismissError,
                     onPickPriority = tasks::choosePriority,
                     onPickAssignee = tasks::chooseAssignee,
+                    onOpenQuickAdd = tasks::openQuickAdd,
                     onConnectAgents = { nav.navigate(com.gracefultools.astrid.ui.agentsconnections.ROUTE_AGENTS_CONNECTIONS) },
                     onDrop = { id, zone, target, at -> tasks.drop(id, zone, target, at) },
                     selectedTaskId = paneTaskId,

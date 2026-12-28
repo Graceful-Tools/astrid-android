@@ -131,8 +131,21 @@ class TaskListViewModel(
     private var chosenPriority: Int? = null
     private var chosenAssignee: String? = null
 
+    /**
+     * The quick-add picker opened: ask the server about the agents this list may use, as the task
+     * details' picker does for its task, then read the options again (ADEV-1383).
+     */
+    fun openQuickAdd() = work {
+        val listId = _state.value.listId
+        val lists = listOfNotNull(listId?.takeUnless { it.startsWith("virtual:") })
+        runCatching { core.run(command("searchUsers", "query" to "", "listIds" to lists, "includeAgents" to true)) }
+            .onSuccess { if (_state.value.listId == listId) readQuickAdd() }
+    }
+
     /** The quick-add control's face and options, from the core: the list's defaults under what was chosen. */
-    fun loadQuickAdd() = work {
+    fun loadQuickAdd() = work { readQuickAdd() }
+
+    private suspend fun readQuickAdd() {
         val listId = _state.value.listId
         val answer = runCatching {
             CoreJson.decodeFromJsonElement(
@@ -148,7 +161,7 @@ class TaskListViewModel(
                     ),
                 ),
             )
-        }.getOrNull() ?: return@work
+        }.getOrNull() ?: return
         _state.update { it.copy(quickAdd = answer) }
     }
 

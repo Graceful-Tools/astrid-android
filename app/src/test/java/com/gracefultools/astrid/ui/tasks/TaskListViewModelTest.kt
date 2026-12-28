@@ -329,4 +329,24 @@ class TaskListViewModelTest {
         assertEquals(kotlinx.serialization.json.JsonPrimitive("t9"), core.last("completeTask")!!["taskId"])
         assertEquals(kotlinx.serialization.json.JsonPrimitive(true), core.last("completeTask")!!["completed"])
     }
+
+    @Test
+    fun `ADEV-1383 opening the quick-add picker asks about this list's agents, then reads the options again`() = runTest {
+        val core = FakeCore().apply {
+            answer("rowsForList", rows)
+            answer("quickAddDefaults", """{"assigneeId":"u-me","priority":0}""")
+        }
+        val vm = vm(core)
+        vm.open("l1")
+        core.sent.clear()
+        vm.openQuickAdd()
+        val asked = core.last("searchUsers")!!
+        assertEquals(JsonPrimitive(true), asked["includeAgents"])
+        assertEquals("""["l1"]""", asked["listIds"].toString())
+        assertEquals(listOf("searchUsers", "quickAddDefaults"), core.kinds())
+        // My Tasks is no list the server knows: it is asked for the agents of no list in particular.
+        vm.open("virtual:my-tasks", isVirtual = true)
+        vm.openQuickAdd()
+        assertEquals("[]", core.last("searchUsers")!!["listIds"].toString())
+    }
 }

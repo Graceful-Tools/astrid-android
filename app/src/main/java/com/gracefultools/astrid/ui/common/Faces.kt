@@ -1,5 +1,6 @@
 package com.gracefultools.astrid.ui.common
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.gracefultools.astrid.R
+import com.gracefultools.astrid.ui.agents.agentIcon
 import com.gracefultools.astrid.ui.theme.AstridColors
 import com.gracefultools.astrid.ui.theme.AstridTheme
 import com.gracefultools.astrid.ui.theme.BorderWidth
@@ -53,13 +55,19 @@ fun Avatar(
     grayscale: Boolean = false,
 ) {
     val colors = AstridTheme.colors
+    val mark = agentMark(image)
     var failed by remember(image) { mutableStateOf(false) }
     Box(
-        modifier.size(size).clip(shape).background(if (grayscale) colors.bgTertiary else colors.accent)
+        modifier.size(size).clip(shape).background(if (grayscale || mark != null) colors.bgTertiary else colors.accent)
             .then(if (border != null) Modifier.border(borderWidth, border, shape) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        if (image.isNullOrBlank() || failed) {
+        if (mark != null) {
+            Image(
+                painterResource(mark), null, Modifier.size(size).clip(shape), contentScale = ContentScale.Fit,
+                colorFilter = if (grayscale) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
+            )
+        } else if (image.isNullOrBlank() || failed) {
             Text(initials.ifBlank { "?" }, color = if (grayscale) colors.textMuted else colors.accentText, fontSize = (size.value * 0.41f).sp, fontWeight = FontWeight.SemiBold)
         } else {
             AsyncImage(
@@ -71,6 +79,19 @@ fun Avatar(
         }
     }
 }
+
+/**
+ * An agent's icon address (`/api/v1/agent-icon/claude`, `/images/ai-agents/openclaw.svg`) as the
+ * app's own copy of that mark, or null for anything else. The server serves these as SVG, which the
+ * image loader has no decoder for, so an agent fell back to its initials (ADEV-1383).
+ */
+@DrawableRes
+internal fun agentMark(image: String?): Int? {
+    val slug = image?.let { AGENT_ICON_ADDRESS.find(it) }?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() } ?: return null
+    return agentIcon(slug)
+}
+
+private val AGENT_ICON_ADDRESS = Regex("""/api/v1/agent-icon/([a-z]+)$|/images/ai-agents/([a-z]+)\.svg$""")
 
 /** A row's rounded-8 square face. */
 val RowFaceShape = RoundedCornerShape(Radius.medium)

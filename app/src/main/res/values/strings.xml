@@ -1123,4 +1123,9 @@
     <string name="chat_computer_step_run">Create credentials, then run this command on that computer and paste them when it asks.</string>
     <string name="chat_computer_step_test">Check that your computer is connected.</string>
     <string name="chat_computer_waiting">Waiting for your computer…</string>
+    <string name="lists_your_agents">Your agents</string>
+    <string name="agents_connections_just_mine">Just mine</string>
+    <string name="agents_connections_just_mine_description">Named after you. Only you give it work, unless you open it to a list.</string>
+    <string name="agents_connections_shared">Shared %1$s</string>
+    <string name="agents_connections_shared_description">One %1$s for everyone, as %2$s.</string>
 </resources>

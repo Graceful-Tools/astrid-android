@@ -289,4 +289,12 @@
     <string name="notification_commented">コメント</string>
     <string name="notification_status_changed">ステータス変更</string>
     <string name="notifications_unread">未読</string>
+    <string name="lists_your_agents">あなたのエージェント</string>
+    <string name="agents_connections_just_mine">自分専用</string>
+    <string name="agents_connections_just_mine_description">あなたの名前が付きます。リストに公開しない限り、作業を依頼できるのはあなただけです。</string>
+    <string name="agents_connections_shared">共有の%1$s</string>
+    <string name="agents_connections_shared_description">全員で1つの%1$sを使います（%2$s）。</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">このリストの全員</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">自分のみ</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">作業を依頼できる人</string>
 </resources>

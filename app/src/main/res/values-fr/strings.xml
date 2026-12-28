@@ -835,4 +835,12 @@
     <string name="core_filter_assigned_by_me" formatted="false">Moi</string>
     <string name="core_filter_lists" formatted="false">Listes</string>
     <string name="core_reminder_toast_complete" formatted="false">Terminer</string>
+    <string name="core_agents_personal_cannot_edit_list" formatted="false">Vous ne pouvez pas modifier les tâches de cette liste</string>
+    <string name="core_agents_personal_name" formatted="false">%2$s (%1$s)</string>
+    <string name="core_agents_personal_name_custom" formatted="false">Agent (%1$s)</string>
+    <string name="core_agents_personal_name_custom_no_owner" formatted="false">Agent personnel</string>
+    <string name="core_agents_personal_name_no_owner" formatted="false">%1$s personnel</string>
+    <string name="core_agents_personal_not_your_agent" formatted="false">Vous ne pouvez ajouter que votre propre agent</string>
+    <string name="core_agents_personal_only_owner" formatted="false">Seul le propriétaire (%1$s) peut confier du travail à cet agent</string>
+    <string name="core_agents_personal_only_owner_no_name" formatted="false">Seul son propriétaire peut confier du travail à cet agent</string>
 </resources>

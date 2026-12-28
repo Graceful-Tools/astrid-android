@@ -291,4 +291,12 @@
     <string name="notification_commented">Comentário</string>
     <string name="notification_status_changed">Status alterado</string>
     <string name="notifications_unread">Não lida</string>
+    <string name="lists_your_agents">Seus agentes</string>
+    <string name="agents_connections_just_mine">Só meu</string>
+    <string name="agents_connections_just_mine_description">Leva o seu nome. Só você dá trabalho a ele, a menos que o abra para uma lista.</string>
+    <string name="agents_connections_shared">%1$s compartilhado</string>
+    <string name="agents_connections_shared_description">Um único %1$s para todos, como %2$s.</string>
+    <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">Todos nesta lista</string>
+    <string name="core_agents_personal_work_from_only_me" formatted="false">Só eu</string>
+    <string name="core_agents_personal_work_from_title" formatted="false">Quem pode dar trabalho a ele</string>
 </resources>
