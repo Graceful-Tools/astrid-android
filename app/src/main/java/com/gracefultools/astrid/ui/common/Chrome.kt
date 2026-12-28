@@ -1,5 +1,6 @@
 package com.gracefultools.astrid.ui.common
 
+import com.gracefultools.astrid.ui.theme.TouchLayout
 import com.gracefultools.astrid.ui.theme.BubblePointer
 import com.gracefultools.astrid.ui.theme.HamburgerGlyph
 import com.gracefultools.astrid.ui.theme.MaxSize
@@ -124,15 +125,24 @@ fun HamburgerIcon(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * iOS's AstridSpeechBubble: the character at 160 beside a bubble of semibold body text (radius 16,
- * 2pt border, a pointer on its left edge aimed at the character).
- */
 /** The Astrid character beside a speech bubble, for tests that measure her. */
 const val CHARACTER_TAG = "astrid.character"
 
+/**
+ * How wide the character is beside a speech bubble, by the width of the row that holds both and the
+ * gap (ADEV-1359): a narrow phone gives her room to the words, so a long one is not split. This is
+ * astrid-core's `emptyArt` rule on its own tokens, replayed against its fixture (EmptyArtTest).
+ */
+internal fun emptyArtWidth(rowWidth: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+    (rowWidth - Spacing.s12 - TouchLayout.emptyBubbleMinWidth).coerceIn(TouchLayout.emptyArtMin, TouchLayout.emptyArt)
+
+/**
+ * iOS's AstridSpeechBubble: the character, 160 where there is room, beside a bubble of semibold body
+ * text (radius 16, 2pt border, a pointer on its left edge aimed at the character).
+ * The reminder card names its own [characterSize].
+ */
 @Composable
-fun AstridSpeechBubble(message: String, modifier: Modifier = Modifier, characterSize: androidx.compose.ui.unit.Dp = com.gracefultools.astrid.ui.theme.TouchLayout.emptyArt) {
+fun AstridSpeechBubble(message: String, modifier: Modifier = Modifier, characterSize: androidx.compose.ui.unit.Dp? = null) {
     val colors = AstridTheme.colors
     val bubble = colors.bgSecondary
     val border = if (colors.isDark) colors.border else if (colors == com.gracefultools.astrid.ui.theme.OceanColors) colors.border else com.gracefultools.astrid.ui.theme.LightColors.border
@@ -141,24 +151,27 @@ fun AstridSpeechBubble(message: String, modifier: Modifier = Modifier, character
         colors.isDark -> colors.border
         else -> colors.borderHover
     }
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
-        Image(painterResource(R.drawable.astrid_character), null, Modifier.size(characterSize).testTag(CHARACTER_TAG))
-        Box(Modifier.weight(1f)) {
-            Text(
-                message, style = TextStyles.body, fontWeight = FontWeight.SemiBold, color = colors.textPrimary,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.xLarge)).background(bubble)
-                    .border(BorderWidth.thick, border, RoundedCornerShape(Radius.xLarge)).padding(Spacing.s16),
-            )
-            Canvas(Modifier.matchParentSize()) {
-                val cy = size.height / 2
-                val outer = Path().apply {
-                    with(BubblePointer) { moveTo(-outerReach.toPx(), cy); lineTo(overlap.toPx(), cy - outerHalfHeight.toPx()); lineTo(overlap.toPx(), cy + outerHalfHeight.toPx()); close() }
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.CenterStart) {
+        val rowWidth = maxWidth
+        Row(Modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
+            Image(painterResource(R.drawable.astrid_character), null, Modifier.size(characterSize ?: emptyArtWidth(rowWidth)).testTag(CHARACTER_TAG))
+            Box(Modifier.weight(1f)) {
+                Text(
+                    message, style = TextStyles.body, fontWeight = FontWeight.SemiBold, color = colors.textPrimary,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.xLarge)).background(bubble)
+                        .border(BorderWidth.thick, border, RoundedCornerShape(Radius.xLarge)).padding(Spacing.s16),
+                )
+                Canvas(Modifier.matchParentSize()) {
+                    val cy = size.height / 2
+                    val outer = Path().apply {
+                        with(BubblePointer) { moveTo(-outerReach.toPx(), cy); lineTo(overlap.toPx(), cy - outerHalfHeight.toPx()); lineTo(overlap.toPx(), cy + outerHalfHeight.toPx()); close() }
+                    }
+                    val inner = Path().apply {
+                        with(BubblePointer) { moveTo(-innerReach.toPx(), cy); lineTo(overlap.toPx(), cy - innerHalfHeight.toPx()); lineTo(overlap.toPx(), cy + innerHalfHeight.toPx()); close() }
+                    }
+                    drawPath(outer, pointer)
+                    drawPath(inner, bubble)
                 }
-                val inner = Path().apply {
-                    with(BubblePointer) { moveTo(-innerReach.toPx(), cy); lineTo(overlap.toPx(), cy - innerHalfHeight.toPx()); lineTo(overlap.toPx(), cy + innerHalfHeight.toPx()); close() }
-                }
-                drawPath(outer, pointer)
-                drawPath(inner, bubble)
             }
         }
     }

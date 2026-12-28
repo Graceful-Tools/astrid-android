@@ -50,11 +50,12 @@ class BoardLayoutTokensTest {
     }
 
     @Test
-    fun `ADEV-196 an empty column draws Astrid at empty-art in an empty-column-min-height band`() {
+    fun `ADEV-196 an empty column draws Astrid at empty-art-min in an empty-column-min-height band (ADEV-1359)`() {
         show()
         val art = compose.onNodeWithTag("board.column.todo.empty", useUnmergedTree = true).getBoundsInRoot()
         assertEquals(layout.emptyColumnMinHeight, art.bottom - art.top)
         val character = compose.onAllNodesWithTag(CHARACTER_TAG, useUnmergedTree = true)[0].getBoundsInRoot()
-        assertEquals(layout.emptyArt, character.right - character.left)
+        // A column is narrow, so Astrid gives way and the bubble keeps its words (core's emptyArt).
+        assertEquals(layout.emptyArtMin, character.right - character.left)
     }
 }

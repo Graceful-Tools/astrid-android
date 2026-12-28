@@ -3593,6 +3593,9 @@
             "null"
           ]
         },
+        "boardStates": {
+          "description": "The board's own columns, `[{ role, name, order }]`, for a reader outside its project (web\nADEV-1334). Sent by the single-list read and the live event, and only for a public list on\na board. **`None` means the server did not say**, which is what the list collection always\nanswers; `[]` means the board has no columns of its own. Free-form like\n[`crate::model::Project::custom_states`], and read only through\n[`crate::board::custom_states_of`], where a held project wins."
+        },
         "color": {
           "type": [
             "string",
@@ -7081,6 +7084,25 @@
         "viewport",
         "width",
         "height"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "How wide Astrid is drawn beside an empty state's speech bubble at the comfortable density -\n[`crate::empty_art::size`] (ADEV-1356). Answers `{ art }`: the art gives way on a narrow\nphone so a long word fits the bubble.",
+      "properties": {
+        "kind": {
+          "const": "emptyArt",
+          "type": "string"
+        },
+        "rowWidth": {
+          "description": "The art, the gap and the bubble together, the side margins already taken off.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "rowWidth"
       ],
       "type": "object"
     },

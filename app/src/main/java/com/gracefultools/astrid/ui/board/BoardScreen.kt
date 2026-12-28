@@ -333,7 +333,6 @@ private fun ColumnView(
         if (column.cards.isEmpty() && hoverIndex == null) {
             com.gracefultools.astrid.ui.common.AstridSpeechBubble(
                 stringResource(R.string.empty_state_default), Modifier.padding(Spacing.s8).heightIn(min = TouchLayout.emptyColumnMinHeight).testTag("board.column.${column.id}.empty"),
-                characterSize = TouchLayout.emptyArt,
             )
         }
         LazyColumn(

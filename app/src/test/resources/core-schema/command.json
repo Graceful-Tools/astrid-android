@@ -2317,6 +2317,9 @@
             "null"
           ]
         },
+        "boardStates": {
+          "description": "The board's own columns, `[{ role, name, order }]`, for a reader outside its project (web\nADEV-1334). Sent by the single-list read and the live event, and only for a public list on\na board. **`None` means the server did not say**, which is what the list collection always\nanswers; `[]` means the board has no columns of its own. Free-form like\n[`crate::model::Project::custom_states`], and read only through\n[`crate::board::custom_states_of`], where a held project wins."
+        },
         "color": {
           "type": [
             "string",
@@ -6116,7 +6119,7 @@
       "type": "object"
     },
     {
-      "description": "One sync pass: push, fetch, apply.",
+      "description": "One sync pass: push, fetch, apply. Answers with the pass's counts, `fetched`, `skipped`, and\n`failure` — an envelope failure saying why nothing was fetched, else null. `unauthorized`\nthere means the session is gone and no later pass will help (ADEV-1329).",
       "properties": {
         "kind": {
           "const": "sync",
