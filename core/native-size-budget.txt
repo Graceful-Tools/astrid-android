@@ -25,4 +25,7 @@
 # waiting for its delivery (ADEV-1303). Measured 11.82 MB; the old pin measured 11.80 MB.
 # 2026-12-28, raised 11.83 -> 11.98 MB (ADEV-1383): the pin moved 852207a -> 9990e38, for the personal
 # agent rules (ADEV-1376) and the commands that carry them (ADEV-1382). Measured 11,965,416 bytes.
-arm64-v8a=11980000
+# 2026-12-29, raised 11.98 -> 12.01 MB (ADEV-1453): the pin moved 9990e38 -> 41f4ec4, for the Board
+# state group in Sort & Filters (ADEV-1448), and brings an inbox row naming who did it (ADEV-1407) and
+# a wait condition moving its task to Waiting (ADEV-1445). Measured 11,991,784 bytes.
+arm64-v8a=12010000

@@ -170,6 +170,10 @@
     <string name="core_filter_lists_public" formatted="false">공개 목록에 있음</string>
     <string name="core_filter_lists_also_in" formatted="false">%1$s에도 포함</string>
     <string name="core_filter_lists_also_in_unavailable" formatted="false">볼 수 없는 목록에도 포함</string>
+    <string name="core_filter_states_all" formatted="false">모든 상태</string>
+    <string name="core_filter_states_show_all" formatted="false">모든 상태 표시</string>
+    <string name="core_filter_states_shown" formatted="false">상태 %2$s개 중 %1$s개</string>
+    <string name="core_filter_states_title" formatted="false">보드 상태 필터</string>
     <string name="core_reminder_toast_snooze" formatted="false">%1$s분 다시 알림</string>
     <string name="tasks_complete_a11y">%1$s 완료</string>
     <!-- iOS update.available_body without its first sentence: Play gives no version name (AATD-67). -->

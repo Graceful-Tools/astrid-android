@@ -170,6 +170,10 @@
     <string name="core_filter_lists_public" formatted="false">In een openbare lijst</string>
     <string name="core_filter_lists_also_in" formatted="false">Ook in %1$s</string>
     <string name="core_filter_lists_also_in_unavailable" formatted="false">Ook in een lijst die je niet kunt zien</string>
+    <string name="core_filter_states_all" formatted="false">Alle statussen</string>
+    <string name="core_filter_states_show_all" formatted="false">Alle statussen tonen</string>
+    <string name="core_filter_states_shown" formatted="false">%1$s van %2$s statussen</string>
+    <string name="core_filter_states_title" formatted="false">Bordstatusfilter</string>
     <string name="core_reminder_toast_snooze" formatted="false">%1$s min snoozen</string>
     <string name="tasks_complete_a11y">%1$s voltooien</string>
     <!-- iOS update.available_body without its first sentence: Play gives no version name (AATD-67). -->
