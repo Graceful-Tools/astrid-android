@@ -21,6 +21,10 @@ import com.gracefultools.astrid.ui.agents.HubAgent
 import com.gracefultools.astrid.ui.agents.HubCredential
 import com.gracefultools.astrid.ui.filters.FilterGroup
 import com.gracefultools.astrid.ui.filters.FilterPick
+import com.gracefultools.astrid.ui.filters.FilterShowAll
+import com.gracefultools.astrid.ui.filters.FilterSummary
+import com.gracefultools.astrid.ui.filters.FilterToggle
+import com.gracefultools.astrid.ui.filters.FilterToggles
 import com.gracefultools.astrid.ui.sidebar.SidebarSections
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.json.JsonObject
@@ -58,6 +62,10 @@ class WireSchemaContractTest {
         ListInvite.serializer().descriptor to "ListInvite",
         FilterGroup.serializer().descriptor to "FilterGroup",
         FilterPick.serializer().descriptor to "FilterPick",
+        FilterToggles.serializer().descriptor to "FilterToggles",
+        FilterToggle.serializer().descriptor to "FilterToggle",
+        FilterSummary.serializer().descriptor to "FilterSummary",
+        FilterShowAll.serializer().descriptor to "ShowAll",
         ReminderPick.serializer().descriptor to "ReminderPick",
         RepeatPreset.serializer().descriptor to "RepeatPreset",
         MonthWeekday.serializer().descriptor to "MonthWeekday",
