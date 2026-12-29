@@ -1126,6 +1126,10 @@
     <string name="chat_computer_step_test">Check that your computer is connected.</string>
     <string name="chat_computer_waiting">Waiting for your computer…</string>
     <string name="chat_computer_which_agent">Which agent</string>
+    <!-- ADEV-1397: the agents that can answer Messages from the person's computer. Product names. -->
+    <string name="messages_agent_claude" translatable="false">Claude</string>
+    <string name="messages_agent_claude_code" translatable="false">Claude Code</string>
+    <string name="messages_agent_copilot" translatable="false">GitHub Copilot</string>
     <string name="lists_your_agents">Your agents</string>
     <string name="agents_connections_just_mine">Just mine</string>
     <string name="agents_connections_just_mine_description">Named after you. Only you give it work, unless you open it to a list.</string>

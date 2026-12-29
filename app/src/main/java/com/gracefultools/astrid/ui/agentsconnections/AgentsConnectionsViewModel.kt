@@ -111,21 +111,22 @@ private const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultool
 /**
  * The agents that can answer Messages from the person's computer (ADEV-1397), the default first: web's
  * `CHAT_HARNESSES` (`packages/astrid-sdk/src/chat-harness.ts`). One is added there only once it is
- * proven to use Astrid's tools and nothing else. [program] and [plan] are product names, not translated.
+ * proven to use Astrid's tools and nothing else.
  */
 enum class MessagesAgent(
     private val harness: String,
-    val program: String,
-    val plan: String,
+    /** The program to install, and whose plan pays for it: product names, not translated. */
+    @StringRes val program: Int,
+    @StringRes val plan: Int,
     /** The first step. It may name [program]. */
     @StringRes val installStep: Int = R.string.chat_computer_install_agent,
     /** The line about its model, when it has one. */
     @StringRes val modelNote: Int? = null,
 ) {
-    CLAUDE("claude", program = "Claude Code", plan = "Claude", modelNote = R.string.chat_computer_model_note),
+    CLAUDE("claude", R.string.messages_agent_claude_code, plan = R.string.messages_agent_claude, modelNote = R.string.chat_computer_model_note),
 
     /** Its helper reads the sign-in of GitHub's command line, not Copilot's own (ADEV-1435). */
-    COPILOT("copilot", program = "GitHub Copilot", plan = "GitHub Copilot", installStep = R.string.chat_computer_install_copilot);
+    COPILOT("copilot", R.string.messages_agent_copilot, plan = R.string.messages_agent_copilot, installStep = R.string.chat_computer_install_copilot);
 
     val command: String get() = "$MESSAGES_COMPUTER_COMMAND --harness $harness"
 }

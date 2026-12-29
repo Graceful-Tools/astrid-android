@@ -184,12 +184,12 @@ private fun MessagesRow(
         ) { onChoose(it == 0) }
         if (messages.ownComputer) {
             Caption2(stringResource(R.string.chat_computer_which_agent))
-            SegmentedControl(MessagesAgent.entries.map { it.program }, selected = agent.ordinal) { onChooseAgent(MessagesAgent.entries[it]) }
+            SegmentedControl(MessagesAgent.entries.map { stringResource(it.program) }, selected = agent.ordinal) { onChooseAgent(MessagesAgent.entries[it]) }
         }
-        Caption(if (messages.ownComputer) stringResource(R.string.chat_computer_agent_note, agent.plan) else stringResource(R.string.chat_computer_server_note))
+        Caption(if (messages.ownComputer) stringResource(R.string.chat_computer_agent_note, stringResource(agent.plan)) else stringResource(R.string.chat_computer_server_note))
         messages.error?.let { ProblemLabel(it) }
         if (messages.ownComputer) {
-            MessagesStep(1, stringResource(agent.installStep, agent.program))
+            MessagesStep(1, stringResource(agent.installStep, stringResource(agent.program)))
             MessagesStep(2, stringResource(R.string.chat_computer_step_run))
             // The pair takes the button's place, so a second press cannot make a second key.
             val pair = messages.minted
