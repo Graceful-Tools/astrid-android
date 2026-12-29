@@ -52,7 +52,8 @@ import com.gracefultools.astrid.ui.theme.IconSize
 
 /**
  * iOS's sort and filter form (AATD-41): "Sort By", then "Filters" — each a row whose value opens a
- * menu of the core's choices — then "Clear All Filters". [extra] goes under the filters (a list's
+ * menu of the core's choices, or of its switches — then "Clear All Filters". The filters are the
+ * core's, in its order and named nowhere here, so a new one needs no change (ADEV-1453). [extra] goes under the filters (a list's
  * Show subtasks, Favorite and Saved Filter toggles).
  */
 @Composable
@@ -68,7 +69,8 @@ fun FiltersPanel(vm: FiltersViewModel, modifier: Modifier = Modifier, extra: @Co
         Card {
             state.groups.filter { it.field != "sortBy" }.forEachIndexed { index, group ->
                 if (index > 0) HorizontalDivider(Modifier.padding(start = Spacing.s16), color = colors.divider)
-                ChoiceRow(group, vm::pick)
+                val toggles = group.multi
+                if (toggles == null) ChoiceRow(group, vm::pick) else TogglesRow(group, toggles, vm::pick)
             }
         }
         extra()
@@ -107,28 +109,51 @@ private fun Card(content: @Composable () -> Unit) {
 
 /** A Form picker row: the group's name, its current choice with ⇕, a menu of the choices. */
 @Composable
-private fun ChoiceRow(group: FilterGroup, onPick: (String, String) -> Unit) {
+private fun ChoiceRow(group: FilterGroup, onPick: (String, String?) -> Unit) {
+    val colors = AstridTheme.colors
+    val current = group.picks.firstOrNull { it.isSelected } ?: group.picks.firstOrNull()
+    MenuRow(coreLabel(group.titleKey), current?.label(androidx.compose.ui.platform.LocalContext.current) ?: "") { close ->
+        group.picks.forEach { pick ->
+            DropdownMenuItem(
+                text = { Text(pick.label(androidx.compose.ui.platform.LocalContext.current)) },
+                trailingIcon = { if (pick.isSelected) Icon(Icons.Filled.Check, null, tint = colors.accentInk) },
+                onClick = { close(); onPick(pick.field, pick.value) },
+            )
+        }
+    }
+}
+
+/** A `multi` group (ADEV-1453): the same row, over a menu of switches that stays open while several are set. */
+@Composable
+private fun TogglesRow(group: FilterGroup, multi: FilterToggles, onPick: (String, String?) -> Unit) {
+    MenuRow(coreLabel(group.titleKey), multi.summary.label(androidx.compose.ui.platform.LocalContext.current)) { close ->
+        multi.toggles.forEach { toggle ->
+            SwitchRow(toggle.title, toggle.isShown) { onPick(group.field, toggle.value) }
+        }
+        multi.showAll?.let { all ->
+            DropdownMenuItem(
+                text = { Text(coreLabel(all.titleKey), color = AstridTheme.colors.accentInk) },
+                onClick = { close(); onPick(group.field, all.value) },
+            )
+        }
+    }
+}
+
+/** The row both draw: a name, its value with ⇕, and the menu a tap opens. */
+@Composable
+private fun MenuRow(title: String, value: String, menu: @Composable (close: () -> Unit) -> Unit) {
     val colors = AstridTheme.colors
     var open by remember { mutableStateOf(false) }
-    val current = group.picks.firstOrNull { it.isSelected } ?: group.picks.firstOrNull()
     Box {
         Row(
             Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = ControlHeight.settingRow).padding(horizontal = Spacing.s16),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(coreLabel(group.titleKey), style = TextStyles.body, color = colors.textPrimary, modifier = Modifier.weight(1f))
-            Text(current?.label(androidx.compose.ui.platform.LocalContext.current) ?: "", style = TextStyles.body, color = colors.textSecondary)
+            Text(title, style = TextStyles.body, color = colors.textPrimary, modifier = Modifier.weight(1f))
+            Text(value, style = TextStyles.body, color = colors.textSecondary)
             Icon(Icons.Filled.UnfoldMore, null, tint = colors.textMuted, modifier = Modifier.size(IconSize.md))
         }
-        DropdownMenu(open, onDismissRequest = { open = false }) {
-            group.picks.forEach { pick ->
-                DropdownMenuItem(
-                    text = { Text(pick.label(androidx.compose.ui.platform.LocalContext.current)) },
-                    trailingIcon = { if (pick.isSelected) Icon(Icons.Filled.Check, null, tint = colors.accentInk) },
-                    onClick = { open = false; onPick(pick.field, pick.value) },
-                )
-            }
-        }
+        DropdownMenu(open, onDismissRequest = { open = false }) { menu { open = false } }
     }
 }
 
@@ -169,7 +194,7 @@ fun ListSwitches(state: FiltersState, vm: FiltersViewModel) {
 private fun SwitchRow(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().toggleableRow(on, onChange).heightIn(min = ControlHeight.settingRow).padding(horizontal = Spacing.s16),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s16), verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = TextStyles.body, color = AstridTheme.colors.textPrimary, modifier = Modifier.weight(1f))
         androidx.compose.material3.Switch(checked = on, onCheckedChange = null)

@@ -29,8 +29,46 @@ data class FilterPick(
             ?: com.gracefultools.astrid.ui.common.CoreLabels.resolve(context, titleKey)
 }
 
+/** One filter, and how it is chosen: one of [picks], or any number of [multi]'s switches (core ADEV-1448). */
 @Serializable
-data class FilterGroup(val field: String = "", val titleKey: String = "", val picks: List<FilterPick> = emptyList())
+data class FilterGroup(
+    val field: String = "",
+    val titleKey: String = "",
+    val kind: String = SINGLE,
+    val picks: List<FilterPick> = emptyList(),
+    val multi: FilterToggles? = null,
+) {
+    /** A group chosen in a way this build does not know is left out, never drawn as a choice of one. */
+    val canDraw: Boolean get() = kind == SINGLE || (kind == MULTI && multi != null)
+
+    companion object {
+        const val SINGLE = "single"
+        const val MULTI = "multi"
+    }
+}
+
+/** A `multi` group: its switches, the closed row's words, and its way back to everything. */
+@Serializable
+data class FilterToggles(
+    val toggles: List<FilterToggle> = emptyList(),
+    val summary: FilterSummary = FilterSummary(),
+    /** Only while something is hidden. */
+    val showAll: FilterShowAll? = null,
+)
+
+/** One switch. [value] is what a tap writes to the group's field; null shows everything. */
+@Serializable
+data class FilterToggle(val id: String = "", val title: String = "", val isShown: Boolean = true, val value: String? = null)
+
+/** The closed row's words: [title] as it is, or else [titleKey] with how many of how many are shown. */
+@Serializable
+data class FilterSummary(val titleKey: String? = null, val title: String? = null, val shown: Int = 0, val total: Int = 0) {
+    fun label(context: android.content.Context): String =
+        title ?: titleKey?.let { com.gracefultools.astrid.ui.common.CoreLabels.resolve(context, it, shown, total) }.orEmpty()
+}
+
+@Serializable
+data class FilterShowAll(val titleKey: String = "", val value: String? = null)
 
 @Serializable
 data class FilterOptions(
@@ -100,7 +138,7 @@ class FiltersViewModel(
             .onSuccess { options ->
                 _state.update {
                     it.copy(
-                        groups = options.groups,
+                        groups = options.groups.filter { group -> group.canDraw },
                         isFiltered = options.isFiltered,
                         offersMakeDefault = options.canSetDefaultView && !options.followsDefaultView,
                         followsDefaultView = options.followsDefaultView,
@@ -148,7 +186,8 @@ class FiltersViewModel(
             FiltersViewModel(core, "project:$projectId", dispatcher, projectId)
     }
 
-    fun pick(field: String, value: String) = work {
+    /** Writes [value] exactly as the core gave it; a `multi` group's may be null, "show everything". */
+    fun pick(field: String, value: String?) = work {
         set(field, value)
         load()
     }
@@ -166,6 +205,10 @@ class FiltersViewModel(
         }
         for (group in _state.value.groups) {
             if (group.field == "sortBy") continue
+            if (group.multi != null) {
+                group.multi.showAll?.let { set(group.field, it.value) }
+                continue
+            }
             val first = group.picks.firstOrNull() ?: continue
             if (!first.isSelected) set(group.field, first.value)
         }
@@ -173,7 +216,7 @@ class FiltersViewModel(
     }
 
     // A project's pick is its `field` and `value` as the core gave them (ADEV-786): no translation.
-    private suspend fun set(field: String, value: String) = run(
+    private suspend fun set(field: String, value: String?) = run(
         projectId?.let { command("saveProjectBoardRows", "projectId" to it, "view" to mapOf(field to value)) }
             ?: command("setFilter", "listId" to listId, "field" to field, "value" to value),
     )
