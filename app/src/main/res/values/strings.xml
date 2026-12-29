@@ -1113,16 +1113,23 @@
     <string name="projects_make_default_list">Make %1$s the default list</string>
     <!-- ADEV-1287: who answers Messages. astrid-core strings/generated/android, unchanged. -->
     <string name="chat_agent_working">%1$s is working…</string>
+    <string name="chat_computer_agent_note">Replies take longer, and only while your computer is on. Uses your own %1$s plan.</string>
     <string name="chat_computer_choice">Who answers Messages</string>
     <string name="chat_computer_connected">Connected. Your computer answers Messages.</string>
+    <string name="chat_computer_install_agent">On your computer, install %1$s and sign in to it with your own plan.</string>
+    <string name="chat_computer_install_copilot">On your computer, install GitHub\'s command line (gh). Then run gh auth login and sign in with the account that has Copilot.</string>
+    <string name="chat_computer_model_note">Uses Claude Opus. To use another model, add --model sonnet to the end of the command.</string>
     <string name="chat_computer_not_seen">Your computer hasn\'t checked in. Make sure the command is running, then test again.</string>
     <string name="chat_computer_offline">Your computer looks offline. I\'ll answer when it\'s back.</string>
-    <string name="chat_computer_own_note">Replies take longer, and only while your computer is on. Uses your own Claude plan.</string>
     <string name="chat_computer_server_note">Replies in seconds. Uses your API key.</string>
-    <string name="chat_computer_step_install">On your computer, install Claude Code and sign in to it with your own plan.</string>
     <string name="chat_computer_step_run">Create credentials, then run this command on that computer and paste them when it asks.</string>
     <string name="chat_computer_step_test">Check that your computer is connected.</string>
     <string name="chat_computer_waiting">Waiting for your computer…</string>
+    <string name="chat_computer_which_agent">Which agent</string>
+    <!-- ADEV-1397: the agents that can answer Messages from the person's computer. Product names. -->
+    <string name="messages_agent_claude" translatable="false">Claude</string>
+    <string name="messages_agent_claude_code" translatable="false">Claude Code</string>
+    <string name="messages_agent_copilot" translatable="false">GitHub Copilot</string>
     <string name="lists_your_agents">Your agents</string>
     <string name="agents_connections_just_mine">Just mine</string>
     <string name="agents_connections_just_mine_description">Named after you. Only you give it work, unless you open it to a list.</string>

@@ -1,6 +1,8 @@
 package com.gracefultools.astrid.ui.agentsconnections
 
+import androidx.annotation.StringRes
 import com.gracefultools.astrid.Brand
+import com.gracefultools.astrid.R
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreRules
 import com.gracefultools.astrid.core.command
@@ -103,12 +105,37 @@ sealed interface ConnectionFlow {
 /** The mailbox Astrid's own choice is stored under. */
 private const val MESSAGES_MAILBOX = "astrid"
 
-/** What the person runs on their computer, as web and Windows show it. 1.2 is the first that starts at sign-in on Windows. */
-const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.2 astrid-agent chat --install"
+/** What the person runs on their computer, as web shows it. 1.5 is the first that can answer with Copilot. */
+private const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.5 astrid-agent chat --install"
+
+/**
+ * The agents that can answer Messages from the person's computer (ADEV-1397), the default first: web's
+ * `CHAT_HARNESSES` (`packages/astrid-sdk/src/chat-harness.ts`). One is added there only once it is
+ * proven to use Astrid's tools and nothing else.
+ */
+enum class MessagesAgent(
+    private val harness: String,
+    /** The program to install, and whose plan pays for it: product names, not translated. */
+    @StringRes val program: Int,
+    @StringRes val plan: Int,
+    /** The first step. It may name [program]. */
+    @StringRes val installStep: Int = R.string.chat_computer_install_agent,
+    /** The line about its model, when it has one. */
+    @StringRes val modelNote: Int? = null,
+) {
+    CLAUDE("claude", R.string.messages_agent_claude_code, plan = R.string.messages_agent_claude, modelNote = R.string.chat_computer_model_note),
+
+    /** Its helper reads the sign-in of GitHub's command line, not Copilot's own (ADEV-1435). */
+    COPILOT("copilot", R.string.messages_agent_copilot, plan = R.string.messages_agent_copilot, installStep = R.string.chat_computer_install_copilot);
+
+    val command: String get() = "$MESSAGES_COMPUTER_COMMAND --harness $harness"
+}
 
 /** Who answers Messages (ADEV-1287): the person's own computer ("I run it"), or the app on a key it holds. */
 data class MessagesRunner(
     val ownComputer: Boolean,
+    /** The agent the steps are for. Not saved: the command carries it, and that computer remembers it. */
+    val agent: MessagesAgent = MessagesAgent.CLAUDE,
     /** When a computer last checked in, ISO; null when none has. */
     val lastSeenAt: String? = null,
     /** What the last Test found; null before one. */
@@ -119,7 +146,7 @@ data class MessagesRunner(
     val minted: MintedClient? = null,
 ) {
     /** The secret stays out of anything that prints the state. */
-    override fun toString(): String = "MessagesRunner(ownComputer=$ownComputer, connected=$connected, busy=$busy, minted=${minted != null})"
+    override fun toString(): String = "MessagesRunner(ownComputer=$ownComputer, agent=$agent, connected=$connected, busy=$busy, minted=${minted != null})"
 }
 
 data class AgentsConnectionsState(
@@ -199,7 +226,9 @@ class AgentsConnectionsViewModel(
         if (ownComputer) readComputer()
     }
 
-    /** The pair [MESSAGES_COMPUTER_COMMAND] asks for. Claude's, because the setup installs Claude Code. */
+    fun chooseMessagesAgent(agent: MessagesAgent) = updateMessages { it.copy(agent = agent) }
+
+    /** The pair the command asks for. Filed under Claude whichever agent answers, as web does: the computer names its own. */
     fun createComputerCredentials() = work {
         val shown = _state.value.messages ?: return@work
         if (shown.busy || shown.minted != null) return@work
