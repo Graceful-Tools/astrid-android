@@ -263,16 +263,19 @@
     <string name="navigation_section_collapsed">Compresso</string>
     <!-- ADEV-1287: who answers Messages. astrid-core strings/generated/android, unchanged. -->
     <string name="chat_agent_working">%1$s sta lavorando…</string>
+    <string name="chat_computer_agent_note">Le risposte richiedono più tempo e arrivano solo mentre il computer è acceso. Usa il tuo piano %1$s.</string>
     <string name="chat_computer_choice">Chi risponde ai messaggi</string>
     <string name="chat_computer_connected">Connesso. Il tuo computer risponde ai messaggi.</string>
+    <string name="chat_computer_install_agent">Sul tuo computer, installa %1$s e accedi con il tuo piano.</string>
+    <string name="chat_computer_install_copilot">Sul tuo computer, installa la riga di comando di GitHub (gh). Poi esegui gh auth login e accedi con l\'account che ha Copilot.</string>
+    <string name="chat_computer_model_note">Usa Claude Opus. Per usare un altro modello, aggiungi --model sonnet alla fine del comando.</string>
     <string name="chat_computer_not_seen">Il tuo computer non si è fatto sentire. Controlla che il comando sia in esecuzione, poi riprova.</string>
     <string name="chat_computer_offline">Il tuo computer sembra offline. Risponderò quando torna.</string>
-    <string name="chat_computer_own_note">Le risposte richiedono più tempo e arrivano solo mentre il computer è acceso. Usa il tuo piano Claude.</string>
     <string name="chat_computer_server_note">Risponde in pochi secondi. Usa la tua chiave API.</string>
-    <string name="chat_computer_step_install">Sul tuo computer, installa Claude Code e accedi con il tuo piano.</string>
     <string name="chat_computer_step_run">Crea le credenziali, poi esegui questo comando su quel computer e incollale quando le chiede.</string>
     <string name="chat_computer_step_test">Verifica che il tuo computer sia connesso.</string>
     <string name="chat_computer_waiting">In attesa del tuo computer…</string>
+    <string name="chat_computer_which_agent">Quale agente</string>
     <!-- iOS no longer has these words; Android still shows them. -->
     <string name="tasks_add_task_to_list">Aggiungi un\'attività a %1$s</string>
     <string name="empty_state_my_tasks">Benvenuto su %1$s! Aggiungi il tuo primo compito per iniziare.</string>

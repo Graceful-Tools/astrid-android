@@ -103,7 +103,7 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
             footer = stringResource(R.string.agents_connections_section_agents_description),
         ) {
             state.messages?.let { messages ->
-                MessagesRow(messages, app, vm::chooseMessagesRunner, vm::createComputerCredentials, vm::testComputer)
+                MessagesRow(messages, app, vm::chooseMessagesRunner, vm::chooseMessagesAgent, vm::createComputerCredentials, vm::testComputer)
                 FormDivider()
             }
             state.agents.forEach { row ->
@@ -155,11 +155,20 @@ fun AgentsConnectionsScreen(vm: AgentsConnectionsViewModel, onBack: () -> Unit, 
 
 /**
  * Astrid's own row (ADEV-1287): who answers Messages, how fast that is and whose plan it uses, and
- * for "I run it" the three steps that connect the person's computer, as web and Windows show them.
+ * for "I run it" which agent answers (ADEV-1397) and the three steps that connect the person's
+ * computer, as web shows them.
  */
 @Composable
-private fun MessagesRow(messages: MessagesRunner, app: String, onChoose: (Boolean) -> Unit, onCreate: () -> Unit, onTest: () -> Unit) {
+private fun MessagesRow(
+    messages: MessagesRunner,
+    app: String,
+    onChoose: (Boolean) -> Unit,
+    onChooseAgent: (MessagesAgent) -> Unit,
+    onCreate: () -> Unit,
+    onTest: () -> Unit,
+) {
     val colors = AstridTheme.colors
+    val agent = messages.agent
     Column(Modifier.fillMaxWidth().testTag("ac-messages"), verticalArrangement = Arrangement.spacedBy(Spacing.s8)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s12)) {
             Image(painterResource(R.drawable.astrid_character), null, Modifier.size(CircleSize.compact))
@@ -173,10 +182,14 @@ private fun MessagesRow(messages: MessagesRunner, app: String, onChoose: (Boolea
             selected = if (messages.ownComputer) 0 else 1,
             enabled = !messages.busy,
         ) { onChoose(it == 0) }
-        Caption(stringResource(if (messages.ownComputer) R.string.chat_computer_own_note else R.string.chat_computer_server_note))
+        if (messages.ownComputer) {
+            Caption2(stringResource(R.string.chat_computer_which_agent))
+            SegmentedControl(MessagesAgent.entries.map { it.program }, selected = agent.ordinal) { onChooseAgent(MessagesAgent.entries[it]) }
+        }
+        Caption(if (messages.ownComputer) stringResource(R.string.chat_computer_agent_note, agent.plan) else stringResource(R.string.chat_computer_server_note))
         messages.error?.let { ProblemLabel(it) }
         if (messages.ownComputer) {
-            MessagesStep(1, stringResource(R.string.chat_computer_step_install))
+            MessagesStep(1, stringResource(agent.installStep, agent.program))
             MessagesStep(2, stringResource(R.string.chat_computer_step_run))
             // The pair takes the button's place, so a second press cannot make a second key.
             val pair = messages.minted
@@ -189,7 +202,9 @@ private fun MessagesRow(messages: MessagesRunner, app: String, onChoose: (Boolea
                 CredentialCopyRow(stringResource(R.string.settings_openclaw_credential_client_id), pair.clientId)
                 CredentialCopyRow(stringResource(R.string.settings_openclaw_credential_client_secret), pair.clientSecret, secret = true)
             }
-            CopyableCodeBlock(MESSAGES_COMPUTER_COMMAND)
+            CopyableCodeBlock(agent.command)
+            // The option stays in one piece: a line may otherwise break after its hyphens.
+            agent.modelNote?.let { Caption(stringResource(it).replace("--model ", "-\u2060-\u2060model\u00A0")) }
             MessagesStep(3, stringResource(R.string.chat_computer_step_test))
             Box(Modifier.testTag("ac-messages-test")) {
                 InlineButton(stringResource(R.string.agents_connections_test), enabled = !messages.busy, onClick = onTest)

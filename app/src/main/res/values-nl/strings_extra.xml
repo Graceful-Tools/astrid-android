@@ -263,16 +263,19 @@
     <string name="navigation_section_collapsed">Samengevouwen</string>
     <!-- ADEV-1287: who answers Messages. astrid-core strings/generated/android, unchanged. -->
     <string name="chat_agent_working">%1$s is bezig…</string>
+    <string name="chat_computer_agent_note">Antwoorden duren langer en komen alleen als je computer aanstaat. Gebruikt je eigen %1$s-abonnement.</string>
     <string name="chat_computer_choice">Wie berichten beantwoordt</string>
     <string name="chat_computer_connected">Verbonden. Je computer beantwoordt berichten.</string>
+    <string name="chat_computer_install_agent">Installeer %1$s op je computer en log in met je eigen abonnement.</string>
+    <string name="chat_computer_install_copilot">Installeer de opdrachtregel van GitHub (gh) op je computer. Voer daarna gh auth login uit en log in met het account dat Copilot heeft.</string>
+    <string name="chat_computer_model_note">Gebruikt Claude Opus. Voeg --model sonnet toe aan het einde van de opdracht om een ander model te gebruiken.</string>
     <string name="chat_computer_not_seen">Je computer heeft zich niet gemeld. Controleer of de opdracht draait en test opnieuw.</string>
     <string name="chat_computer_offline">Je computer lijkt offline. Ik antwoord zodra hij terug is.</string>
-    <string name="chat_computer_own_note">Antwoorden duren langer en komen alleen als je computer aanstaat. Gebruikt je eigen Claude-abonnement.</string>
     <string name="chat_computer_server_note">Antwoordt binnen enkele seconden. Gebruikt je API-sleutel.</string>
-    <string name="chat_computer_step_install">Installeer Claude Code op je computer en log in met je eigen abonnement.</string>
     <string name="chat_computer_step_run">Maak inloggegevens aan, voer dan deze opdracht uit op die computer en plak ze wanneer erom wordt gevraagd.</string>
     <string name="chat_computer_step_test">Controleer of je computer verbonden is.</string>
     <string name="chat_computer_waiting">Wachten op je computer…</string>
+    <string name="chat_computer_which_agent">Welke agent</string>
     <!-- iOS no longer has these words; Android still shows them. -->
     <string name="tasks_add_task_to_list">Taak toevoegen aan %1$s</string>
     <string name="empty_state_my_tasks">Welkom bij %1$s! Voeg je eerste taak toe om te beginnen.</string>
