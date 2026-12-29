@@ -1,6 +1,10 @@
 package com.gracefultools.astrid.ui.agentsconnections
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -114,16 +118,44 @@ class MessagesRunnerTest {
         compose.onNodeWithText("Replies in seconds. Uses your API key.").assertIsDisplayed()
         compose.onNodeWithText("I run it").performClick()
         compose.onNodeWithText("Replies take longer, and only while your computer is on. Uses your own Claude plan.").assertIsDisplayed()
-        compose.onNodeWithText(MESSAGES_COMPUTER_COMMAND).assertExists()
+        compose.onNodeWithText(SETUP_COMMAND, substring = true).assertExists()
         compose.onNodeWithTag("ac-messages-test").performScrollTo().performClick()
         compose.onNodeWithText("Your computer hasn't checked in. Make sure the command is running, then test again.").assertIsDisplayed()
         assertTrue(core.kinds().count { it == "chatComputer" } >= 2)
     }
 
-    /** Whole, as web has it: web's copy once lost a space and could not run (ADEV-1314). */
+    private fun agentChoice(name: String) = compose.onNode(hasText(name) and isSelectable())
+
     @Test
-    fun `ADEV-1287 the setup command is web's, word for word`() {
-        assertEquals("npx --yes --package=@gracefultools/astrid-sdk@1.2 astrid-agent chat --install", MESSAGES_COMPUTER_COMMAND)
+    fun `ADEV-1397 I run it asks which agent, Claude Code first, and the steps name it`() {
+        compose.setContent { AstridTheme { AgentsConnectionsScreen(vm(core("polling")), onBack = {}, onOpen = {}) } }
+        compose.onNodeWithText("Which agent").assertIsDisplayed()
+        agentChoice("Claude Code").assertIsSelected()
+        agentChoice("GitHub Copilot").assertIsNotSelected()
+        compose.onNodeWithText("On your computer, install Claude Code and sign in to it with your own plan.").assertExists()
+        compose.onNodeWithText("Uses Claude Opus.", substring = true).assertExists()
+        compose.onNodeWithText("$SETUP_COMMAND --harness claude").assertExists()
+    }
+
+    /** Copilot's helper reads the sign-in of GitHub's command line, so its first step is its own (ADEV-1435). */
+    @Test
+    fun `ADEV-1397 choosing Copilot changes the note, the first step and the command`() {
+        compose.setContent { AstridTheme { AgentsConnectionsScreen(vm(core("polling")), onBack = {}, onOpen = {}) } }
+        agentChoice("GitHub Copilot").performClick()
+        agentChoice("GitHub Copilot").assertIsSelected()
+        compose.onNodeWithText("Replies take longer, and only while your computer is on. Uses your own GitHub Copilot plan.").assertIsDisplayed()
+        compose.onNodeWithText("On your computer, install GitHub's command line (gh). Then run gh auth login and sign in with the account that has Copilot.").assertExists()
+        compose.onNodeWithText("$SETUP_COMMAND --harness copilot").assertExists()
+        // What is left of Claude is its name in the choice: the line about Opus is Claude's.
+        compose.onNodeWithText("Claude Opus", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Claude plan", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `ADEV-1397 Astrid runs it asks for no agent`() {
+        compose.setContent { AstridTheme { AgentsConnectionsScreen(vm(core("api")), onBack = {}, onOpen = {}) } }
+        compose.onNodeWithText("Who answers Messages").assertIsDisplayed()
+        compose.onNodeWithText("Which agent").assertDoesNotExist()
     }
 
     @Test
@@ -141,9 +173,14 @@ class MessagesRunnerTest {
         compose.onNodeWithText("shown-once").assertExists()
         compose.onNodeWithTag("ac-messages-create").assertDoesNotExist()
 
-        // Back from another app, where the secret may have been pasted: it is still here.
+        // The pair is for the computer, whichever agent answers on it: another choice keeps it (ADEV-1397).
+        agentChoice("GitHub Copilot").performScrollTo().performClick()
+        compose.onNodeWithText("shown-once").assertExists()
+
+        // Back from another app, where the secret may have been pasted: it is still here, and so is the choice.
         vm.load()
         assertEquals("shown-once", vm.state.value.messages?.minted?.clientSecret)
+        agentChoice("GitHub Copilot").assertIsSelected()
         core.answer("setAgentMode") { core.hub("api"); JsonPrimitive(true) }
         vm.chooseMessagesRunner(ownComputer = false)
         assertNull(vm.state.value.messages?.minted)
@@ -171,3 +208,6 @@ class MessagesRunnerTest {
         words.values.forEach { compose.onNodeWithText(it).assertIsDisplayed() }
     }
 }
+
+/** Whole, as web has it: web's copy once lost a space and could not run (ADEV-1314). */
+private const val SETUP_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.5 astrid-agent chat --install"
