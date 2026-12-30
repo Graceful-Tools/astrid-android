@@ -320,6 +320,10 @@ tasks.withType<Test>().configureEach {
     // Robolectric's SDK 36 runtime sets FileDescriptor internals through SharedSecrets, which JDK 21
     // does not export; without this every Robolectric test fails in setup (AATD-92).
     jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+    // Offline, Robolectric reads its runtimes from this folder and never the network (ADEV-1542).
+    inputs.files(robolectricRuntimeJars).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric-runtimes").get().asFile.absolutePath)
     // PlayListingTest reads the listing draft as files; an edit to it alone must re-run the tests.
     inputs.dir("src/main/play").withPathSensitivity(PathSensitivity.RELATIVE)
 }
