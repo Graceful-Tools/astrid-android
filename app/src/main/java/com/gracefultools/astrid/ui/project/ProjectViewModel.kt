@@ -13,6 +13,7 @@ import com.gracefultools.astrid.model.TaskRow
 import com.gracefultools.astrid.ui.board.BoardState
 import com.gracefultools.astrid.ui.common.CoreViewModel
 import com.gracefultools.astrid.ui.common.hidesTasks
+import com.gracefultools.astrid.ui.common.mayAddTo
 import com.gracefultools.astrid.ui.tasks.RowSection
 import com.gracefultools.astrid.ui.tasks.TaskListState
 import com.gracefultools.astrid.ui.tasks.ViewMode
@@ -215,22 +216,23 @@ class ProjectViewModel(
             val rows = sections.flatMap { it.rows }.distinctBy { it.id }
             // Before the rows are shown, so the wrong words are never drawn first (ADEV-1521).
             val hidden = rows.isEmpty() && answer.isFiltered && listNames.keys.any { core.hidesTasks(it) }
+            // The composer says where a new task goes (rule 7). Best effort: without it, the plain words.
+            val target = if (answer.groups.isEmpty() && answer.defaultListId == null) null else try {
+                ((core.run(command("projectViewNewTaskList", "projectId" to id)) as? JsonObject)?.get("listId") as? JsonPrimitive)?.contentOrNull
+            } catch (_: CoreFailure) { null }
+            // The words and the add box follow the core's answer for that list (ADEV-1537).
+            val canAdd = (answer.groups.isNotEmpty() || answer.defaultListId != null) && (target == null || core.mayAddTo(target))
             if (mine != generation) return
             watched = watched + answer.groups.mapNotNull { it.listId } + answer.groups.flatMap { g -> g.chips.values.flatten() }
             _mode.value = if (answer.viewMode == "board") ViewMode.BOARD else ViewMode.LIST
             _state.update {
                 it.copy(
                     rows = rows, total = rows.size, sections = sections, loading = false, sortBy = answer.sortBy,
-                    filtersOn = answer.isFiltered, tasksHidden = hidden, canAdd = answer.groups.isNotEmpty() || answer.defaultListId != null,
+                    filtersOn = answer.isFiltered, tasksHidden = hidden, canAdd = canAdd,
+                    newTaskListName = target?.let { list -> ProjectViewLayout.listName(list, answer, listNames).ifEmpty { null } },
                 )
             }
             _board.update { it.copy(listId = id, board = ProjectViewLayout.board(answer, id, listNames)) }
-            // The composer says where a new task goes (rule 7). Best effort: without it, the plain words.
-            val target = if (answer.groups.isEmpty() && answer.defaultListId == null) null else try {
-                ((core.run(command("projectViewNewTaskList", "projectId" to id)) as? JsonObject)?.get("listId") as? JsonPrimitive)?.contentOrNull
-            } catch (_: CoreFailure) { null }
-            if (mine != generation) return
-            _state.update { it.copy(newTaskListName = target?.let { list -> ProjectViewLayout.listName(list, answer, listNames).ifEmpty { null } }) }
         } catch (failure: CoreFailure) {
             if (mine == generation && !failure.isStillPending) _state.update { it.copy(loading = false, error = failure.message) }
         }
