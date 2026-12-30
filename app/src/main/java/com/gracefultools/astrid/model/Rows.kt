@@ -89,6 +89,8 @@ data class RowWindow(
     val sortBy: String? = null,
     /** Whether quick add is offered here (core rowsForList, iOS ListPermissions.canAddTasks). */
     val canAddTasks: Boolean = true,
+    /** Whether the list's filters narrow it (core ADEV-738). */
+    val isFiltered: Boolean = false,
 )
 
 /** A list, as the sidebar needs it. */
@@ -108,7 +110,16 @@ data class ListSummary(
     val privacy: String? = null,
     /** For a virtual list: `my-tasks`, `today`, … */
     val virtualListType: String? = null,
-)
+    val ownerId: String? = null,
+    val listMembers: List<ListMemberRef>? = null,
+) {
+    /** People on the list, the owner included; 0 when the answer names nobody. */
+    val memberCount: Int get() = (listOfNotNull(ownerId) + listMembers.orEmpty().map { it.userId }).distinct().size
+}
+
+/** Someone on a list, as far as counting them needs. */
+@Serializable
+data class ListMemberRef(val userId: String = "")
 
 /** One board column — `app::dispatch::board`: its cards are the core's rows for the board surface. */
 @Serializable

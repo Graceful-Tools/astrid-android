@@ -282,7 +282,6 @@
     <string name="chat_computer_which_agent">Quel agent</string>
     <!-- iOS no longer has these words; Android still shows them. -->
     <string name="tasks_add_task_to_list">Ajouter une tâche à %1$s</string>
-    <string name="empty_state_my_tasks">Bienvenue sur %1$s ! Ajoutez votre première tâche pour commencer.</string>
     <string name="empty_state_default">Prêt à capturer vos pensées ? Créez votre première tâche pour commencer !</string>
     <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
     <string name="settings_agents_your_agents">Your agents</string>
@@ -306,4 +305,17 @@
     <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">Tous les membres de cette liste</string>
     <string name="core_agents_personal_work_from_only_me" formatted="false">Moi uniquement</string>
     <string name="core_agents_personal_work_from_title" formatted="false">Qui peut lui confier du travail</string>
+    <string name="core_empty_assigned" formatted="false">Aucune tâche assignée encore ! Revenez plus tard ou créez des tâches pour votre équipe.</string>
+    <string name="core_empty_default" formatted="false">Remplissons \"%1$s\" ! Ajoutez votre première tâche pour commencer.</string>
+    <string name="core_empty_default_no_name" formatted="false">Il est temps de s\'organiser ! Ajoutez votre première tâche pour commencer.</string>
+    <string name="core_empty_featured" formatted="false">Cette liste est vide pour le moment ! Copiez-la pour en faire la vôtre et commencer à ajouter des tâches.</string>
+    <string name="core_empty_filtered" formatted="false">Aucune tâche correspondante ! Essayez de modifier vos filtres ou votre recherche.</string>
+    <string name="core_empty_my_tasks" formatted="false">Vous êtes à jour ! Aucune tâche assignée pour le moment. Il est temps de se détendre !</string>
+    <string name="core_empty_no_lists" formatted="false">Pas encore de listes. Créez votre première liste pour commencer !</string>
+    <string name="core_empty_not_in_list" formatted="false">Aucune tâche orpheline ! Toutes vos tâches sont organisées en listes.</string>
+    <string name="core_empty_personal" formatted="false">Prêt à capturer vos pensées ? Appuyez sur ajouter une tâche pour créer votre première tâche !</string>
+    <string name="core_empty_project" formatted="false">Rien dans ce projet pour l\'instant ! Ajoutez une tâche pour le lancer.</string>
+    <string name="core_empty_public" formatted="false">Partagez vos idées avec le monde ! Ajoutez des tâches - tout le monde peut voir cette liste publique.</string>
+    <string name="core_empty_shared" formatted="false">Commencez à collaborer ! Ajoutez une tâche pour lancer cette liste partagée.</string>
+    <string name="core_empty_today" formatted="false">Rien de prévu aujourd\'hui ! Profitez du temps libre ou ajoutez quelque chose de nouveau.</string>
 </resources>

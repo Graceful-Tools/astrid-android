@@ -1435,6 +1435,11 @@
           "description": "Browsing a featured list read-only, to copy it.",
           "type": "boolean"
         },
+        "filtered": {
+          "default": false,
+          "description": "There are tasks here, and a filter or a search hides every one of them. Defaults to false.",
+          "type": "boolean"
+        },
         "listCount": {
           "default": 0,
           "description": "How many lists a project holds. Ignored for a list.",
@@ -6743,6 +6748,14 @@
           },
           "type": "array"
         },
+        "projects": {
+          "default": [],
+          "description": "The projects those lists are in, with their members (ADEV-1507). Absent, somebody who\nmay edit the task only through its project reads as copying it.",
+          "items": {
+            "$ref": "#/$defs/Project"
+          },
+          "type": "array"
+        },
         "task": {
           "$ref": "#/$defs/Task"
         },
@@ -7046,6 +7059,14 @@
           "format": "uint",
           "minimum": 0,
           "type": "integer"
+        },
+        "projects": {
+          "default": [],
+          "description": "The projects those lists are in, with their members, for whether the reader may edit a\ntask or only copy it (ADEV-1507).",
+          "items": {
+            "$ref": "#/$defs/Project"
+          },
+          "type": "array"
         },
         "subtaskDisplay": {
           "default": null,

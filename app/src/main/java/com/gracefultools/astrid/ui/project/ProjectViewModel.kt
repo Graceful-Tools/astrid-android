@@ -12,6 +12,7 @@ import com.gracefultools.astrid.model.BoardColumnSection
 import com.gracefultools.astrid.model.TaskRow
 import com.gracefultools.astrid.ui.board.BoardState
 import com.gracefultools.astrid.ui.common.CoreViewModel
+import com.gracefultools.astrid.ui.common.hidesTasks
 import com.gracefultools.astrid.ui.tasks.RowSection
 import com.gracefultools.astrid.ui.tasks.TaskListState
 import com.gracefultools.astrid.ui.tasks.ViewMode
@@ -212,12 +213,15 @@ class ProjectViewModel(
             if (mine != generation) return
             val sections = ProjectViewLayout.sections(answer, listNames)
             val rows = sections.flatMap { it.rows }.distinctBy { it.id }
+            // Before the rows are shown, so the wrong words are never drawn first (ADEV-1521).
+            val hidden = rows.isEmpty() && answer.isFiltered && listNames.keys.any { core.hidesTasks(it) }
+            if (mine != generation) return
             watched = watched + answer.groups.mapNotNull { it.listId } + answer.groups.flatMap { g -> g.chips.values.flatten() }
             _mode.value = if (answer.viewMode == "board") ViewMode.BOARD else ViewMode.LIST
             _state.update {
                 it.copy(
                     rows = rows, total = rows.size, sections = sections, loading = false, sortBy = answer.sortBy,
-                    filtersOn = answer.isFiltered, canAdd = answer.groups.isNotEmpty() || answer.defaultListId != null,
+                    filtersOn = answer.isFiltered, tasksHidden = hidden, canAdd = answer.groups.isNotEmpty() || answer.defaultListId != null,
                 )
             }
             _board.update { it.copy(listId = id, board = ProjectViewLayout.board(answer, id, listNames)) }

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gracefultools.astrid.R
 import com.gracefultools.astrid.ui.common.EmptyState
+import com.gracefultools.astrid.ui.common.EmptyWords
 import com.gracefultools.astrid.ui.common.FloatingHeader
 import com.gracefultools.astrid.ui.common.HamburgerIcon
 import com.gracefultools.astrid.ui.common.StatusPicker
@@ -98,7 +99,7 @@ fun SearchScreen(vm: SearchViewModel, onBack: () -> Unit, onOpenTask: (String) -
         Box(Modifier.weight(1f)) {
             when {
                 state.query.isBlank() -> EmptyState(stringResource(R.string.tasks_search_tasks_placeholder))
-                state.searched && state.rows.isEmpty() -> EmptyState(stringResource(R.string.empty_state_default))
+                state.searched && state.rows.isEmpty() -> EmptyState(EmptyWords.search())
             }
             LazyColumn(
                 contentPadding = PaddingValues(Spacing.s8),

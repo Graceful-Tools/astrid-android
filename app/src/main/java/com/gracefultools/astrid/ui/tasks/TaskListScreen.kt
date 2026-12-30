@@ -161,8 +161,8 @@ fun TaskListScreen(
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onDismissError: () -> Unit,
-    /** What the empty list says (iOS's getEmptyStateMessage). */
-    emptyMessage: String,
+    /** What the empty list says (the core's `emptyState`), asked only when there are no rows. */
+    emptyMessage: @Composable () -> String,
     viewMode: ViewMode = ViewMode.LIST,
     hasBoard: Boolean = false,
     includesMessages: Boolean = false,
@@ -231,7 +231,7 @@ fun TaskListScreen(
                     }
                     when {
                         state.rows.isEmpty() && state.loading -> EmptyState(stringResource(R.string.tasks_loading))
-                        state.rows.isEmpty() -> EmptyState(emptyMessage)
+                        state.rows.isEmpty() -> EmptyState(emptyMessage())
                     }
                     val focus = LocalFocusManager.current
                     val sections = state.sections

@@ -52,7 +52,7 @@ class GearNeverChangesTest {
         AstridTheme {
             TaskListScreen(
                 title = "Garden", state = state, onMenu = {}, onOpenTask = {}, onComplete = {},
-                onAdd = { null }, onRefresh = {}, onLoadMore = {}, onDismissError = {}, emptyMessage = "",
+                onAdd = { null }, onRefresh = {}, onLoadMore = {}, onDismissError = {}, emptyMessage = { "" },
                 viewMode = mode, hasBoard = true,
                 onFilter = if (gear) null else ({ opened++ }),
                 onListSettings = if (gear) ({ opened++ }) else null,

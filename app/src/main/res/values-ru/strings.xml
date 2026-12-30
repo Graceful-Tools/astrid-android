@@ -116,10 +116,7 @@
     <string name="tasks_task_id_copy">Копировать ID задачи</string>
     <string name="common_back">Назад</string>
     <string name="tasks_loading">Загрузка задач...</string>
-    <string name="empty_state_today">На сегодня ничего нет! Наслаждайтесь свободным временем или добавьте что-то новое.</string>
     <string name="empty_state_public_list">Делитесь своими идеями! Добавляйте задачи — этот список виден всем.</string>
-    <string name="empty_state_shared_list">Начните сотрудничать! Добавьте задачу, чтобы запустить этот общий список.</string>
-    <string name="empty_state_list_with_name">Давайте заполним \"%1$s\"! Добавьте первую задачу, чтобы начать.</string>
     <string name="tasks_priority">Приоритет</string>
     <string name="tasks_assignee">Кто</string>
     <string name="assignee_unassigned">Не назначено</string>
