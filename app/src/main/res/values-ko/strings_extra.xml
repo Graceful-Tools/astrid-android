@@ -313,6 +313,7 @@
     <string name="core_empty_not_in_list" formatted="false">고아 작업이 없습니다! 모든 작업이 목록에 정리되어 있습니다.</string>
     <string name="core_empty_personal" formatted="false">생각을 기록할 준비가 되셨나요? 작업 추가를 눌러 첫 번째 작업을 만드세요!</string>
     <string name="core_empty_project" formatted="false">이 프로젝트에는 아직 아무것도 없습니다! 작업을 추가하여 시작하세요.</string>
+    <string name="core_empty_read_only" formatted="false">아직 작업이 없습니다! 누군가 작업을 추가하면 여기에 표시됩니다.</string>
     <string name="core_empty_public" formatted="false">아이디어를 세상과 공유하세요! 작업 추가 - 누구나 이 공개 목록을 볼 수 있습니다.</string>
     <string name="core_empty_shared" formatted="false">협업을 시작하세요! 이 공유 목록을 시작하기 위해 작업을 추가하세요.</string>
     <string name="core_empty_today" formatted="false">오늘 예정된 것이 없습니다! 자유 시간을 즐기거나 새로운 것을 추가하세요.</string>

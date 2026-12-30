@@ -315,6 +315,7 @@
     <string name="core_empty_not_in_list" formatted="false">Keine verwaisten Aufgaben! Alle deine Aufgaben sind in Listen organisiert.</string>
     <string name="core_empty_personal" formatted="false">Bereit, deine Gedanken festzuhalten? Tippe auf Aufgabe hinzufügen, um deine erste Aufgabe zu erstellen!</string>
     <string name="core_empty_project" formatted="false">Noch nichts in diesem Projekt! Füge eine Aufgabe hinzu, um loszulegen.</string>
+    <string name="core_empty_read_only" formatted="false">Hier gibt es noch keine Aufgaben! Sobald jemand eine hinzufügt, erscheint sie hier.</string>
     <string name="core_empty_public" formatted="false">Teile deine Ideen mit der Welt! Füge Aufgaben hinzu - jeder kann diese öffentliche Liste sehen.</string>
     <string name="core_empty_shared" formatted="false">Beginne zusammenzuarbeiten! Füge eine Aufgabe hinzu, um diese geteilte Liste zu starten.</string>
     <string name="core_empty_today" formatted="false">Nichts für heute geplant! Genieße die freie Zeit oder füge etwas Neues hinzu.</string>

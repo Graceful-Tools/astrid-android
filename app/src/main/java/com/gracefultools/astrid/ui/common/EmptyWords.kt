@@ -72,3 +72,9 @@ suspend fun Core.hidesTasks(listId: String): Boolean = runCatching {
     )
     CoreJson.decodeFromJsonElement(RowWindow.serializer(), answer).total > 0
 }.getOrDefault(false)
+
+/** Whether this person may add a task to [listId]: the core's `canAddTasks` (ADEV-1537). No answer is yes, as the list screen has it. */
+suspend fun Core.mayAddTo(listId: String): Boolean = runCatching {
+    val answer = run(command("rowsForList", "listId" to listId, "limit" to 0, "idsOnly" to true))
+    CoreJson.decodeFromJsonElement(RowWindow.serializer(), answer).canAddTasks
+}.getOrDefault(true)
