@@ -93,6 +93,16 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+        <!-- Push (ADEV-865). Android shows a push itself while the app is closed, on this channel and with
+             this icon. No token is made until somebody signs in (platform/Push.kt). -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="reminders" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notification" />
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <service android:name=".platform.PushMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <receiver android:name=".platform.ReminderActionReceiver" android:exported="false" />
         <receiver android:name=".platform.ReminderAlarmReceiver" android:exported="false">
             <intent-filter>

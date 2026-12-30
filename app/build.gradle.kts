@@ -136,6 +136,7 @@ android {
         brandField("ASTRID_APP_NAME", brand("astridAppName", "Astrid"))   // Brand.appName, for code (AATD-90)
         resValue("string", "app_name", brand("astridAppName", "Astrid"))
         resValue("string", "brand_wordmark", brand("astridWordmark", "astrid"))
+        brandFirebase.forEach { (name, value) -> resValue("string", name, value) }
         manifestPlaceholders += mapOf(
             "astridUrlScheme" to brandUrlScheme,
             "astridLinkHost" to brandLinkHosts.first(),

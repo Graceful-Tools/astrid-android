@@ -9,13 +9,6 @@ cd "$(dirname "$0")/.."
 [[ -f "$HOME/dev-tools/android-env.sh" ]] && source "$HOME/dev-tools/android-env.sh"
 
 mode="${1:-}"
-# TEMPORARY (ADEV-865), gone in the next commit: the locks and checksums, made where Gradle runs.
-if [[ -n "${CI:-}" ]]; then
-  scripts/write-dependency-locks.sh
-  echo LOCKS-BEGIN; git diff -U0 -- '*.lockfile' gradle/verification-metadata.xml | gzip -9 | base64 -w 2000; echo LOCKS-END
-  scripts/build-core.sh --host-only
-  ./gradlew --console=plain testDebugUnitTest
-fi
 step() { printf '\n── %s ──\n' "$*"; }
 
 if [[ -f core/Cargo.toml ]]; then

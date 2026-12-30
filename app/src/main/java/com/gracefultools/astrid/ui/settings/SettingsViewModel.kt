@@ -189,6 +189,7 @@ class SettingsViewModel(
         if (!_state.value.confirmingSignOut) return
         _state.update { it.copy(confirmingSignOut = false) }
         work {
+            beforeSignOut()
             runCatching { core.run(command("signOut")) }
             _state.update { it.copy(signedOut = true) }
         }

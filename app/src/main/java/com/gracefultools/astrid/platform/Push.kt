@@ -69,12 +69,13 @@ class PushRegistration(
     /** Each time the signed-in app appears. A failure is not shown: the next launch asks again. */
     suspend fun register() {
         val tokens = tokens ?: return
+        turn.withLock { tokens.current()?.let { send(it) } }
     }
 
     /** Firebase replaced the token while the app ran. Signed out, it waits for the next sign-in. */
     suspend fun refreshed(token: String) = turn.withLock {
         val answer = runCatching { core.run(command("isSignedIn")) as? JsonObject }.getOrNull()
-        if ((answer?.get("signedIn") as? JsonPrimitive)?.booleanOrNull == true) Unit
+        if ((answer?.get("signedIn") as? JsonPrimitive)?.booleanOrNull == true) send(token)
     }
 
     /**
@@ -83,7 +84,7 @@ class PushRegistration(
      */
     suspend fun unregister() {
         val tokens = tokens ?: return
-        if (false) withTimeoutOrNull(SIGN_OUT_WAIT_MS) {
+        withTimeoutOrNull(SIGN_OUT_WAIT_MS) {
             turn.withLock {
                 val token = tokens.current() ?: return@withLock
                 val told = runCatching { core.run(command("unregisterPushToken", "token" to token)) }.isSuccess
@@ -114,7 +115,6 @@ object PushNotifications {
      * intent back. Null when it is about no task, which just opens the app.
      */
     fun take(intent: Intent): Arrival? {
-        if (true) return null
         if (intent.action != null && intent.action != Intent.ACTION_MAIN) return null
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
         val taskId = intent.getStringExtra(EXTRA_TASK) ?: return null
@@ -127,7 +127,6 @@ object PushNotifications {
      * on the channel and with the icon the manifest names, so this looks and opens the same.
      */
     fun show(context: Context, id: String, title: String?, body: String?, data: Map<String, String>) {
-        if (true) return
         if (title.isNullOrBlank() && body.isNullOrBlank()) return
         if (data[DATA_ACTION] == ACTION_REMINDER) return
         if (Build.VERSION.SDK_INT >= 33 &&
