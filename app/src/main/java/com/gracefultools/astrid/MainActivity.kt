@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.gracefultools.astrid.platform.GoogleSheet
 import com.gracefultools.astrid.ui.AppRoot
 import com.gracefultools.astrid.ui.signin.SignInScreen
 import com.gracefultools.astrid.ui.signin.SignInState
@@ -82,6 +83,10 @@ class MainActivity : ComponentActivity() {
         val state by signIn.state.collectAsStateWithLifecycle()
         val url by signIn.openBrowser.collectAsStateWithLifecycle()
         val look by signIn.look.collectAsStateWithLifecycle()
+        val askGoogle by signIn.askGoogle.collectAsStateWithLifecycle()
+        LaunchedEffect(askGoogle) {
+            askGoogle?.let { signIn.googleAnswered(GoogleSheet.ask(this@MainActivity, it)) }
+        }
         LaunchedEffect(url) {
             url?.let { open(it); signIn.browserOpened() }
         }

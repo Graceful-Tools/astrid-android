@@ -5,6 +5,7 @@ import com.gracefultools.astrid.core.ChangeKind
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.command
+import com.gracefultools.astrid.platform.GoogleSheetAnswer
 import com.gracefultools.astrid.ui.common.CoreViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,11 +21,13 @@ import kotlinx.serialization.json.contentOrNull
  * What the sign-in screen draws from the deployment's `/api/v1/capabilities` (the core's
  * `refreshCapabilities`, unauthenticated so it works before sign-in): the buttons in the server's
  * order, and the brand lockup. Null brand fields mean this build's own wordmark and slogan.
+ * [googleClientId] is who Google's own sheet asks for a token for; null means the browser (AATD-28).
  */
 data class SignInLook(
     val providers: List<String> = SignInMethods.offered(null),
     val wordmark: String? = null,
     val slogan: String? = null,
+    val googleClientId: String? = null,
 )
 
 /**
@@ -53,11 +56,12 @@ object SignInMethods {
     /** iOS `Brand.resolvedWordmark` / `resolvedSlogan`: the server's, or null for this build's own. */
     fun look(capabilities: JsonObject?): SignInLook {
         val brand = capabilities?.get("brand") as? JsonObject
-        fun text(name: String) = (brand?.get(name) as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+        fun text(name: String, from: JsonObject? = brand) = (from?.get(name) as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
         return SignInLook(
             providers = offered(capabilities),
             wordmark = text("wordmark") ?: text("appName")?.lowercase(),
             slogan = text("slogan"),
+            googleClientId = text("googleClientId", from = capabilities?.get("auth") as? JsonObject),
         )
     }
 }
@@ -74,6 +78,9 @@ sealed interface SignInState {
  * Sign-in through the browser hand-off — the Android form of iOS's ASWebAuthenticationSession and
  * Windows' browser hand-off (ASTRID.md §2). The core builds the URL, holds the PKCE flow, checks the
  * callback and stores the credential; this only opens the page and hands back what came home.
+ *
+ * Google has its own sheet as well (AATD-28), when the server names a client for it; the browser is
+ * what it falls back to.
  */
 class SignInViewModel(
     private val core: Core,
@@ -107,7 +114,17 @@ class SignInViewModel(
     }
 
     /** `provider` is `google`, `github` or `sso`; null shows every way to sign in on the page. */
-    fun begin(provider: String?) = work {
+    fun begin(provider: String?) {
+        val client = _look.value.googleClientId
+        if (provider == "google" && client != null) {
+            _askGoogle.value = client
+        } else {
+            beginInBrowser(provider)
+        }
+    }
+
+    private fun beginInBrowser(provider: String?) = work {
+        _askGoogle.value = null
         try {
             val answer = core.run(command("beginSignIn", "provider" to provider)) as JsonObject
             _openBrowser.value = (answer["authorizeUrl"] as JsonPrimitive).contentOrNull
@@ -117,13 +134,33 @@ class SignInViewModel(
         }
     }
 
+    /** The client id the screen should open Google's sheet for, until [googleAnswered]. */
+    private val _askGoogle = MutableStateFlow<String?>(null)
+    val askGoogle: StateFlow<String?> = _askGoogle.asStateFlow()
+
+    /** What the sheet said. Dropped when the person has since chosen another way in. */
+    fun googleAnswered(answer: GoogleSheetAnswer) {
+        if (_askGoogle.value == null) return
+        _askGoogle.value = null
+        when (answer) {
+            is GoogleSheetAnswer.Token -> complete(command("signInWithGoogle", "idToken" to answer.idToken))
+            GoogleSheetAnswer.Dismissed -> _state.value = SignInState.SignedOut(null)
+            GoogleSheetAnswer.Unavailable -> beginInBrowser("google")
+        }
+    }
+
     fun browserOpened() { _openBrowser.value = null }
 
-    fun callback(url: String) = work {
+    fun callback(url: String) {
+        _askGoogle.value = null
+        complete(command("completeSignIn", "callbackUrl" to url))
+    }
+
+    private fun complete(signIn: JsonObject) = work {
         _state.value = SignInState.Completing
         _openBrowser.value = null
         _state.value = try {
-            core.run(command("completeSignIn", "callbackUrl" to url))
+            core.run(signIn)
             SignInState.SignedIn
         } catch (failure: CoreFailure) {
             SignInState.SignedOut(failure.message)
