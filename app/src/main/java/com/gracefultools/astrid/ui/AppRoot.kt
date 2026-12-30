@@ -507,7 +507,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
             SearchScreen(search, onBack = { nav.popBackStack() }, onOpenTask = { nav.navigate("task/$it") })
         }
         composable("settings") {
-            val settings: SettingsViewModel = viewModel(factory = factory { SettingsViewModel(graph.core, graph.preferences) })
+            val settings: SettingsViewModel = viewModel(factory = factory { SettingsViewModel(graph.core, graph.preferences, beforeSignOut = graph.push::unregister) })
             val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
             val contacts: com.gracefultools.astrid.ui.settings.ContactsViewModel = viewModel(factory = factory {
                 com.gracefultools.astrid.ui.settings.ContactsViewModel(graph.core, { com.gracefultools.astrid.platform.DeviceContacts.read(appContext) })

@@ -88,6 +88,8 @@ class MainActivity : ComponentActivity() {
         if (state == SignInState.Checking) {
             com.gracefultools.astrid.ui.common.SplashLookalike()
         } else if (state == SignInState.SignedIn) {
+            // On every launch and every sign-in: this branch leaves with the session.
+            LaunchedEffect(Unit) { graph.push.register() }
             com.gracefultools.astrid.platform.NotificationPrompting(graph.notificationPrompt, graph.preferences)
             if (!app.suppressesInterruptingPrompts) {
                 com.gracefultools.astrid.platform.ReviewPrompting(graph.reviewPrompt, onArrive = deepLinks::offer)
@@ -131,7 +133,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * The hand-off's callback; a share (a file, or text — an Android extra); the New task
-     * shortcut; a tapped reminder; or a link.
+     * shortcut; a tapped reminder or push; or a link.
      */
     private fun handle(intent: Intent?) {
         intent ?: return
@@ -144,6 +146,7 @@ class MainActivity : ComponentActivity() {
                 return
             }
         }
+        com.gracefultools.astrid.platform.PushNotifications.take(intent)?.let { deepLinks.offer(it); return }
         val data = intent.data?.toString() ?: return
         if (SignInViewModel.isCallback(data)) signIn.callback(data) else DeepLinks.parse(data)?.let(deepLinks::offer)
     }

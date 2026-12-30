@@ -56,6 +56,8 @@ class SettingsViewModel(
     private val core: Core,
     private val preferences: Preferences,
     dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    /** What still needs the session that signing out ends: this phone's push (ADEV-865). */
+    private val beforeSignOut: suspend () -> Unit = {},
 ) : CoreViewModel(dispatcher) {
     private val _state = MutableStateFlow(SettingsState(theme = preferences.theme.value, rowTitleLines = preferences.rowTitleLines.value))
     val state: StateFlow<SettingsState> = _state.asStateFlow()

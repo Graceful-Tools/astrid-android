@@ -91,6 +91,10 @@ values = [
     ("astridAccentInkColor", android.get("accentInk", "").lower()),
     ("astridAccentInkDarkColor", android.get("accentInkDark", "").lower()),
     ("astridDefaultTheme", (android.get("defaultTheme") or env.get("NEXT_PUBLIC_BRAND_DEFAULT_THEME", "")).lower()),
+    ("astridFirebaseProjectId", android.get("firebaseProjectId", "")),
+    ("astridFirebaseSenderId", android.get("firebaseSenderId", "")),
+    ("astridFirebaseAppId", android.get("firebaseAppId", "")),
+    ("astridFirebaseApiKey", android.get("firebaseApiKey", "")),
     ("astridVersionCode", android.get("versionCode", "")),
     ("astridVersionName", android.get("versionName", "")),
 ]

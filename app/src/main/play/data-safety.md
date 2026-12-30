@@ -11,7 +11,11 @@ Draft (AATD-19); Jon checks these against astrid.cc/privacy before submitting.
   Collaborators and grants access — email, name and a phone number per contact, for *app
   functionality* (suggesting collaborators), encrypted at rest on the server, never shared. Play's
   answer: *Contacts* collected, optional, not shared.
-- **Not collected:** location, device identifiers, advertising ID, analytics, crash
+- **Device or other IDs (ADEV-865):** a Firebase installation ID and push token, made at sign-in, so
+  notifications reach the phone; for *app functionality*. The text of a notification passes through
+  Google's Firebase Cloud Messaging, a service provider, which Play does not count as sharing. Play's
+  answer: *Device or other IDs* collected, required, not shared.
+- **Not collected:** location, advertising ID, analytics, crash
   reports — the app has no analytics or advertising SDK.
 - **Encrypted in transit:** yes (HTTPS only).
 - **Deletion:** in the app (Account & Access → Delete account) and on astrid.cc.
