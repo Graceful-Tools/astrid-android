@@ -28,6 +28,7 @@
 # 2026-12-29, raised 11.98 -> 12.01 MB (ADEV-1453): the pin moved 9990e38 -> 41f4ec4, for the Board
 # state group in Sort & Filters (ADEV-1448), and brings an inbox row naming who did it (ADEV-1407) and
 # a wait condition moving its task to Waiting (ADEV-1445). Measured 11,991,784 bytes.
-# 2026-12-30, raised 12.01 -> 12.03 MB (ADEV-865): the pin moved 500289f -> 582db87, for the commands that
-# register a phone for push and take it off (ADEV-1553). Measured 12,013,800 bytes.
-arm64-v8a=12030000
+# 2026-12-30, raised 12.01 -> 12.10 MB (ADEV-1563): the pin moved 500289f -> f9b5c40, for Astrid
+# answering in a list of one and after her own question (ADEV-1557, ADEV-1562), and brings every list
+# filter to My Tasks (ADEV-1556) and the push token commands (ADEV-1553). Measured 12,077,160 bytes.
+arm64-v8a=12100000

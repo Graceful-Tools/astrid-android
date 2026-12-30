@@ -19,10 +19,10 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-astrid-core = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "582db876dc252d50acb51b16b33747f276e62796" }
+astrid-core = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "f9b5c400f274d7772d615ef009f5d4e0743767b7" }
 # The binding crate, from the same revision. Default features keep SQLite compiled in (an NDK link
 # finds no libsqlite3); `contracts/` adds `require-base-url`.
-astrid-uniffi = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "582db876dc252d50acb51b16b33747f276e62796" }
+astrid-uniffi = { version = "0.1", git = "https://github.com/Graceful-Tools/astrid-core.git", rev = "f9b5c400f274d7772d615ef009f5d4e0743767b7" }
 uniffi = "0.33"
 
 [profile.release]
