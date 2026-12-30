@@ -1,8 +1,10 @@
 package com.gracefultools.astrid.ui.agentsconnections
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -10,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import com.gracefultools.astrid.FakeCore
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.FailureKind
@@ -151,6 +155,34 @@ class MessagesRunnerTest {
         compose.onNodeWithText("Claude plan", substring = true).assertDoesNotExist()
     }
 
+    /** Codex takes the shared first step, and says nothing of Claude's models. */
+    @Test
+    fun `ADEV-1548 choosing Codex names it and the ChatGPT plan, and ends the command with it`() {
+        compose.setContent { AstridTheme { AgentsConnectionsScreen(vm(core("polling")), onBack = {}, onOpen = {}) } }
+        agentChoice("Codex").assertIsNotSelected()
+        agentChoice("Codex").performClick()
+        agentChoice("Codex").assertIsSelected()
+        compose.onNodeWithText("Replies take longer, and only while your computer is on. Uses your own ChatGPT plan.").assertIsDisplayed()
+        compose.onNodeWithText("On your computer, install Codex and sign in to it with your own plan.").assertExists()
+        compose.onNodeWithText("$SETUP_COMMAND --harness codex").assertExists()
+        compose.onNodeWithText("Claude Opus", substring = true).assertDoesNotExist()
+    }
+
+    /** Three names share the control, so on a small phone a name wraps instead of ending in "…". */
+    @Test
+    @Config(qualifiers = "w320dp-h1600dp")
+    fun `ADEV-1548 every agent is named in full on a small phone`() {
+        compose.setContent { AstridTheme { AgentsConnectionsScreen(vm(core("polling")), onBack = {}, onOpen = {}) } }
+        val lines = listOf("Claude Code", "GitHub Copilot", "Codex").associateWith { name ->
+            val drawn = mutableListOf<TextLayoutResult>()
+            compose.onNode(hasText(name) and hasParent(isSelectable()), useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(drawn) }
+            val text = drawn.single()
+            assertFalse("$name is cut short", text.didOverflowHeight || (0 until text.lineCount).any(text::isLineEllipsized))
+            text.lineCount
+        }
+        assertEquals("the longest name does not fit on one line here", 2, lines["GitHub Copilot"])
+    }
+
     @Test
     fun `ADEV-1397 Astrid runs it asks for no agent`() {
         compose.setContent { AstridTheme { AgentsConnectionsScreen(vm(core("api")), onBack = {}, onOpen = {}) } }
@@ -210,4 +242,4 @@ class MessagesRunnerTest {
 }
 
 /** Whole, as web has it: web's copy once lost a space and could not run (ADEV-1314). */
-private const val SETUP_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.5 astrid-agent chat --install"
+private const val SETUP_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.6 astrid-agent chat --install"

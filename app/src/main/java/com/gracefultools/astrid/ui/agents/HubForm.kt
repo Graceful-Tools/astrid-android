@@ -18,11 +18,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -62,6 +65,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gracefultools.astrid.Brand
@@ -256,25 +260,26 @@ internal fun NavRow(title: String, subtitle: String? = null, leading: (@Composab
 
 /**
  * iOS `.pickerStyle(.segmented)`: a grey track with the chosen segment raised on a white pill.
- * Each segment is a radio button to accessibility.
+ * Each segment is a radio button to accessibility. A label too long for its share wraps to a second
+ * line, and every segment keeps the height of the tallest (ADEV-1548).
  */
 @Composable
 internal fun SegmentedControl(options: List<String>, selected: Int, enabled: Boolean = true, onSelect: (Int) -> Unit) {
     val colors = AstridTheme.colors
     Row(
-        Modifier.fillMaxWidth().clip(SegmentedShapes.track).background(colors.segmentTrack).padding(Spacing.s2),
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(SegmentedShapes.track).background(colors.segmentTrack).padding(Spacing.s2),
     ) {
         options.forEachIndexed { index, label ->
             val chosen = index == selected
             Box(
-                Modifier.weight(1f).heightIn(min = ControlHeight.sm)
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = ControlHeight.sm)
                     .then(if (chosen) Modifier.shadow(AstridShadows.segmentThumb, SegmentedShapes.thumb).clip(SegmentedShapes.thumb).background(colors.segmentThumb) else Modifier)
                     .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton) { onSelect(index) }
                     .padding(horizontal = Spacing.s4, vertical = Gap.s6),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    label, style = TextStyles.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    label, style = TextStyles.footnote, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     color = if (enabled) colors.textPrimary else colors.textMuted,
                 )
             }
