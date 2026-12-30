@@ -7,7 +7,6 @@ import com.gracefultools.astrid.core.concernsChatComputer
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.CoreJson
-import com.gracefultools.astrid.core.CoreRules
 import com.gracefultools.astrid.core.command
 import com.gracefultools.astrid.model.Chat
 import com.gracefultools.astrid.model.ChatComputerStatus
@@ -26,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -110,23 +110,18 @@ class ChatViewModel(private val core: Core, private val listId: String, dispatch
     fun send(text: String, online: Boolean = true) = work {
         val content = text.trim()
         if (content.isEmpty()) return@work
-        // Shown before the send, without waiting for the server (ADEV-1287).
-        val forAstrid = online && astridAnswers(content)
-        if (forAstrid) startWorking(Brand.appName)
         try {
             val channel = _state.value.chat.channelId ?: (
                 (core.run(command("resolveChatChannel", "listId" to listId)) as? JsonObject)
                     ?.let { (it["channelId"] ?: it["id"]) as? JsonPrimitive }?.contentOrNull
                 )
-            if (channel == null) {
-                if (forAstrid) stopWorking()
-                return@work
-            }
+            if (channel == null) return@work
             // The core decides whether Astrid answers, and asks once the message is delivered, on a
             // later launch if need be (ADEV-1298). Empty: Android has no on-device model.
-            core.run(command("sendChatMessage", "channelId" to channel, "content" to content, "askAstrid" to emptyMap<String, Any>()))
+            val sent = core.run(command("sendChatMessage", "channelId" to channel, "content" to content, "askAstrid" to emptyMap<String, Any>()))
+            // The send is written down, not waited for, so this still shows at once (ADEV-1287).
+            if (online && isForAstrid(sent)) startWorking(Brand.appName)
         } catch (failure: CoreFailure) {
-            if (forAstrid) stopWorking()
             if (!failure.isStillPending) _state.update { it.copy(error = failure.message) }
         }
         load()
@@ -148,11 +143,15 @@ class ChatViewModel(private val core: Core, private val listId: String, dispatch
         computerReads?.cancel()
     }
 
-    /** The core's rule: is this a message the server answers as Astrid? */
-    private fun astridAnswers(content: String): Boolean = runCatching {
-        val answer = CoreRules.ask(command("astridReply", "content" to content, "listId" to listId)) as? JsonObject
-        (answer?.get("responder") as? JsonPrimitive)?.contentOrNull == "server"
-    }.getOrDefault(false)
+    /**
+     * Whether the server is asked to answer [sent] as Astrid: the decision the core made while
+     * sending it. Asking the `astridReply` rule again here could differ, because the core knows who
+     * is in the list and what was said last (ADEV-1563).
+     */
+    private fun isForAstrid(sent: JsonElement): Boolean {
+        val reply = (sent as? JsonObject)?.get("astridReply") as? JsonObject
+        return (reply?.get("responder") as? JsonPrimitive)?.contentOrNull == "server"
+    }
 
     private fun startWorking(name: String?) {
         typingEnds?.cancel()
