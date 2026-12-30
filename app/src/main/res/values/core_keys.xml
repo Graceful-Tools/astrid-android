@@ -123,4 +123,17 @@
     <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">Everyone on this list</string>
     <string name="core_agents_personal_work_from_only_me" formatted="false">Only me</string>
     <string name="core_agents_personal_work_from_title" formatted="false">Who can give it work</string>
+    <string name="core_empty_assigned" formatted="false">No tasks assigned yet! Check back later or create tasks for your team.</string>
+    <string name="core_empty_default" formatted="false">Let\'s fill up \"%1$s\"! Add your first task to get started.</string>
+    <string name="core_empty_default_no_name" formatted="false">Time to get organized! Add your first task to get started.</string>
+    <string name="core_empty_featured" formatted="false">This list is empty right now! Copy it to make it your own and start adding tasks.</string>
+    <string name="core_empty_filtered" formatted="false">No matching tasks! Try changing your filters or search.</string>
+    <string name="core_empty_my_tasks" formatted="false">You\'re all caught up! No tasks assigned to you right now. Time to relax!</string>
+    <string name="core_empty_no_lists" formatted="false">No lists yet. Create your first list to get started!</string>
+    <string name="core_empty_not_in_list" formatted="false">No orphaned tasks! All your tasks are organized in lists.</string>
+    <string name="core_empty_personal" formatted="false">Ready to capture your thoughts? Tap add a task to create your first task!</string>
+    <string name="core_empty_project" formatted="false">Nothing in this project yet! Add a task to get it going.</string>
+    <string name="core_empty_public" formatted="false">Share your ideas with the world! Add tasks - anyone can see this public list.</string>
+    <string name="core_empty_shared" formatted="false">Start collaborating! Add a task to get this shared list going.</string>
+    <string name="core_empty_today" formatted="false">Nothing scheduled for today! Enjoy the free time, or add something new.</string>
 </resources>

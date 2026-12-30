@@ -306,4 +306,17 @@
     <string name="core_agents_personal_work_from_everyone_on_list" formatted="false">Todos nesta lista</string>
     <string name="core_agents_personal_work_from_only_me" formatted="false">Só eu</string>
     <string name="core_agents_personal_work_from_title" formatted="false">Quem pode dar trabalho a ele</string>
+    <string name="core_empty_assigned" formatted="false">Nenhuma tarefa atribuída ainda! Volte mais tarde ou crie tarefas para sua equipe.</string>
+    <string name="core_empty_default" formatted="false">Vamos preencher \"%1$s\"! Adicione sua primeira tarefa para começar.</string>
+    <string name="core_empty_default_no_name" formatted="false">Hora de se organizar! Adicione sua primeira tarefa para começar.</string>
+    <string name="core_empty_featured" formatted="false">Esta lista está vazia! Copie para torná-la sua e comece a adicionar tarefas.</string>
+    <string name="core_empty_filtered" formatted="false">Nenhuma tarefa correspondente! Tente mudar os filtros ou a pesquisa.</string>
+    <string name="core_empty_my_tasks" formatted="false">Você está em dia! Nenhuma tarefa atribuída no momento. Hora de relaxar!</string>
+    <string name="core_empty_no_lists" formatted="false">Ainda não há listas. Crie sua primeira lista para começar!</string>
+    <string name="core_empty_not_in_list" formatted="false">Nenhuma tarefa órfã! Todas as suas tarefas estão organizadas em listas.</string>
+    <string name="core_empty_personal" formatted="false">Pronto para capturar seus pensamentos? Toque em adicionar tarefa para criar sua primeira tarefa!</string>
+    <string name="core_empty_project" formatted="false">Ainda não há nada neste projeto! Adicione uma tarefa para começar.</string>
+    <string name="core_empty_public" formatted="false">Compartilhe suas ideias com o mundo! Adicione tarefas - qualquer um pode ver esta lista pública.</string>
+    <string name="core_empty_shared" formatted="false">Comece a colaborar! Adicione uma tarefa para iniciar esta lista compartilhada.</string>
+    <string name="core_empty_today" formatted="false">Nada agendado para hoje! Aproveite o tempo livre ou adicione algo novo.</string>
 </resources>
