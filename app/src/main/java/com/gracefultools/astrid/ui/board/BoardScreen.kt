@@ -113,6 +113,8 @@ fun BoardContent(
     /** Bulk edit (ADEV-696): the board's selection, and how an action reaches every task in it. */
     selection: TaskSelection? = null,
     onApplySelection: (List<String>, Map<String, Any?>) -> Unit = { _, _ -> },
+    /** The columns' add rows are hidden where the reader cannot add, as the list's add box is (ADEV-1539). */
+    canAdd: Boolean = true,
 ) {
     val columns = state.board?.columns.orEmpty()
     val picked by (selection?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow(TaskSelectionState()) }).collectAsState()
@@ -230,6 +232,7 @@ fun BoardContent(
                     hoverIndex = hover?.takeIf { it.columnId == column.id }?.index,
                     isSelected = { id -> id == selectedTaskId || (multi && id in picked.ids) },
                     onAddCard = onAddCard,
+                    canAdd = canAdd,
                     onBounds = { columnBounds[column.id] = it },
                     onCardBounds = { id, bounds -> cardBounds[id] = column.id to bounds },
                     onOpenTask = tapCard, onMove = moveCards, onComplete = onComplete,
@@ -289,6 +292,7 @@ private fun ColumnView(
     hoverIndex: Int?,
     isSelected: (String) -> Boolean,
     onAddCard: suspend (String, String) -> Boolean,
+    canAdd: Boolean,
     onBounds: (Rect) -> Unit,
     onCardBounds: (String, Rect) -> Unit,
     onOpenTask: (String) -> Unit,
@@ -302,6 +306,7 @@ private fun ColumnView(
     menuExtras: @Composable androidx.compose.foundation.layout.ColumnScope.(TaskRow) -> Unit = {},
 ) {
     val colors = AstridTheme.colors
+    val addRow = canAdd && column.kind != "done"
     // iOS's BoardColumnView: a frame (white 0.8 on Ocean) around a recessed well (the theme's
     // background), board-column-wall walls, board-column-radius; an accent ring while a card hovers.
     val frame = when { colors.isDark -> colors.headerBg; colors == com.gracefultools.astrid.ui.theme.OceanColors -> colors.tokens.surface.copy(alpha = 0.8f); else -> colors.tokens.surface }
@@ -329,7 +334,7 @@ private fun ColumnView(
                 Text(it, style = com.gracefultools.astrid.ui.theme.TextStyles.caption, color = colors.textSecondary, maxLines = 2)
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = TouchLayout.boardColumnWall).padding(bottom = if (column.kind == "done") TouchLayout.boardColumnWall else 0.dp).background(well)) {
+        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = TouchLayout.boardColumnWall).padding(bottom = if (addRow) 0.dp else TouchLayout.boardColumnWall).background(well)) {
         if (column.cards.isEmpty() && hoverIndex == null) {
             com.gracefultools.astrid.ui.common.AstridSpeechBubble(
                 stringResource(R.string.empty_state_default), Modifier.padding(Spacing.s8).heightIn(min = TouchLayout.emptyColumnMinHeight).testTag("board.column.${column.id}.empty"),
@@ -385,7 +390,7 @@ private fun ColumnView(
             if (hoverIndex != null && hoverIndex >= column.cards.size) item { DropLine() }
         }
         }
-        if (column.kind != "done") ColumnQuickAdd(column.id, onAddCard)
+        if (addRow) ColumnQuickAdd(column.id, onAddCard)
     }
 }
 
@@ -453,7 +458,7 @@ private fun ColumnQuickAdd(columnId: String, onAdd: suspend (String, String) -> 
         scope.launch { if (!onAdd(columnId, title)) text = title }
     }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = Gap.s10, vertical = Spacing.s8),
+        Modifier.fillMaxWidth().padding(horizontal = Gap.s10, vertical = Spacing.s8).testTag("boardQuickAdd"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s8),
     ) {
         Box(

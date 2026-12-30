@@ -289,6 +289,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                             selectedTaskId = paneTaskId,
                             selection = projectVm.selection,
                             onApplySelection = projectVm::applySelection,
+                            canAdd = projectList.canAdd,
                         )
                     },
                     selectedTaskId = paneTaskId,
@@ -351,6 +352,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                                     selectedTaskId = paneTaskId,
                                     selection = boardVm.selection,
                                     onApplySelection = boardVm::applySelection,
+                                    canAdd = list.canAdd,
                                 )
                             }
                         }
