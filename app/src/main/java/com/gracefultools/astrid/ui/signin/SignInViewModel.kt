@@ -5,6 +5,7 @@ import com.gracefultools.astrid.core.ChangeKind
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.command
+import com.gracefultools.astrid.platform.GoogleSheetAnswer
 import com.gracefultools.astrid.ui.common.CoreViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +117,11 @@ class SignInViewModel(
             _state.value = SignInState.SignedOut(failure.message)
         }
     }
+
+    private val _askGoogle = MutableStateFlow<String?>(null)
+    val askGoogle: StateFlow<String?> = _askGoogle.asStateFlow()
+
+    fun googleAnswered(answer: GoogleSheetAnswer) = Unit
 
     fun browserOpened() { _openBrowser.value = null }
 

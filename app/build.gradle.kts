@@ -273,6 +273,10 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.play.review.ktx)
     implementation(libs.play.app.update.ktx)
+    // Google's own sign-in sheet (AATD-28): Credential Manager, its Play services provider, the ID token.
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     // Installs the committed baseline profile (src/release/generated/baselineProfiles) on devices
     // that did not get it from Play, so startup code is compiled ahead of time (AATD-93).
     implementation(libs.androidx.profileinstaller)
