@@ -1126,6 +1126,8 @@
     <string name="messages_agent_claude" translatable="false">Claude</string>
     <string name="messages_agent_claude_code" translatable="false">Claude Code</string>
     <string name="messages_agent_copilot" translatable="false">GitHub Copilot</string>
+    <string name="messages_agent_codex" translatable="false">Codex</string>
+    <string name="messages_agent_chatgpt" translatable="false">ChatGPT</string>
     <string name="lists_your_agents">Your agents</string>
     <string name="agents_connections_just_mine">Just mine</string>
     <string name="agents_connections_just_mine_description">Named after you. Only you give it work, unless you open it to a list.</string>

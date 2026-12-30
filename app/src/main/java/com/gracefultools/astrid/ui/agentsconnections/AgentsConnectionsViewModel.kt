@@ -105,8 +105,8 @@ sealed interface ConnectionFlow {
 /** The mailbox Astrid's own choice is stored under. */
 private const val MESSAGES_MAILBOX = "astrid"
 
-/** What the person runs on their computer, as web shows it. 1.5 is the first that can answer with Copilot. */
-private const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.5 astrid-agent chat --install"
+/** What the person runs on their computer, as web shows it. 1.6 is the first that can answer with Codex. */
+private const val MESSAGES_COMPUTER_COMMAND = "npx --yes --package=@gracefultools/astrid-sdk@1.6 astrid-agent chat --install"
 
 /**
  * The agents that can answer Messages from the person's computer (ADEV-1397), the default first: web's
@@ -126,7 +126,8 @@ enum class MessagesAgent(
     CLAUDE("claude", R.string.messages_agent_claude_code, plan = R.string.messages_agent_claude, modelNote = R.string.chat_computer_model_note),
 
     /** Its helper reads the sign-in of GitHub's command line, not Copilot's own (ADEV-1435). */
-    COPILOT("copilot", R.string.messages_agent_copilot, plan = R.string.messages_agent_copilot, installStep = R.string.chat_computer_install_copilot);
+    COPILOT("copilot", R.string.messages_agent_copilot, plan = R.string.messages_agent_copilot, installStep = R.string.chat_computer_install_copilot),
+    CODEX("codex", R.string.messages_agent_codex, plan = R.string.messages_agent_chatgpt);
 
     val command: String get() = "$MESSAGES_COMPUTER_COMMAND --harness $harness"
 }
