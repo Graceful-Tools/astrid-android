@@ -280,7 +280,6 @@
     <string name="chat_computer_which_agent">사용할 에이전트</string>
     <!-- iOS no longer has these words; Android still shows them. -->
     <string name="tasks_add_task_to_list">%1$s에 작업 추가</string>
-    <string name="empty_state_my_tasks">%1$s에 오신 것을 환영합니다! 첫 번째 작업을 추가하여 시작해 보세요.</string>
     <string name="empty_state_default">생각을 기록할 준비가 되셨나요? 첫 번째 작업을 만들어 시작해 보세요!</string>
     <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
     <string name="settings_agents_your_agents">Your agents</string>

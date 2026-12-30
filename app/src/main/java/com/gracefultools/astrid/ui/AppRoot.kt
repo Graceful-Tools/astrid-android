@@ -58,9 +58,6 @@ import kotlinx.coroutines.launch
 /** iOS PublicListBrowserView, "Featured Lists" (AATD-46). */
 const val PUBLIC_LISTS_ROUTE = "public-lists"
 
-/** The core's id for My Tasks' filters (astrid_rules::filters::my_tasks::VIRTUAL_ID). */
-private const val MY_TASKS_FILTER_ID = "virtual:my-tasks"
-
 /** iOS's My Tasks title: " - Today !! !" for the due filter and priorities chosen, marks in their colours. */
 @Composable
 private fun myTasksSuffix(state: com.gracefultools.astrid.ui.filters.FiltersState, priorityColors: List<androidx.compose.ui.graphics.Color>): androidx.compose.ui.text.AnnotatedString? {
@@ -78,17 +75,6 @@ private fun myTasksSuffix(state: com.gracefultools.astrid.ui.filters.FiltersStat
             pop()
         }
     }
-}
-
-/** iOS's getEmptyStateMessage: what an empty list says, by what kind of list it is. */
-@Composable
-private fun emptyMessage(list: com.gracefultools.astrid.model.ListSummary?, isMyTasks: Boolean): String = when {
-    list == null -> stringResource(R.string.empty_state_default)
-    isMyTasks || list.virtualListType == "my-tasks" -> stringResource(R.string.empty_state_my_tasks, stringResource(R.string.app_name))
-    list.isVirtual == true -> if (list.virtualListType == "today") stringResource(R.string.empty_state_today) else stringResource(R.string.empty_state_default)
-    list.privacy == "PUBLIC" -> stringResource(R.string.empty_state_public_list)
-    list.privacy == "SHARED" -> stringResource(R.string.empty_state_shared_list)
-    else -> stringResource(R.string.empty_state_list_with_name, list.name)
 }
 
 /** The signed-in app: the sidebar drawer over a list, with detail, search and settings pushed on top. */
@@ -285,7 +271,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                     onRefresh = projectVm::refresh,
                     onLoadMore = {},
                     onDismissError = projectVm::dismissError,
-                    emptyMessage = emptyMessage(null, false),
+                    emptyMessage = { com.gracefultools.astrid.ui.common.EmptyWords.project(project.lists.size, projectList.canAdd, projectList.tasksHidden) },
                     viewMode = mode,
                     hasBoard = true,
                     includesMessages = false,
@@ -331,7 +317,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                 com.gracefultools.astrid.ui.common.WaitingConditionPrompt(boardVm.waiting)
                 var filtering by remember { mutableStateOf(false) }
                 val myFilters: com.gracefultools.astrid.ui.filters.FiltersViewModel? = if (isMyTasks) viewModel(
-                    key = "filters-my-tasks", factory = factory { com.gracefultools.astrid.ui.filters.FiltersViewModel(graph.core, MY_TASKS_FILTER_ID) },
+                    key = "filters-my-tasks", factory = factory { com.gracefultools.astrid.ui.filters.FiltersViewModel(graph.core, com.gracefultools.astrid.ui.common.MY_TASKS_ID) },
                 ) else null
                 val myFilterState = myFilters?.state?.collectAsStateWithLifecycle()?.value
                 if (filtering && myFilters != null) {
@@ -370,7 +356,7 @@ fun AppRoot(graph: AppGraph, onSignedOut: () -> Unit, onDeepLink: DeepLinks) {
                         }
                     },
                     messages = chat,
-                    emptyMessage = emptyMessage(selected, isMyTasks),
+                    emptyMessage = { com.gracefultools.astrid.ui.common.EmptyWords.list(selected, isMyTasks, featured != null, list.canAdd, list.tasksHidden) },
                     state = list,
                     // A permanent sidebar has nothing to open: no button that does nothing.
                     onMenu = if (permanentSidebar) null else ({ scope.launch { drawer.open() } }),

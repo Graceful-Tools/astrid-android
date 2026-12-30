@@ -145,7 +145,7 @@ class FiltersViewModel(
                     )
                 }
             }
-        if (listId != MY_TASKS && projectId == null) runCatching { core.run(command("list", "listId" to listId)) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.let { list ->
+        if (listId != com.gracefultools.astrid.ui.common.MY_TASKS_ID && projectId == null) runCatching { core.run(command("list", "listId" to listId)) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.let { list ->
             fun flag(name: String) = (list[name] as? kotlinx.serialization.json.JsonPrimitive)?.content
             _state.update {
                 it.copy(
@@ -179,8 +179,6 @@ class FiltersViewModel(
     }
 
     companion object {
-        private const val MY_TASKS = "virtual:my-tasks"
-
         /** A project view's Sort & Filters (ADEV-712). */
         fun forProject(core: Core, projectId: String, dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate) =
             FiltersViewModel(core, "project:$projectId", dispatcher, projectId)

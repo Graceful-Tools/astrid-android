@@ -116,10 +116,7 @@
     <string name="tasks_task_id_copy">Aufgaben-ID kopieren</string>
     <string name="common_back">Zurück</string>
     <string name="tasks_loading">Aufgaben werden geladen...</string>
-    <string name="empty_state_today">Nichts für heute geplant! Genieße die freie Zeit oder füge etwas Neues hinzu.</string>
     <string name="empty_state_public_list">Teile deine Ideen! Füge Aufgaben hinzu – jeder kann diese Liste sehen.</string>
-    <string name="empty_state_shared_list">Beginne zusammenzuarbeiten! Füge eine Aufgabe hinzu, um diese geteilte Liste zu starten.</string>
-    <string name="empty_state_list_with_name">Lass uns \"%1$s\" füllen! Füge deine erste Aufgabe hinzu, um zu starten.</string>
     <string name="tasks_priority">Priorität</string>
     <string name="tasks_assignee">Wer</string>
     <string name="assignee_unassigned">Nicht zugewiesen</string>

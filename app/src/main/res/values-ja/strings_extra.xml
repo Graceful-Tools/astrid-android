@@ -280,7 +280,6 @@
     <string name="chat_computer_which_agent">使用するエージェント</string>
     <!-- iOS no longer has these words; Android still shows them. -->
     <string name="tasks_add_task_to_list">%1$sにタスクを追加</string>
-    <string name="empty_state_my_tasks">%1$sへようこそ！最初のタスクを追加して始めましょう。</string>
     <string name="empty_state_default">考えを記録する準備はできましたか？最初のタスクを作成して始めましょう！</string>
     <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
     <string name="settings_agents_your_agents">Your agents</string>

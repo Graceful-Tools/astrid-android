@@ -73,6 +73,7 @@ class WireSchemaContractTest {
         TaskFields.serializer().descriptor to "Task",
         ListSummary.serializer().descriptor to "TaskList",
         ListDetail.serializer().descriptor to "TaskList",
+        com.gracefultools.astrid.model.ListMemberRef.serializer().descriptor to "ListMember",
         ListSupportFlags.serializer().descriptor to "ListSupports",
         AccountUser.serializer().descriptor to "User",
         UserSummary.serializer().descriptor to "User",

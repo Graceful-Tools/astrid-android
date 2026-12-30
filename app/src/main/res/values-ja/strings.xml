@@ -116,10 +116,7 @@
     <string name="tasks_task_id_copy">タスクIDをコピー</string>
     <string name="common_back">戻る</string>
     <string name="tasks_loading">タスクを読み込み中...</string>
-    <string name="empty_state_today">今日の予定はありません！自由時間を楽しむか、何か新しいことを追加しましょう。</string>
     <string name="empty_state_public_list">アイデアを世界と共有しましょう！タスクを追加してください。誰でもこのリストを見ることができます。</string>
-    <string name="empty_state_shared_list">コラボレーションを始めましょう！この共有リストを開始するためにタスクを追加してください。</string>
-    <string name="empty_state_list_with_name">「%1$s」を埋めましょう！最初のタスクを追加して始めましょう。</string>
     <string name="tasks_priority">優先度</string>
     <string name="tasks_assignee">誰</string>
     <string name="assignee_unassigned">未割り当て</string>

@@ -280,7 +280,6 @@
     <string name="chat_computer_which_agent">使用哪个智能体</string>
     <!-- iOS no longer has these words; Android still shows them. -->
     <string name="tasks_add_task_to_list">向 %1$s 添加任务</string>
-    <string name="empty_state_my_tasks">欢迎使用 %1$s！添加您的第一个任务开始吧。</string>
     <string name="empty_state_default">准备好记录您的想法了吗？创建您的第一个任务开始吧！</string>
     <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
     <string name="settings_agents_your_agents">Your agents</string>

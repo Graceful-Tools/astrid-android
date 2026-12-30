@@ -9,6 +9,8 @@ import com.gracefultools.astrid.core.command
 import com.gracefultools.astrid.model.RowWindow
 import com.gracefultools.astrid.model.TaskRow
 import com.gracefultools.astrid.ui.common.CoreViewModel
+import com.gracefultools.astrid.ui.common.MY_TASKS_ID
+import com.gracefultools.astrid.ui.common.hidesTasks
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +52,8 @@ data class TaskListState(
      * funnel says so, as Windows' Filters button does (ADEV-704). A named list's gear does not (ADEV-1194).
      */
     val filtersOn: Boolean = false,
+    /** No rows are drawn, though there are tasks here: a filter hides every one (ADEV-1521). */
+    val tasksHidden: Boolean = false,
     /**
      * A project view's sections (ADEV-712): one per list when sorted by List, else one with no
      * head. Null for a list, which draws [rows] as they are.
@@ -184,8 +188,11 @@ class TaskListViewModel(
                 RowWindow.serializer(),
                 core.run(rowsCommand(listId, 0, wanted)),
             )
+            // My Tasks is asked whatever its window says: that does not count its priorities (ADEV-1523).
+            // Before the rows are shown, so the wrong words are never drawn first.
+            val hidden = window.rows.isEmpty() && (window.isFiltered || listId == MY_TASKS_ID) && core.hidesTasks(listId)
             if (mine != generation) return@work
-            _state.update { it.copy(rows = window.rows, total = window.total, loading = false, sortBy = window.sortBy, canAdd = window.canAddTasks) }
+            _state.update { it.copy(rows = window.rows, tasksHidden = hidden, total = window.total, loading = false, sortBy = window.sortBy, canAdd = window.canAddTasks) }
         } catch (failure: CoreFailure) {
             if (mine == generation) _state.update { it.copy(loading = false, error = failure.shown()) }
         }

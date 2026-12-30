@@ -116,10 +116,7 @@
     <string name="tasks_task_id_copy">작업 ID 복사</string>
     <string name="common_back">뒤로</string>
     <string name="tasks_loading">작업을 불러오는 중...</string>
-    <string name="empty_state_today">오늘 예정된 것이 없습니다! 자유 시간을 즐기거나 새로운 것을 추가하세요.</string>
     <string name="empty_state_public_list">아이디어를 세상과 공유하세요! 작업을 추가하면 누구나 이 목록을 볼 수 있습니다.</string>
-    <string name="empty_state_shared_list">협업을 시작하세요! 이 공유 목록을 시작하기 위해 작업을 추가하세요.</string>
-    <string name="empty_state_list_with_name">\"%1$s\"을(를) 채워봅시다! 첫 번째 작업을 추가하여 시작하세요.</string>
     <string name="tasks_priority">우선순위</string>
     <string name="tasks_assignee">누구</string>
     <string name="assignee_unassigned">미할당</string>

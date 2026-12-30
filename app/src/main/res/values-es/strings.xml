@@ -116,10 +116,7 @@
     <string name="tasks_task_id_copy">Copiar ID de tarea</string>
     <string name="common_back">Atrás</string>
     <string name="tasks_loading">Cargando tus tareas...</string>
-    <string name="empty_state_today">¡Nada programado para hoy! Disfruta el tiempo libre o agrega algo nuevo.</string>
     <string name="empty_state_public_list">¡Comparte tus ideas con el mundo! Agrega tareas - todos pueden ver esta lista pública.</string>
-    <string name="empty_state_shared_list">¡Comienza a colaborar! Agrega una tarea para iniciar esta lista compartida.</string>
-    <string name="empty_state_list_with_name">¡Llenemos \"%1$s\"! Agrega tu primera tarea para comenzar.</string>
     <string name="tasks_priority">Prioridad</string>
     <string name="tasks_assignee">Quién</string>
     <string name="assignee_unassigned">Sin asignar</string>

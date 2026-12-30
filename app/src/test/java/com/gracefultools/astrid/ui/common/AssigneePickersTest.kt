@@ -62,7 +62,7 @@ class AssigneePickersTest {
                 TaskListScreen(
                     title = "Garden", state = TaskListState(listId = "l1", quickAdd = defaults), onMenu = {}, onOpenTask = {},
                     onComplete = {}, onAdd = { null }, onRefresh = {}, onLoadMore = {}, onDismissError = {},
-                    emptyMessage = "", onPickAssignee = { picked += it }, onConnectAgents = { connects++ },
+                    emptyMessage = { "" }, onPickAssignee = { picked += it }, onConnectAgents = { connects++ },
                 )
             }
         }

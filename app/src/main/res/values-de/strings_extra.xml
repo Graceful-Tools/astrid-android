@@ -282,7 +282,6 @@
     <string name="chat_computer_which_agent">Welcher Agent</string>
     <!-- iOS no longer has these words; Android still shows them. -->
     <string name="tasks_add_task_to_list">Aufgabe zu %1$s hinzufügen</string>
-    <string name="empty_state_my_tasks">Willkommen bei %1$s! Füge deine erste Aufgabe hinzu, um loszulegen.</string>
     <string name="empty_state_default">Bereit, deine Gedanken festzuhalten? Erstelle deine erste Aufgabe!</string>
     <string name="settings_agents_description">Choose who runs each agent. %1$s can run it in the cloud, your own harness can poll the queue, or your webhook server can receive work.</string>
     <string name="settings_agents_your_agents">Your agents</string>

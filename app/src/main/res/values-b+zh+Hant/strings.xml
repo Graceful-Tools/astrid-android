@@ -116,10 +116,7 @@
     <string name="tasks_task_id_copy">複製任務 ID</string>
     <string name="common_back">返回</string>
     <string name="tasks_loading">正在加載任務...</string>
-    <string name="empty_state_today">今天沒有安排！享受空閒時間，或新增新任務。</string>
     <string name="empty_state_public_list">與世界分享您的想法！添加任務 - 任何人都可以看到此公開清單。</string>
-    <string name="empty_state_shared_list">開始協作吧！新增一個任務來啟動這個共享列表。</string>
-    <string name="empty_state_list_with_name">讓我們填滿「%1$s」！新增你的第一個任務開始吧。</string>
     <string name="tasks_priority">優先級</string>
     <string name="tasks_assignee">誰</string>
     <string name="assignee_unassigned">未分配</string>

@@ -116,10 +116,7 @@
     <string name="tasks_task_id_copy">Copia ID attività</string>
     <string name="common_back">Indietro</string>
     <string name="tasks_loading">Caricamento compiti...</string>
-    <string name="empty_state_today">Niente in programma per oggi! Goditi il tempo libero o aggiungi qualcosa di nuovo.</string>
     <string name="empty_state_public_list">Condividi le tue idee! Aggiungi compiti - chiunque può vedere questa lista.</string>
-    <string name="empty_state_shared_list">Inizia a collaborare! Aggiungi un\'attività per far partire questa lista condivisa.</string>
-    <string name="empty_state_list_with_name">Riempiamo \"%1$s\"! Aggiungi la tua prima attività per iniziare.</string>
     <string name="tasks_priority">Priorità</string>
     <string name="tasks_assignee">Chi</string>
     <string name="assignee_unassigned">Non assegnato</string>
