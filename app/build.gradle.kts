@@ -296,6 +296,25 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
 }
 
+/**
+ * The Android runtimes Robolectric runs tests on (ADEV-1542). Left to itself it downloads them while
+ * the tests run, outside Gradle's cache, locks and checksums, and one failed download fails dozens of
+ * tests. One configuration per SDK: they are versions of one module, so sharing one would keep only
+ * the newest. A test that needs another SDK adds it here and in gradle/libs.versions.toml.
+ */
+val robolectricRuntimes = mapOf(35 to libs.android.all.sdk35, 36 to libs.android.all.sdk36).map { (sdk, runtime) ->
+    configurations.create("robolectricRuntimeSdk$sdk") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }.also { dependencies.add(it.name, runtime) }
+}
+
+/** Those jars in one folder under their Maven names, which is how Robolectric's offline mode finds them. */
+val robolectricRuntimeJars = tasks.register<Sync>("robolectricRuntimeJars") {
+    from(robolectricRuntimes)
+    into(layout.buildDirectory.dir("robolectric-runtimes"))
+}
+
 tasks.withType<Test>().configureEach {
     systemProperty("jna.library.path", rootProject.file("corebridge/src/test/resources/native").absolutePath)
     // Robolectric's SDK 36 runtime sets FileDescriptor internals through SharedSecrets, which JDK 21

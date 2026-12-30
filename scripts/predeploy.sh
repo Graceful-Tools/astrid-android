@@ -84,6 +84,9 @@ if [[ "$(uname)" == Darwin ]]; then
   scripts/test-fixall-loop.sh
 fi
 
+step "TEMPORARY (ADEV-1542): the locks and checksums, as scripts/write-dependency-locks.sh writes them"
+scripts/write-dependency-locks.sh
+git diff -U1 -- '*.lockfile' gradle/verification-metadata.xml
 step "gradle: unit tests"
 ./gradlew --console=plain testDebugUnitTest
 if [[ "$mode" != "--quick" ]]; then
