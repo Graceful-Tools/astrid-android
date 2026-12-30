@@ -19,9 +19,10 @@ import org.junit.Test
 
 /**
  * ADEV-1287: the one line over the message box that says where an agent's answer is. Whether Astrid
- * answers a message is the real core's rule (`astridReply`); the computer's state is the core's
- * `chatComputer`. Tests run in [chatTest], which closes every chat they open: an open message is
- * read again for ever, so a failed test would hang instead of failing.
+ * answers a message comes back with the send (AstridReplyInListsTest has the real core decide it);
+ * the computer's state is the core's `chatComputer`. Tests run in [chatTest], which closes every
+ * chat they open: an open message is read again for ever, so a failed test would hang instead of
+ * failing.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatReplyLineTest {
@@ -37,7 +38,11 @@ class ChatReplyLineTest {
     private fun core(state: String? = null) = FakeCore().apply {
         answer("chat", """{"channelId":"c1","messages":[$mine]}""")
         computer(state)
+        sendAnsweredBy("server")
     }
+
+    private fun FakeCore.sendAnsweredBy(responder: String) =
+        answer("sendChatMessage", """{"id":"temp_1","astridReply":{"responder":"$responder","prompt":""}}""")
 
     private fun TestScope.open(core: FakeCore, listId: String = "virtual:my-tasks") =
         ChatViewModel(core, listId, UnconfinedTestDispatcher(testScheduler)).apply { opened() }.also { chats += it }
@@ -60,11 +65,14 @@ class ChatReplyLineTest {
     }
 
     @Test
-    fun `ADEV-1287 in a list only a message to Astrid shows her working`() = chatTest {
-        val vm = open(core(), "l1")
+    fun `ADEV-1563 only a message the core says is hers shows her working`() = chatTest {
+        val core = core()
+        val vm = open(core, "l1")
+        core.sendAnsweredBy("nobody")
         vm.send("hello all")
         assertNull(vm.reply)
-        vm.send("@[Astrid](u-astrid) what is due?")
+        core.sendAnsweredBy("server")
+        vm.send("Yes")
         assertEquals(ReplyStage.WORKING, vm.reply?.stage)
     }
 
