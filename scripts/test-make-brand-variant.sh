@@ -30,6 +30,7 @@ has "$p" "astridAgentEmailDomain=agents.acme.example"
 has "$p" "astridAccentColor=#a855f7"
 lacks "$p" astridInboundTaskEmail                    # blank stays out: the build uses Astrid's
 lacks "$p" astridHandoffClientId
+lacks "$p" astridFirebase                              # no project of its own: no push, never Astrid's (ADEV-865)
 
 # Everything written is LF, whatever the profile's checkout (ADEV-674: astrid-web on Windows is
 # CRLF, and Python on Windows writes CRLF in text mode), or brands/acme reads as stale there.
@@ -43,7 +44,8 @@ python3 -I - "$work/acme.brand.json" <<'PY'
 import json, sys
 p = json.load(open(sys.argv[1]))
 p["android"] = {"applicationId": "com.acme.android", "appName": "Acme Tasks", "handoffClientId": "acme-android",
-                "linkAutoVerify": True}
+                "linkAutoVerify": True, "firebaseProjectId": "acme-push", "firebaseSenderId": "42",
+                "firebaseAppId": "1:42:android:ab", "firebaseApiKey": "acme-key"}
 json.dump(p, open(sys.argv[1], "w"))
 PY
 "$root/scripts/make-brand-variant.sh" "$work/acme.brand.json" --out "$work/out" >/dev/null
@@ -51,6 +53,10 @@ has "$p" "astridApplicationId=com.acme.android"
 has "$p" "astridAppName=Acme Tasks"
 has "$p" "astridHandoffClientId=acme-android"
 has "$p" "astridLinkAutoVerify=true"
+has "$p" "astridFirebaseProjectId=acme-push"
+has "$p" "astridFirebaseSenderId=42"
+has "$p" "astridFirebaseAppId=1:42:android:ab"
+has "$p" "astridFirebaseApiKey=acme-key"
 
 # --- versioning and the Play listing (AATD-90, second slice) ------------------------------------
 lacks "$p" astridVersionCode                         # no android.versionCode: Astrid's default

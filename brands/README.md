@@ -30,6 +30,7 @@ scripts/make-brand-variant.sh path/to/partner.brand.json # any profile, no astri
 It maps the profile's `env` (name, wordmark, domain, URL scheme, emails, accent) and takes the
 package from the first entry of `BRAND_ANDROID_APP_LINKS`. An optional `android` block holds what only
 the app knows: `applicationId`, `appName`, `handoffClientId`, `linkHosts`, `linkAutoVerify`,
+`firebaseProjectId`, `firebaseSenderId`, `firebaseAppId`, `firebaseApiKey`,
 `accentHoverColor`, `accentTextColor`, `accentInk`, `accentInkDark`, `defaultTheme`, `versionCode`, `versionName`, `play` and the artwork (both
 below). It writes `brand.properties`, the Play listing, the artwork and a copy of the profile. Re-run it after the profile changes;
 predeploy fails while `brands/acme` is stale.
@@ -85,6 +86,7 @@ unset. With nothing set, every value is Astrid's and the build is the one it alw
 | `astridLinkAutoVerify` | `false` | `true` makes Android verify those hosts, so their links open the app with no chooser. Only once every host serves the `assetlinks.json` below |
 | `astridUrlScheme` | `astrid` | The custom scheme: deep links, the launcher shortcut, and the sign-in callback the core accepts |
 | `astridHandoffClientId` | (the core's `android`) | The id the server's hand-off registry knows the app by |
+| `astridFirebaseProjectId`, `-SenderId`, `-AppId`, `-ApiKey` | Astrid's, for Astrid's package only | The Firebase project push comes through (ADEV-865): `project_id`, `project_number`, `mobilesdk_app_id` and `current_key` in its `google-services.json`. All four or none; with none, the build has no push. The server needs that project's service-account key |
 | `astridSupportEmail` | `support@astrid.cc` | Feedback mail |
 | `astridInboundTaskEmail` | `remindme@astrid.cc` | Email-to-task address |
 | `astridAgentEmailDomain` | `astrid.cc` | The domain shown on agent identities |

@@ -83,6 +83,7 @@ app/Astrid (Compose)  ──  corebridge (Kotlin facade + UniFFI bindings)  ─�
 | Sign-in | ASWebAuthenticationSession / native Apple, Google | Browser hand-off in a Custom Tab, `astrid://auth/callback` |
 | Reachability | NWPathMonitor | `ConnectivityManager.NetworkCallback` → `NetworkRestored` |
 | Background refresh | BGTask | WorkManager periodic work → `Sync` |
+| Push | APNs | Firebase Cloud Messaging (`platform/Push.kt`, ADEV-865): `registerPushToken` after sign-in, `unregisterPushToken` before sign-out; reminders stay the phone's own |
 | Reminders | UserNotifications | NotificationManager + AlarmManager/WorkManager, actions → `CompleteTask` / `SnoozeReminder` |
 | Share extension | Share extension | `ACTION_SEND` activity |
 | Sidebar | Overlay sidebar (iPhone) | `ModalNavigationDrawer` |

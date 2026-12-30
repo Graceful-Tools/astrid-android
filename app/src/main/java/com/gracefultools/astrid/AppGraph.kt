@@ -16,7 +16,11 @@ class AppGraph(
     val core: Core,
     val scope: CoroutineScope,
     val preferences: Preferences,
+    pushTokens: com.gracefultools.astrid.platform.PushTokens? = null,
 ) {
+    /** This phone's push registration (ADEV-865). */
+    val push = com.gracefultools.astrid.platform.PushRegistration(core, pushTokens)
+
     /** iOS NotificationPromptManager: one for the app, so a due date set anywhere can ask. */
     val notificationPrompt = com.gracefultools.astrid.platform.NotificationPrompt(preferences)
 
@@ -39,6 +43,7 @@ class AppGraph(
                 core = core,
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
                 preferences = Preferences(context),
+                pushTokens = com.gracefultools.astrid.platform.FirebasePushTokens.of(context),
             )
         }
     }

@@ -53,6 +53,25 @@ val brandLinkAutoVerify: Boolean = brand("astridLinkAutoVerify", "false").lowerc
     it == "true"
 }
 
+/**
+ * The Firebase project push comes through (ADEV-865), under the resource names Firebase starts itself
+ * from: what its google-services plugin would write from google-services.json. These name the app and
+ * ship in every APK; the key that may send is the server's alone. A partner's package needs its own
+ * project: with none, Firebase never starts and that build has no push.
+ */
+val hostedApplicationId = "com.gracefultools.astrid"
+val brandApplicationId = brand("astridApplicationId", hostedApplicationId)
+val brandFirebase: Map<String, String> = listOf(
+    Triple("project_id", "astridFirebaseProjectId", "astrid-res"),
+    Triple("gcm_defaultSenderId", "astridFirebaseSenderId", "195880614240"),
+    Triple("google_app_id", "astridFirebaseAppId", "1:195880614240:android:dd7c5dfa0f00afcd774605"),
+    Triple("google_api_key", "astridFirebaseApiKey", "AIzaSyD3mUgP0M8qiocdRwTHQNEIWf4vSryA8e4"),
+).associate { (resource, property, hosted) ->
+    resource to brand(property, if (brandApplicationId == hostedApplicationId) hosted else "")
+}.filterValues { it.isNotEmpty() }.also {
+    require(it.size == 0 || it.size == 4) { "astridFirebase*: set all four of ProjectId, SenderId, AppId and ApiKey, or none" }
+}
+
 android {
     namespace = "com.gracefultools.astrid"
     compileSdk = 37
@@ -62,7 +81,7 @@ android {
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = brand("astridApplicationId", "com.gracefultools.astrid")
+        applicationId = brandApplicationId
         minSdk = 28
         targetSdk = 36
         // Per build (AATD-90): `-PastridVersionCode` from CI (or ORG_GRADLE_PROJECT_astridVersionCode),
@@ -117,6 +136,7 @@ android {
         brandField("ASTRID_APP_NAME", brand("astridAppName", "Astrid"))   // Brand.appName, for code (AATD-90)
         resValue("string", "app_name", brand("astridAppName", "Astrid"))
         resValue("string", "brand_wordmark", brand("astridWordmark", "astrid"))
+        brandFirebase.forEach { (name, value) -> resValue("string", name, value) }
         manifestPlaceholders += mapOf(
             "astridUrlScheme" to brandUrlScheme,
             "astridLinkHost" to brandLinkHosts.first(),
@@ -273,6 +293,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.play.review.ktx)
     implementation(libs.play.app.update.ktx)
+    implementation(libs.firebase.messaging)
     // Google's own sign-in sheet (AATD-28): Credential Manager, its Play services provider, the ID token.
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services)
