@@ -42,4 +42,15 @@ if grep -h '^org.bouncycastle:' -- *gradle.lockfile */gradle.lockfile | grep -v 
   fail "a lockfile pins a Bouncy Castle other than $floor"
 fi
 
+# ADEV-1542: Robolectric's runtimes are ordinary dependencies, locked and checksummed like the rest.
+# Undeclared, Robolectric downloads them while the tests run and a failed download turns CI red.
+runtimes="$(sed -n 's/^androidAllSdk[0-9]* = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"
+[[ -n "$runtimes" ]] || fail "gradle/libs.versions.toml declares no Robolectric runtime (androidAllSdkNN)"
+for v in $runtimes; do
+  grep -q "^org.robolectric:android-all-instrumented:$v=" app/gradle.lockfile \
+    || fail "app/gradle.lockfile does not lock Robolectric's runtime $v: scripts/write-dependency-locks.sh"
+  grep -q "android-all-instrumented-$v.jar" "$meta" \
+    || fail "$meta has no checksum for Robolectric's runtime $v: scripts/write-dependency-locks.sh"
+done
+
 echo "✓ dependency locks and checksums (ADEV-352)"

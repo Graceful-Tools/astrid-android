@@ -47,10 +47,24 @@ moves every Bouncy Castle artifact up to `astrid.bouncyCastle` in `gradle.proper
 `scripts/test-dependency-locks.sh` fails if a lockfile pins any other version. Remove the rule once
 an AGP upgrade brings that version or later on its own.
 
+## Robolectric's Android runtimes
+
+Robolectric runs each test on an Android runtime jar, `org.robolectric:android-all-instrumented`, one
+version per SDK. By default it downloads them while the tests run, outside Gradle, so one failed
+download turned CI red with no code at fault (ADEV-1542). Here they are ordinary dependencies: declared
+as `androidAllSdkNN` in `gradle/libs.versions.toml`, locked, checksummed, and copied into
+`app/build/robolectric-runtimes`. The tests run with `robolectric.offline=true`, so Robolectric reads
+that folder and never the network.
+
+- **A test that needs another SDK** (`@Config(sdk = [NN])`, or a new `targetSdk`) needs its runtime
+  declared first: add it to the catalog and to `robolectricRuntimes` in `app/build.gradle.kts`, then
+  run `scripts/write-dependency-locks.sh`.
+- **Upgrading Robolectric must move these versions too.** Each release names its own runtimes, in
+  `DefaultSdkProvider`. `RobolectricRuntimesTest` compares them with what is declared and names the
+  jar it could not find.
+
 ## What is not covered
 
-- **Robolectric's `android-all` jars** are downloaded by Robolectric at test time, outside Gradle,
-  so they are neither locked nor checksummed.
 - **The Rust core** is locked by `core/Cargo.lock`, which the Socket gate reads as well, and is
   checked against RustSec by `cargo deny`.
 - `org.rustls:rustls-platform-verifier` comes from the rustls project's own Maven archive, not

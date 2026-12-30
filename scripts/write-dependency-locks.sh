@@ -29,7 +29,8 @@ echo "── checksums ──"
 # --refresh-dependencies: a clean machine (CI) also fetches POMs and BOMs this one has cached from
 # earlier resolutions, and Gradle records only what it fetches. Without it CI fails verification on them.
 ./gradlew --console=plain -q --refresh-dependencies --write-verification-metadata sha256 "${deps[@]}" \
-  lintDebug assembleDebug assembleDebugAndroidTest compileDebugUnitTestKotlin :baselineprofile:assemble >/dev/null
+  lintDebug assembleDebug assembleDebugAndroidTest compileDebugUnitTestKotlin :app:robolectricRuntimeJars \
+  :baselineprofile:assemble >/dev/null
 
 echo "── aapt2 for every OS ──"
 python3 -I - "$meta" <<'PY'
