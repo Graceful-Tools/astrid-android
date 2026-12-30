@@ -7,6 +7,7 @@ import com.gracefultools.astrid.core.CoreJson
 import com.gracefultools.astrid.core.CoreSession
 import com.gracefultools.astrid.core.command
 import com.gracefultools.astrid.signInLocally
+import com.gracefultools.astrid.startLocalCore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -40,7 +41,7 @@ class AstridReplyAfterRestartTest {
         val cache = folder.root.resolve("astrid.db").path
         val credentials = MemoryCredentials()
 
-        val core = CoreSession.start(cache, credentials, background = false, baseUrl = origin)
+        val core = startLocalCore(cache, credentials, origin)
         val vm = Server(port).use {
             core.signInLocally()
             ChatViewModel(core, "virtual:my-tasks", Dispatchers.Default).also { vm ->
@@ -54,7 +55,7 @@ class AstridReplyAfterRestartTest {
         core.stop()
 
         Server(port).use { server ->
-            val restarted = CoreSession.start(cache, credentials, background = false, baseUrl = origin)
+            val restarted = startLocalCore(cache, credentials, origin)
             restarted.runOrOffline("networkRestored")
             for (attempt in 1..100) {
                 if (server.asked.isNotEmpty()) break

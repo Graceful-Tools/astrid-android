@@ -88,3 +88,24 @@ suspend fun CoreSession.signInLocally() {
     val state = url.substringAfter("state=").substringBefore('&')
     run(command("completeSignIn", "callbackUrl" to "astrid://auth/callback?code=abc&state=$state"))
 }
+
+/** A real core over [cachePath] that talks to [origin], with no background loops. */
+fun startLocalCore(cachePath: String, credentials: CredentialStore, origin: String): CoreSession {
+    claimCallbacks()
+    return CoreSession.start(cachePath, credentials, background = false, baseUrl = origin)
+}
+
+/**
+ * Points the native core's callbacks back at this test's copy of the binding. They are one table per
+ * process, written by whichever copy loaded last, and each Robolectric sandbox loads one of its own
+ * (LocalAstridTest). An app loads the binding once. By reflection: the generated names are internal.
+ */
+private fun claimCallbacks() {
+    val library = Class.forName("uniffi.astrid_uniffi.UniffiLib")
+    val instance = library.getField("INSTANCE").get(null)
+    for (callback in listOf("CredentialStore", "ChangeListener")) {
+        val table = Class.forName("uniffi.astrid_uniffi.uniffiCallbackInterface$callback")
+        table.methods.single { it.name.startsWith("register") && it.parameterTypes.contentEquals(arrayOf(library)) }
+            .invoke(table.getField("INSTANCE").get(null), instance)
+    }
+}

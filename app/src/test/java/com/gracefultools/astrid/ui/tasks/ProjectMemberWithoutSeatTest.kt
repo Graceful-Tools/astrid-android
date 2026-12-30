@@ -7,6 +7,7 @@ import com.gracefultools.astrid.core.CoreSession
 import com.gracefultools.astrid.core.command
 import com.gracefultools.astrid.model.TaskDetail
 import com.gracefultools.astrid.signInLocally
+import com.gracefultools.astrid.startLocalCore
 import com.gracefultools.astrid.ui.common.SelectionActions
 import com.gracefultools.astrid.ui.common.SelectionNotice
 import com.gracefultools.astrid.ui.common.SelectionReason
@@ -83,7 +84,7 @@ class ProjectMemberWithoutSeatTest {
     /** Signed in as `me` and synced, with the project's list open: two tasks somebody else wrote. */
     private fun onTheList(projectMember: String, seats: String, check: suspend (CoreSession, TaskListViewModel, Server) -> Unit) = runBlocking {
         Server(projectMember, seats).use { server ->
-            val core = CoreSession.start(folder.root.resolve("astrid.db").path, MemoryCredentials(), background = false, baseUrl = server.origin)
+            val core = startLocalCore(folder.root.resolve("astrid.db").path, MemoryCredentials(), server.origin)
             core.signInLocally()
             core.run(command("sync"))
             val vm = TaskListViewModel(core, Dispatchers.Default, locale = { "en-US" })
