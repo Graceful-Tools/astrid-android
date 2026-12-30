@@ -9,11 +9,6 @@ cd "$(dirname "$0")/.."
 [[ -f "$HOME/dev-tools/android-env.sh" ]] && source "$HOME/dev-tools/android-env.sh"
 
 mode="${1:-}"
-# TEMPORARY (AATD-28), gone in the next commit: the minified release builds, and keeps the provider.
-scripts/build-core.sh
-./gradlew --console=plain :app:assembleRelease
-echo RELEASE-CHECK; ls -l app/build/outputs/apk/release
-grep -E "^androidx.credentials.playservices.(CredentialProvider[A-Za-z]*|HiddenActivity) -> " app/build/outputs/mapping/release/mapping.txt
 step() { printf '\n── %s ──\n' "$*"; }
 
 if [[ -f core/Cargo.toml ]]; then
