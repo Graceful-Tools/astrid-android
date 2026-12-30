@@ -315,6 +315,7 @@
     <string name="core_empty_not_in_list" formatted="false">Nenhuma tarefa órfã! Todas as suas tarefas estão organizadas em listas.</string>
     <string name="core_empty_personal" formatted="false">Pronto para capturar seus pensamentos? Toque em adicionar tarefa para criar sua primeira tarefa!</string>
     <string name="core_empty_project" formatted="false">Ainda não há nada neste projeto! Adicione uma tarefa para começar.</string>
+    <string name="core_empty_read_only" formatted="false">Ainda não há tarefas aqui! Quando alguém adicionar uma, ela aparecerá aqui.</string>
     <string name="core_empty_public" formatted="false">Compartilhe suas ideias com o mundo! Adicione tarefas - qualquer um pode ver esta lista pública.</string>
     <string name="core_empty_shared" formatted="false">Comece a colaborar! Adicione uma tarefa para iniciar esta lista compartilhada.</string>
     <string name="core_empty_today" formatted="false">Nada agendado para hoje! Aproveite o tempo livre ou adicione algo novo.</string>

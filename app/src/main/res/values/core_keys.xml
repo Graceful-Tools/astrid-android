@@ -133,6 +133,7 @@
     <string name="core_empty_not_in_list" formatted="false">No orphaned tasks! All your tasks are organized in lists.</string>
     <string name="core_empty_personal" formatted="false">Ready to capture your thoughts? Tap add a task to create your first task!</string>
     <string name="core_empty_project" formatted="false">Nothing in this project yet! Add a task to get it going.</string>
+    <string name="core_empty_read_only" formatted="false">No tasks here yet! When someone adds one, it will show up here.</string>
     <string name="core_empty_public" formatted="false">Share your ideas with the world! Add tasks - anyone can see this public list.</string>
     <string name="core_empty_shared" formatted="false">Start collaborating! Add a task to get this shared list going.</string>
     <string name="core_empty_today" formatted="false">Nothing scheduled for today! Enjoy the free time, or add something new.</string>

@@ -315,6 +315,7 @@
     <string name="core_empty_not_in_list" formatted="false">Geen wezen taken! Al je taken zijn georganiseerd in lijsten.</string>
     <string name="core_empty_personal" formatted="false">Klaar om je gedachten vast te leggen? Tik op taak toevoegen om je eerste taak te maken!</string>
     <string name="core_empty_project" formatted="false">Nog niets in dit project! Voeg een taak toe om te beginnen.</string>
+    <string name="core_empty_read_only" formatted="false">Hier zijn nog geen taken! Zodra iemand er een toevoegt, verschijnt die hier.</string>
     <string name="core_empty_public" formatted="false">Deel je ideeën met de wereld! Voeg taken toe - iedereen kan deze openbare lijst zien.</string>
     <string name="core_empty_shared" formatted="false">Begin met samenwerken! Voeg een taak toe om deze gedeelde lijst te starten.</string>
     <string name="core_empty_today" formatted="false">Niets gepland voor vandaag! Geniet van de vrije tijd of voeg iets nieuws toe.</string>

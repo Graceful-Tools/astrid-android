@@ -319,6 +319,7 @@
     <string name="core_empty_not_in_list" formatted="false">Нет задач без списка! Все ваши задачи организованы.</string>
     <string name="core_empty_personal" formatted="false">Готовы записать мысли? Нажмите добавить задачу, чтобы создать первую!</string>
     <string name="core_empty_project" formatted="false">В этом проекте пока ничего нет! Добавьте задачу, чтобы начать.</string>
+    <string name="core_empty_read_only" formatted="false">Здесь пока нет задач! Когда кто-нибудь добавит задачу, она появится здесь.</string>
     <string name="core_empty_public" formatted="false">Поделитесь идеями с миром! Добавьте задачи - этот список видят все.</string>
     <string name="core_empty_shared" formatted="false">Начните сотрудничать! Добавьте задачу, чтобы запустить этот общий список.</string>
     <string name="core_empty_today" formatted="false">На сегодня ничего нет! Наслаждайтесь свободным временем или добавьте что-то новое.</string>

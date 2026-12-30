@@ -315,6 +315,7 @@
     <string name="core_empty_not_in_list" formatted="false">¡No hay tareas huérfanas! Todas tus tareas están organizadas en listas.</string>
     <string name="core_empty_personal" formatted="false">¿Listo para capturar tus pensamientos? ¡Toca agregar tarea para crear tu primera tarea!</string>
     <string name="core_empty_project" formatted="false">¡Aún no hay nada en este proyecto! Agrega una tarea para ponerlo en marcha.</string>
+    <string name="core_empty_read_only" formatted="false">¡Aún no hay tareas aquí! Cuando alguien agregue una, aparecerá aquí.</string>
     <string name="core_empty_public" formatted="false">¡Comparte tus ideas con el mundo! Agrega tareas - todos pueden ver esta lista pública.</string>
     <string name="core_empty_shared" formatted="false">¡Comienza a colaborar! Agrega una tarea para iniciar esta lista compartida.</string>
     <string name="core_empty_today" formatted="false">¡Nada programado para hoy! Disfruta el tiempo libre o agrega algo nuevo.</string>

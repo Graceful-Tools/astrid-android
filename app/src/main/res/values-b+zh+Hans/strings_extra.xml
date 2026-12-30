@@ -313,6 +313,7 @@
     <string name="core_empty_not_in_list" formatted="false">没有孤立任务！所有任务都已归类到列表中。</string>
     <string name="core_empty_personal" formatted="false">准备记录想法了吗？点击添加任务创建你的第一个任务！</string>
     <string name="core_empty_project" formatted="false">这个项目里还没有任何内容！添加一个任务来开始吧。</string>
+    <string name="core_empty_read_only" formatted="false">这里还没有任务！有人添加任务后，就会显示在这里。</string>
     <string name="core_empty_public" formatted="false">与世界分享你的想法！添加任务 - 所有人都能看到这个公开列表。</string>
     <string name="core_empty_shared" formatted="false">开始协作吧！添加一个任务来启动这个共享列表。</string>
     <string name="core_empty_today" formatted="false">今天没有安排！享受空闲时间，或添加新任务。</string>

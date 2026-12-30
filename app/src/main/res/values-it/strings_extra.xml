@@ -315,6 +315,7 @@
     <string name="core_empty_not_in_list" formatted="false">Nessuna attività orfana! Tutte le tue attività sono organizzate in liste.</string>
     <string name="core_empty_personal" formatted="false">Pronto a catturare i tuoi pensieri? Tocca aggiungi attività per creare la tua prima attività!</string>
     <string name="core_empty_project" formatted="false">Ancora niente in questo progetto! Aggiungi un\'attività per avviarlo.</string>
+    <string name="core_empty_read_only" formatted="false">Ancora nessuna attività qui! Quando qualcuno ne aggiungerà una, apparirà qui.</string>
     <string name="core_empty_public" formatted="false">Condividi le tue idee con il mondo! Aggiungi attività - chiunque può vedere questa lista pubblica.</string>
     <string name="core_empty_shared" formatted="false">Inizia a collaborare! Aggiungi un\'attività per far partire questa lista condivisa.</string>
     <string name="core_empty_today" formatted="false">Niente in programma per oggi! Goditi il tempo libero o aggiungi qualcosa di nuovo.</string>

@@ -313,6 +313,7 @@
     <string name="core_empty_not_in_list" formatted="false">孤立したタスクはありません！すべてのタスクはリストに整理されています。</string>
     <string name="core_empty_personal" formatted="false">考えを記録する準備は？タスクを追加をタップして最初のタスクを作成しましょう！</string>
     <string name="core_empty_project" formatted="false">このプロジェクトにはまだ何もありません！タスクを追加して始めましょう。</string>
+    <string name="core_empty_read_only" formatted="false">ここにはまだタスクがありません！誰かが追加すると、ここに表示されます。</string>
     <string name="core_empty_public" formatted="false">アイデアを世界と共有しましょう！タスクを追加 - 誰でもこの公開リストを見ることができます。</string>
     <string name="core_empty_shared" formatted="false">コラボレーションを始めましょう！この共有リストを開始するためにタスクを追加してください。</string>
     <string name="core_empty_today" formatted="false">今日の予定はありません！自由時間を楽しむか、何か新しいことを追加しましょう。</string>
