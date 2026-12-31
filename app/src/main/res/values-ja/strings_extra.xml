@@ -317,4 +317,24 @@
     <string name="core_empty_public" formatted="false">アイデアを世界と共有しましょう！タスクを追加 - 誰でもこの公開リストを見ることができます。</string>
     <string name="core_empty_shared" formatted="false">コラボレーションを始めましょう！この共有リストを開始するためにタスクを追加してください。</string>
     <string name="core_empty_today" formatted="false">今日の予定はありません！自由時間を楽しむか、何か新しいことを追加しましょう。</string>
+    <string name="project_people_add_only_this_list">このリストのみ</string>
+    <string name="project_people_add_whole_project">プロジェクト全体</string>
+    <string name="project_people_add_whole_project_note">後から追加されるものも含め、%1$sのすべてのリストが表示されます。</string>
+    <string name="project_people_admin_on_list">このリストの管理者</string>
+    <string name="project_people_delete_lose_access">リストにアクセスできなくなる人数：%1$s</string>
+    <string name="project_people_group_from_project">%1$sのメンバー</string>
+    <string name="project_people_group_only_on_list">このリストのみ</string>
+    <string name="project_people_here_through_project">この人はプロジェクトを通じて参加しています。プロジェクトから削除してください。</string>
+    <string name="project_people_leave_action">プロジェクトを退出</string>
+    <string name="project_people_leave_still_on">引き続き参加するリスト：%1$s</string>
+    <string name="project_people_refused_agent">エージェントが参加できるのはリストで、プロジェクトではありません</string>
+    <string name="project_people_refused_forbidden">プロジェクトのメンバーを変更できるのは所有者か管理者だけです</string>
+    <string name="project_people_refused_goals_only">このプロジェクトは1つのリストの目標だけを保持するため、メンバーを追加できません</string>
+    <string name="project_people_refused_on_github">このボードのメンバーはGitHubが決めます</string>
+    <string name="project_people_refused_owner_fixed">プロジェクトの所有者は変更も削除もできず、退出もできません</string>
+    <string name="project_people_remove_action">%1$sから削除</string>
+    <string name="project_people_remove_also_from_lists">それらのリストからも削除</string>
+    <string name="project_people_remove_loses_lists">アクセスできなくなるリスト：%1$s</string>
+    <string name="project_people_remove_not_removed">まだ参加しているリスト：%1$s。そこから削除できるのはリストの管理者だけです。</string>
+    <string name="project_people_remove_still_on">引き続き参加するリスト：%1$s</string>
 </resources>

@@ -193,6 +193,8 @@ data class ListSettings(
     val canTransferOwnership: Boolean = false,
     /** What the list's backend can do; the defaults section offers only what it supports. */
     val supports: ListSupportFlags = ListSupportFlags(),
+    /** Everybody on the list in the project's two groups (ADEV-1586); [members] stays the list's own seats. */
+    val roster: ListRoster? = null,
 )
 
 /** The `supports` keys the list settings read. Absent means classic: everything on. */

@@ -91,6 +91,17 @@ fun CoreChange.concernsChatComputer(channelId: String): Boolean = when (kind) {
 /** Project [projectId]'s goals and guardrails moved (ADEV-184). */
 fun CoreChange.concernsProjectGoals(projectId: String): Boolean = kind == ChangeKind.PROJECT_GOALS && string("id") == projectId
 
+/**
+ * Who is on list [listId], or what they may do, may have moved (ADEV-1641). A change to a project's
+ * people is a `synced` naming its lists, or naming none when the reader was taken out of it; for
+ * somebody on one list only it is that `list`.
+ */
+fun CoreChange.concernsListPeople(listId: String): Boolean = when (kind) {
+    ChangeKind.SYNCED -> ids("listIds").let { it.isEmpty() || listId in it }
+    ChangeKind.LIST -> string("id").let { it == null || it == listId }
+    else -> false
+}
+
 /** The Outbox's counts moved. */
 val CoreChange.movesOutbox: Boolean get() = kind == ChangeKind.DELIVERED
 

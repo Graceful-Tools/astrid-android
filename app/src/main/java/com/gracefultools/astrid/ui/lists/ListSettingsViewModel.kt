@@ -7,13 +7,21 @@ import com.gracefultools.astrid.core.CoreRules
 import com.gracefultools.astrid.core.Core
 import com.gracefultools.astrid.core.CoreFailure
 import com.gracefultools.astrid.core.CoreJson
+import com.gracefultools.astrid.core.FailureKind
 import com.gracefultools.astrid.core.command
+import com.gracefultools.astrid.core.concernsListPeople
+import com.gracefultools.astrid.R
+import com.gracefultools.astrid.model.AccessChange
 import com.gracefultools.astrid.model.ListAgentOptions
 import com.gracefultools.astrid.model.ListDetail
 import com.gracefultools.astrid.model.ListInvite
+import com.gracefultools.astrid.model.ListRoleChoice
 import com.gracefultools.astrid.model.ListSettings
 import com.gracefultools.astrid.model.Member
+import com.gracefultools.astrid.model.ProjectDeparture
 import com.gracefultools.astrid.model.ProjectGoals
+import com.gracefultools.astrid.model.ProjectPeople
+import com.gracefultools.astrid.model.RosterPerson
 import com.gracefultools.astrid.model.TransferAvailability
 import com.gracefultools.astrid.model.UserSummary
 import com.gracefultools.astrid.ui.common.CoreViewModel
@@ -27,6 +35,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -37,6 +46,15 @@ data class OwnAgent(val agent: CustomAgent, val onList: Boolean, val workFrom: W
 
 /** A board operation that failed, and why — the screen words it. */
 data class BoardFailure(val creating: Boolean, val message: String)
+
+/** A change that takes access away, and what it takes, waiting for the reader to agree (ADEV-1586). */
+sealed interface PeoplePrompt {
+    data class Remove(val person: RosterPerson, val departure: ProjectDeparture) : PeoplePrompt
+    data class Leave(val departure: ProjectDeparture) : PeoplePrompt
+
+    /** [loses] is how many people lose the project's lists with its board. */
+    data class DisableBoard(val loses: Int) : PeoplePrompt
+}
 
 /**
  * iOS ListSettingsModal's tabs. Insights is for everyone who can see the list (saved filters reach
@@ -69,6 +87,13 @@ data class ListSettingsState(
     val searching: Boolean = false,
     val gone: Boolean = false,
     val error: String? = null,
+    /** The app's own words for [error], when the refusal is one it knows by name. */
+    val errorWords: Int? = null,
+    /** The server's `project_members` flag as the core keeps it. Null is off: until the server has said so, a list's people are its own members. */
+    val projectPeopleOn: Boolean = false,
+    /** Invitations to the whole project nobody has accepted yet, for those who may manage it. */
+    val projectInvitations: List<ListInvite> = emptyList(),
+    val prompt: PeoplePrompt? = null,
     /** The goals and guardrails being edited (ADEV-184); null unless the list is a project and the core says `canEdit`. */
     val goalsDraft: GoalsDraft? = null,
     /** What the draft was when read or last saved. */
@@ -77,6 +102,15 @@ data class ListSettingsState(
     val goalsSaveFailed: Boolean = false,
 ) {
     val goalsChanged: Boolean get() = goalsDraft != null && goalsDraft != goalsLoaded
+
+    /** Whether the Members tab is the two groups of a list in a project, instead of the list's own members. */
+    val showsProjectPeople: Boolean get() = projectPeopleOn && settings?.roster?.fromProject?.isNotEmpty() == true
+
+    /** Whether adding somebody asks "Only this list" or "The whole project". */
+    val canAddToProject: Boolean get() = showsProjectPeople && settings?.roster?.canAddToProject == true
+
+    /** Whether Leave means leaving the project, because that is how the reader is here. */
+    val canLeaveProject: Boolean get() = showsProjectPeople && settings?.roster?.leave == "project"
 
     /** The owner first, as a person: the list's own record, else their member row. */
     val owner: UserSummary?
@@ -136,19 +170,75 @@ class ListSettingsViewModel(
             loadImage()
         }
         // The cache opens the screen; the network corrects it.
-        work { runCatching { core.run(command("refreshListMembers", "listId" to listId)) }; load() }
+        work {
+            runCatching { core.run(command("refreshListMembers", "listId" to listId)) }
+            read()
+            val projectId = _state.value.settings?.projectId
+            if (projectId != null && _state.value.canAddToProject) {
+                runCatching { core.run(command("refreshProjectMembers", "projectId" to projectId)) }
+                readInvitations()
+            }
+        }
+        // Somebody changed the people on another device (ADEV-1641); the core has them by the time it says so.
+        work { core.changes.collect { if (it.concernsListPeople(listId)) readPeople() } }
     }
 
     /** One answer, the core's `listMembers`: settings, roster, description and window (AATD-44). */
-    fun load() = work {
-        val answer = runCatching { core.run(command("listMembers", "listId" to listId)) }.getOrNull() ?: return@work
+    fun load() = work { read() }
+
+    private suspend fun read() {
+        val on = projectPeopleOn()
+        val answer = runCatching { core.run(command("listMembers", "listId" to listId)) }.getOrNull() ?: return
         runCatching { CoreJson.decodeFromJsonElement(ListSettings.serializer(), answer) }
             .onSuccess { settings ->
-                _state.update { it.copy(settings = settings) }
+                _state.update { it.copy(settings = settings, projectPeopleOn = on) }
                 goalsFor(settings.projectId)
             }
         runCatching { CoreJson.decodeFromJsonElement(ListDetail.serializer(), answer) }
             .onSuccess { detail -> _state.update { it.copy(detail = detail) } }
+        readInvitations()
+    }
+
+    /**
+     * Only the people, from the cache: this can come at any moment, and reading the rest again would
+     * put back a name being typed. A list the reader has lost with the project closes the screen.
+     */
+    private suspend fun readPeople() {
+        if (_state.value.settings == null) return
+        val on = projectPeopleOn()
+        val answer = try {
+            core.run(command("listMembers", "listId" to listId))
+        } catch (failure: CoreFailure) {
+            if (failure.kind == FailureKind.NOT_FOUND) _state.update { it.copy(gone = true) }
+            return
+        }
+        val now = runCatching { CoreJson.decodeFromJsonElement(ListSettings.serializer(), answer) }.getOrNull() ?: return
+        val detail = runCatching { CoreJson.decodeFromJsonElement(ListDetail.serializer(), answer) }.getOrNull()
+        _state.update { state ->
+            state.copy(
+                projectPeopleOn = on,
+                settings = state.settings?.copy(
+                    ownerId = now.ownerId, members = now.members, roster = now.roster, canManageMembers = now.canManageMembers,
+                    canManageList = now.canManageList, canDeleteList = now.canDeleteList, canLeave = now.canLeave,
+                    canTransferOwnership = now.canTransferOwnership,
+                ),
+                detail = state.detail?.copy(owner = detail?.owner, invitations = detail?.invitations.orEmpty()),
+            )
+        }
+        readInvitations()
+    }
+
+    private suspend fun projectPeopleOn(): Boolean = runCatching {
+        ((core.run(command("features")) as? JsonObject)?.get("projectMembers") as? JsonPrimitive)?.booleanOrNull == true
+    }.getOrDefault(false)
+
+    /** The project's pending invitations as the core last read them. */
+    private suspend fun readInvitations() {
+        val projectId = _state.value.settings?.projectId
+        val invitations = if (projectId == null || !_state.value.canAddToProject) emptyList() else runCatching {
+            CoreJson.decodeFromJsonElement(ProjectPeople.serializer(), core.run(command("projectMembers", "projectId" to projectId))).invitations
+        }.getOrDefault(emptyList())
+        _state.update { it.copy(projectInvitations = invitations) }
     }
 
     private var goalsProjectId: String? = null
@@ -289,7 +379,7 @@ class ListSettingsViewModel(
             loadImage()
             load()
         } catch (failure: CoreFailure) {
-            _state.update { it.copy(error = failure.message) }
+            refused(failure)
         } finally {
             _state.update { it.copy(imageUploading = false) }
         }
@@ -319,6 +409,19 @@ class ListSettingsViewModel(
 
     fun createBoard() = board(creating = true) {
         core.run(command("createBoardForList", "listId" to listId))
+    }
+
+    /** Ask first: the board goes with its project, and people here only through that lose its lists. */
+    fun askDisableBoard() {
+        val projectId = _state.value.settings?.projectId ?: return
+        if (!_state.value.projectPeopleOn) {
+            _state.update { it.copy(prompt = PeoplePrompt.DisableBoard(0)) }
+            return
+        }
+        ask {
+            val change = CoreJson.decodeFromJsonElement(AccessChange.serializer(), core.run(command("previewProjectDeletion", "projectId" to projectId)))
+            PeoplePrompt.DisableBoard(change.loses.size)
+        }
     }
 
     /** Only after "Disable board?" has been confirmed. */
@@ -364,15 +467,93 @@ class ListSettingsViewModel(
         change(mapOf("privacy" to if (isPublic) "SHARED" else "PUBLIC"))
     }
 
-    fun invite(email: String, role: String = "member") {
+    fun invite(email: String, role: String = "member", wholeProject: Boolean = false) {
         val trimmed = email.trim()
         if (!trimmed.contains('@')) return
+        if (wholeProject) {
+            return changeProject { core.run(command("inviteToProject", "projectId" to it, "email" to trimmed, "role" to role)) }
+        }
         act { core.run(command("inviteToList", "listId" to listId, "email" to trimmed, "role" to role)) }
     }
 
     fun setRole(userId: String, role: String) = act { core.run(command("setMemberRole", "listId" to listId, "userId" to userId, "role" to role)) }
     fun remove(userId: String) = act { core.run(command("removeMember", "listId" to listId, "userId" to userId)) }
     fun cancelInvitation(email: String) = act { core.run(command("cancelInvitation", "listId" to listId, "email" to email)) }
+
+    // ---- Members: the people in the list's project (ADEV-1586) ----
+
+    fun setProjectRole(userId: String, role: String) =
+        changeProject { core.run(command("setProjectMemberRole", "projectId" to it, "userId" to userId, "role" to role)) }
+
+    /**
+     * Give somebody a role on this list. The core names the seat it takes; a project member set back
+     * to member needs none, so theirs is taken away.
+     */
+    fun chooseListRole(userId: String, choice: ListRoleChoice) {
+        if (choice.seat == null) remove(userId) else setRole(userId, choice.seat)
+    }
+
+    fun setProjectInvitationRole(id: String, role: String) =
+        changeProject { core.run(command("setProjectInvitationRole", "projectId" to it, "invitationId" to id, "role" to role)) }
+
+    fun cancelProjectInvitation(id: String) =
+        changeProject { core.run(command("cancelProjectInvitation", "projectId" to it, "invitationId" to id)) }
+
+    fun askRemoveFromProject(person: RosterPerson) {
+        val projectId = _state.value.settings?.projectId ?: return
+        ask { PeoplePrompt.Remove(person, departure(core.run(command("previewProjectDeparture", "projectId" to projectId, "userId" to person.userId)))) }
+    }
+
+    fun askLeaveProject() {
+        val projectId = _state.value.settings?.projectId ?: return
+        ask { PeoplePrompt.Leave(departure(core.run(command("previewProjectDeparture", "projectId" to projectId)))) }
+    }
+
+    fun dismissPrompt() = _state.update { it.copy(prompt = null) }
+
+    /** Only after the lists they lose and keep have been shown. */
+    fun removeFromProject(userId: String, alsoFromLists: Boolean) =
+        changeProject { core.run(command("removeProjectMember", "projectId" to it, "userId" to userId, "alsoFromLists" to alsoFromLists)) }
+
+    /** Only after "Leave project" has been confirmed. The list may be gone with it, so the screen closes. */
+    fun leaveProject() = changeProject(goneAfter = true) { core.run(command("leaveProject", "projectId" to it)) }
+
+    private fun departure(answer: JsonElement) = CoreJson.decodeFromJsonElement(ProjectDeparture.serializer(), answer)
+
+    /** Show what a change takes away. One whose effect cannot be read is not offered. */
+    private fun ask(preview: suspend () -> PeoplePrompt) {
+        work {
+            try {
+                val prompt = preview()
+                _state.update { it.copy(prompt = prompt) }
+            } catch (failure: CoreFailure) {
+                refused(failure)
+            }
+        }
+    }
+
+    /**
+     * Send one change to the project's people. The core never journals these, so offline is a failure
+     * here and not "waiting to send". Everybody is read again after a refusal too: it usually means
+     * somebody else changed the people first.
+     */
+    private fun changeProject(goneAfter: Boolean = false, block: suspend (projectId: String) -> Unit) {
+        val projectId = _state.value.settings?.projectId ?: return
+        work {
+            try {
+                block(projectId)
+                if (goneAfter) {
+                    _state.update { it.copy(gone = true) }
+                    return@work
+                }
+            } catch (failure: CoreFailure) {
+                refused(failure)
+                if (failure.isStillPending) return@work
+            }
+            runCatching { core.run(command("refreshListMembers", "listId" to listId)) }
+            read()
+        }
+    }
 
     /** The Add Member sheet's suggestions: people the server knows, as you type (from 2 characters). */
     fun search(query: String) {
@@ -395,6 +576,7 @@ class ListSettingsViewModel(
             val taken = buildSet {
                 s.settings?.members?.forEach { m -> (m.user?.email ?: m.email)?.let { add(it.lowercase()) } }
                 s.owner?.email?.let { add(it.lowercase()) }
+                if (s.showsProjectPeople) s.settings?.roster?.fromProject?.forEach { p -> p.user?.email?.let { add(it.lowercase()) } }
                 s.pendingInvitations.forEach { add(it.email.lowercase()) }
             }
             _state.update { it.copy(suggestions = found.filter { u -> !u.email.isNullOrBlank() && u.email.lowercase() !in taken }, searching = false) }
@@ -487,7 +669,9 @@ class ListSettingsViewModel(
         }
     }
 
-    fun dismissError() = _state.update { it.copy(error = null) }
+    fun dismissError() = _state.update { it.copy(error = null, errorWords = null) }
+
+    private fun refused(failure: CoreFailure) = _state.update { it.copy(error = failure.message, errorWords = REFUSALS[failure.code]) }
 
     private fun change(changes: Map<String, Any?>) = act { core.run(command("updateList", "listId" to listId, "changes" to changes)) }
 
@@ -508,7 +692,7 @@ class ListSettingsViewModel(
             if (failure.isStillPending) {
                 if (goneAfter) _state.update { it.copy(gone = true) } else load()
             } else {
-                _state.update { it.copy(error = failure.message) }
+                refused(failure)
             }
         }
     }
@@ -517,5 +701,15 @@ class ListSettingsViewModel(
         const val INFO_DEBOUNCE_MS = 500L
         const val CUSTOM_COLOR_DEBOUNCE_MS = 400L
         const val SEARCH_DEBOUNCE_MS = 300L
+
+        /** The core's words for the server's refusals about a project's people (`astrid_rules::project_people`). */
+        private val REFUSALS = mapOf(
+            "PROJECT_MEMBERS_FORBIDDEN" to R.string.project_people_refused_forbidden,
+            "PROJECT_OWNER_FIXED" to R.string.project_people_refused_owner_fixed,
+            "AGENTS_JOIN_LISTS" to R.string.project_people_refused_agent,
+            "PROJECT_MEMBERS_ON_GITHUB" to R.string.project_people_refused_on_github,
+            "PROJECT_IS_GOALS_ONLY" to R.string.project_people_refused_goals_only,
+            "MEMBER_VIA_PROJECT" to R.string.project_people_here_through_project,
+        )
     }
 }

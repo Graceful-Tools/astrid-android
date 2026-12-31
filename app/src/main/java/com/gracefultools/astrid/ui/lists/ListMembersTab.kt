@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.gracefultools.astrid.R
+import com.gracefultools.astrid.model.ListInvite
 import com.gracefultools.astrid.model.Member
 import com.gracefultools.astrid.model.UserSummary
 import com.gracefultools.astrid.ui.common.Avatar
@@ -79,7 +80,8 @@ internal fun ListMembersTab(state: ListSettingsState, vm: ListSettingsViewModel,
     LaunchedEffect(settings.canManageList) { if (settings.canManageList && state.agentOptions == null) vm.loadAgentOptions() }
 
     FormColumn {
-        FormSection(stringResource(R.string.lists_members)) {
+        if (state.showsProjectPeople) ProjectPeopleSections(state, vm, onOpenProfile)
+        else FormSection(stringResource(R.string.lists_members)) {
             var first = true
             val divider: @Composable () -> Unit = { if (!first) FormDivider(); first = false }
             state.owner?.let { owner ->
@@ -92,26 +94,11 @@ internal fun ListMembersTab(state: ListSettingsState, vm: ListSettingsViewModel,
             }
             if (settings.canManageMembers) state.pendingInvitations.forEach { invite ->
                 divider()
-                FormRow {
-                    Box(Modifier.size(AvatarSize.md).clip(CircleShape).background(colors.neutral.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Email, null, tint = colors.neutral, modifier = Modifier.size(IconSize.md))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(invite.email, style = TextStyles.body, color = colors.textPrimary, maxLines = 1)
-                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s4)) {
-                            Text(stringResource(R.string.lists_pending), style = TextStyles.caption2, color = IosSystemColors.orange)
-                            Text("·", style = TextStyles.caption2, color = colors.textSecondary)
-                            Text(roleLabel(invite.role), style = TextStyles.caption2, color = colors.textSecondary)
-                        }
-                    }
-                    IconButton(onClick = { vm.cancelInvitation(invite.email) }) {
-                        Icon(Icons.Filled.Cancel, stringResource(R.string.lists_cancel_invitation, invite.email), tint = colors.neutral, modifier = Modifier.size(IconSize.control))
-                    }
-                }
+                InvitationRow(invite) { CancelInvitation(invite, vm) }
             }
         }
 
-        if (settings.canManageMembers) {
+        if (settings.canManageMembers || state.canAddToProject) {
             FormSection {
                 FormButtonRow(Icons.Outlined.PersonAdd, stringResource(R.string.lists_add_member), colors.accentInk) { adding = true }
             }
@@ -173,6 +160,9 @@ internal fun ListMembersTab(state: ListSettingsState, vm: ListSettingsViewModel,
         }
 
         when {
+            state.canLeaveProject -> FormSection {
+                FormButtonRow(Icons.AutoMirrored.Outlined.Logout, stringResource(R.string.project_people_leave_action), colors.errorInk) { vm.askLeaveProject() }
+            }
             settings.canLeave -> FormSection {
                 FormButtonRow(Icons.AutoMirrored.Outlined.Logout, stringResource(R.string.lists_leave_list), AstridTheme.colors.errorInk) { confirmLeave = true }
             }
@@ -185,8 +175,11 @@ internal fun ListMembersTab(state: ListSettingsState, vm: ListSettingsViewModel,
             state.suggestions, state.searching, onQuery = vm::search,
             onAdd = { email, role -> vm.invite(email, role); vm.clearSuggestions(); adding = false },
             onDismiss = { vm.clearSuggestions(); adding = false },
+            project = if (state.canAddToProject) settings.roster?.projectName.orEmpty() else null,
+            onAddToProject = { email, role -> vm.invite(email, role, wholeProject = true); vm.clearSuggestions(); adding = false },
         )
     }
+    DeparturePrompt(state, vm)
     if (sharing) ShareListSheet(settings.name, settings.privacy, state.shareLink, state.shareFailed) { sharing = false }
     if (confirmLeave) {
         ConfirmAlert(
@@ -276,23 +269,54 @@ private fun TransferSection(state: ListSettingsState, listName: String, vm: List
 private fun roleLabel(role: String): String =
     stringResource(if (role.equals("admin", ignoreCase = true)) R.string.lists_role_admin else R.string.lists_role_member)
 
+/** Somebody invited who has not accepted yet: their address, "Pending", and the role they will have. */
+@Composable
+internal fun InvitationRow(invite: ListInvite, trailing: @Composable () -> Unit) {
+    val colors = AstridTheme.colors
+    FormRow {
+        Box(Modifier.size(AvatarSize.md).clip(CircleShape).background(colors.neutral.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Email, null, tint = colors.neutral, modifier = Modifier.size(IconSize.md))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(invite.email, style = TextStyles.body, color = colors.textPrimary, maxLines = 1)
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s4)) {
+                Text(stringResource(R.string.lists_pending), style = TextStyles.caption2, color = IosSystemColors.orange)
+                Text("·", style = TextStyles.caption2, color = colors.textSecondary)
+                Text(roleLabel(invite.role), style = TextStyles.caption2, color = colors.textSecondary)
+            }
+        }
+        trailing()
+    }
+}
+
+/** Withdraw an invitation to this list. */
+@Composable
+internal fun CancelInvitation(invite: ListInvite, vm: ListSettingsViewModel) = IconButton(onClick = { vm.cancelInvitation(invite.email) }) {
+    Icon(Icons.Filled.Cancel, stringResource(R.string.lists_cancel_invitation, invite.email), tint = AstridTheme.colors.neutral, modifier = Modifier.size(IconSize.control))
+}
+
 /**
  * A person on the roster: 32dp avatar, name, email (or "No email"), and a trailing control. The
  * face and the name open their profile, as iOS's member list does (AATD-69); the trailing control
  * keeps its own tap.
  */
 @Composable
-private fun PersonRow(person: UserSummary, onOpen: () -> Unit, trailing: @Composable () -> Unit) {
+internal fun PersonRow(
+    person: UserSummary, onOpen: () -> Unit, name: String = person.display, initials: String = initialsOf(person.name, person.email),
+    /** The small lines under the name. */
+    detail: List<String> = listOf(person.email ?: stringResource(R.string.profile_no_email)),
+    trailing: @Composable () -> Unit,
+) {
     val colors = AstridTheme.colors
     FormRow {
         Row(
             Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpen),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s12), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Avatar(person.image, initialsOf(person.name, person.email), AvatarSize.md)
+            Avatar(person.image, initials, AvatarSize.md)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s2)) {
-                Text(person.display, style = TextStyles.body, color = colors.textPrimary, maxLines = 1)
-                Text(person.email ?: stringResource(R.string.profile_no_email), style = TextStyles.caption2, color = colors.textSecondary, maxLines = 1)
+                Text(name, style = TextStyles.body, color = colors.textPrimary, maxLines = 1)
+                detail.forEach { Text(it, style = TextStyles.caption2, color = colors.textSecondary, maxLines = 1) }
             }
         }
         trailing()

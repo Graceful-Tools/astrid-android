@@ -97,7 +97,7 @@ fun ListSettingsScreen(
             }
         }
         // iOS's AppErrorBanner, as every screen shows a refusal (AATD-33).
-        state.error?.let { message ->
+        (state.errorWords?.let { stringResource(it) } ?: state.error)?.let { message ->
             com.gracefultools.astrid.ui.common.AppErrorBanner(message, vm::dismissError, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = com.gracefultools.astrid.ui.theme.Spacing.s16))
             LaunchedEffect(message) { kotlinx.coroutines.delay(ScreenTiming.errorBannerMillis); vm.dismissError() }
         }

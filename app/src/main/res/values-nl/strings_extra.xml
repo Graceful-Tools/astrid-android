@@ -319,4 +319,24 @@
     <string name="core_empty_public" formatted="false">Deel je ideeën met de wereld! Voeg taken toe - iedereen kan deze openbare lijst zien.</string>
     <string name="core_empty_shared" formatted="false">Begin met samenwerken! Voeg een taak toe om deze gedeelde lijst te starten.</string>
     <string name="core_empty_today" formatted="false">Niets gepland voor vandaag! Geniet van de vrije tijd of voeg iets nieuws toe.</string>
+    <string name="project_people_add_only_this_list">Alleen deze lijst</string>
+    <string name="project_people_add_whole_project">Het hele project</string>
+    <string name="project_people_add_whole_project_note">Ziet elke lijst in %1$s, ook lijsten die later worden toegevoegd.</string>
+    <string name="project_people_admin_on_list">Beheerder van deze lijst</string>
+    <string name="project_people_delete_lose_access">Mensen die toegang tot de lijsten verliezen: %1$s</string>
+    <string name="project_people_group_from_project">Uit %1$s</string>
+    <string name="project_people_group_only_on_list">Alleen in deze lijst</string>
+    <string name="project_people_here_through_project">Deze persoon is hier via het project. Verwijder de persoon uit het project.</string>
+    <string name="project_people_leave_action">Project verlaten</string>
+    <string name="project_people_leave_still_on">Je blijft in: %1$s</string>
+    <string name="project_people_refused_agent">Agents worden lid van lijsten, niet van projecten</string>
+    <string name="project_people_refused_forbidden">Alleen de eigenaar of een beheerder van het project kan wijzigen wie erin zit</string>
+    <string name="project_people_refused_goals_only">Dit project bevat alleen de doelen van een lijst, dus er kunnen geen mensen worden toegevoegd</string>
+    <string name="project_people_refused_on_github">GitHub bepaalt wie er op dit bord zit</string>
+    <string name="project_people_refused_owner_fixed">De eigenaar van het project kan niet worden gewijzigd of verwijderd en kan het niet verlaten</string>
+    <string name="project_people_remove_action">Verwijderen uit %1$s</string>
+    <string name="project_people_remove_also_from_lists">Ook daaruit verwijderen</string>
+    <string name="project_people_remove_loses_lists">Verliest toegang tot: %1$s</string>
+    <string name="project_people_remove_not_removed">Nog in: %1$s. Alleen een beheerder van een lijst kan de persoon daar verwijderen.</string>
+    <string name="project_people_remove_still_on">Blijft in: %1$s</string>
 </resources>
