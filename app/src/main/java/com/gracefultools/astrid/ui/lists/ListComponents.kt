@@ -175,8 +175,13 @@ internal fun AddMemberSheet(
     onQuery: (String) -> Unit,
     onAdd: (email: String, role: String) -> Unit,
     onDismiss: () -> Unit,
+    /** The project the reader may add people to (ADEV-1586): the sheet then asks where. Null asks nothing. */
+    project: String? = null,
+    onAddToProject: (email: String, role: String) -> Unit = { _, _ -> },
 ) {
     val colors = AstridTheme.colors
+    // Only this list is chosen first, every time: sharing too much is the risk.
+    var wholeProject by rememberSaveable { mutableStateOf(false) }
     var email by rememberSaveable { mutableStateOf("") }
     var role by rememberSaveable { mutableStateOf("member") }
     ModalBottomSheet(
@@ -187,7 +192,7 @@ internal fun AddMemberSheet(
         Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s8), verticalAlignment = Alignment.CenterVertically) {
             AstridTextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             Text(stringResource(R.string.members_add_member), style = TextStyles.headline, color = colors.textPrimary, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            AstridTextButton(onClick = { onAdd(email.trim(), role) }, enabled = email.contains('@')) { Text(stringResource(R.string.actions_add), fontWeight = FontWeight.SemiBold) }
+            AstridTextButton(onClick = { if (wholeProject && project != null) onAddToProject(email.trim(), role) else onAdd(email.trim(), role) }, enabled = email.contains('@')) { Text(stringResource(R.string.actions_add), fontWeight = FontWeight.SemiBold) }
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Spacing.s24), verticalArrangement = Arrangement.spacedBy(Spacing.s24)) {
             FormSection(stringResource(R.string.members_email_address)) {
@@ -216,6 +221,15 @@ internal fun AddMemberSheet(
                         CircularProgressIndicator(Modifier.size(IconSize.md), color = colors.accent, strokeWidth = SpinnerStroke)
                         Text(stringResource(R.string.members_searching), style = TextStyles.caption2, color = colors.textMuted)
                     }
+                }
+            }
+            if (project != null) FormSection(footer = if (wholeProject) stringResource(R.string.project_people_add_whole_project_note, project) else null) {
+                Box(Modifier.padding(Spacing.s8)) {
+                    SegmentedTabs(
+                        listOf(null to stringResource(R.string.project_people_add_only_this_list), null to stringResource(R.string.project_people_add_whole_project)),
+                        selected = if (wholeProject) 1 else 0,
+                        onSelect = { wholeProject = it == 1 },
+                    )
                 }
             }
             FormSection(stringResource(R.string.members_role)) {

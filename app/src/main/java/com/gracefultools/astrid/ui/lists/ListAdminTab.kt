@@ -85,7 +85,6 @@ internal fun ListAdminTab(state: ListSettingsState, vm: ListSettingsViewModel, i
     val colors = AstridTheme.colors
     var picker by remember { mutableStateOf<AdminPicker?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var confirmDisableBoard by remember { mutableStateOf(false) }
     val pickImage = rememberImagePicker(vm::setImage)
     val locale = LocalConfiguration.current.locales[0]
     val timeLabel: (String) -> String = { hhmm ->
@@ -167,7 +166,7 @@ internal fun ListAdminTab(state: ListSettingsState, vm: ListSettingsViewModel, i
             footer = stringResource(if (settings.projectId == null) R.string.lists_create_board_footer else R.string.lists_disable_board_footer),
         ) {
             if (settings.projectId != null) {
-                FormButtonRow(Icons.Outlined.ViewWeek, stringResource(R.string.lists_disable_board), AstridTheme.colors.errorInk, enabled = !state.boardBusy) { confirmDisableBoard = true }
+                FormButtonRow(Icons.Outlined.ViewWeek, stringResource(R.string.lists_disable_board), AstridTheme.colors.errorInk, enabled = !state.boardBusy) { vm.askDisableBoard() }
             } else {
                 FormButtonRow(
                     Icons.Outlined.ViewWeek, stringResource(R.string.lists_create_board), colors.accentInk, enabled = !state.boardBusy,
@@ -264,10 +263,11 @@ internal fun ListAdminTab(state: ListSettingsState, vm: ListSettingsViewModel, i
             onConfirm = vm::delete, onDismiss = { confirmDelete = false },
         )
     }
-    if (confirmDisableBoard) {
+    (state.prompt as? PeoplePrompt.DisableBoard)?.let { prompt ->
+        val losing = if (prompt.loses == 0) "" else "\n\n" + stringResource(R.string.project_people_delete_lose_access, prompt.loses.toString())
         ConfirmAlert(
-            stringResource(R.string.lists_disable_board_title), stringResource(R.string.lists_disable_board_message), stringResource(R.string.lists_disable),
-            onConfirm = vm::disableBoard, onDismiss = { confirmDisableBoard = false },
+            stringResource(R.string.lists_disable_board_title), stringResource(R.string.lists_disable_board_message) + losing, stringResource(R.string.lists_disable),
+            onConfirm = vm::disableBoard, onDismiss = vm::dismissPrompt,
         )
     }
 }
