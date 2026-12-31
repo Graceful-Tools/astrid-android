@@ -352,3 +352,19 @@ tasks.withType<Test>().configureEach {
     // PlayListingTest reads the listing draft as files; an edit to it alone must re-run the tests.
     inputs.dir("src/main/play").withPathSensitivity(PathSensitivity.RELATIVE)
 }
+
+// Gradle says only that device tests failed and points at a report on the CI machine. Say which, and why.
+val printDeviceTestFailures = tasks.register("printDeviceTestFailures") {
+    val results = layout.buildDirectory.dir("outputs/androidTest-results/connected")
+    doLast {
+        val case = Regex("<testcase name=\"([^\"]*)\" classname=\"([^\"]*)\"[^>]*>\\s*<failure[^>]*>([\\s\\S]*?)</failure>")
+        results.get().asFile.walkTopDown().filter { it.extension == "xml" }.forEach { file ->
+            case.findAll(file.readText()).forEach { found ->
+                val (name, type, why) = found.destructured
+                println("DEVICE TEST FAILED $type.$name")
+                why.lines().take(25).forEach { println("    $it") }
+            }
+        }
+    }
+}
+tasks.matching { it.name == "connectedDebugAndroidTest" }.configureEach { finalizedBy(printDeviceTestFailures) }
