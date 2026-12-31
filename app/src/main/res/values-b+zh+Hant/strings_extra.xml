@@ -317,4 +317,24 @@
     <string name="core_empty_public" formatted="false">與世界分享你的想法！新增任務 - 所有人都能看到這個公開列表。</string>
     <string name="core_empty_shared" formatted="false">開始協作吧！新增一個任務來啟動這個共享列表。</string>
     <string name="core_empty_today" formatted="false">今天沒有安排！享受空閒時間，或新增新任務。</string>
+    <string name="project_people_add_only_this_list">僅此列表</string>
+    <string name="project_people_add_whole_project">整個專案</string>
+    <string name="project_people_add_whole_project_note">對方將看到%1$s中的所有列表，包括日後新增的列表。</string>
+    <string name="project_people_admin_on_list">此列表的管理員</string>
+    <string name="project_people_delete_lose_access">將失去其列表存取權的人數：%1$s</string>
+    <string name="project_people_group_from_project">來自%1$s</string>
+    <string name="project_people_group_only_on_list">僅在此列表中</string>
+    <string name="project_people_here_through_project">此人是透過專案加入的。請改為從專案中移除。</string>
+    <string name="project_people_leave_action">退出專案</string>
+    <string name="project_people_leave_still_on">你仍在以下列表中：%1$s</string>
+    <string name="project_people_refused_agent">代理程式只能加入列表，不能加入專案</string>
+    <string name="project_people_refused_forbidden">只有專案擁有者或管理員可以變更專案成員</string>
+    <string name="project_people_refused_goals_only">此專案只保存一個列表的目標，因此無法新增成員</string>
+    <string name="project_people_refused_on_github">此看板的成員由 GitHub 決定</string>
+    <string name="project_people_refused_owner_fixed">專案擁有者不能變更或移除，也不能退出</string>
+    <string name="project_people_remove_action">從%1$s中移除</string>
+    <string name="project_people_remove_also_from_lists">同時從這些列表中移除</string>
+    <string name="project_people_remove_loses_lists">將無法存取：%1$s</string>
+    <string name="project_people_remove_not_removed">仍在以下列表中：%1$s。只有列表的管理員才能將其移除。</string>
+    <string name="project_people_remove_still_on">仍將在以下列表中：%1$s</string>
 </resources>

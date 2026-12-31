@@ -323,4 +323,24 @@
     <string name="core_empty_public" formatted="false">Поделитесь идеями с миром! Добавьте задачи - этот список видят все.</string>
     <string name="core_empty_shared" formatted="false">Начните сотрудничать! Добавьте задачу, чтобы запустить этот общий список.</string>
     <string name="core_empty_today" formatted="false">На сегодня ничего нет! Наслаждайтесь свободным временем или добавьте что-то новое.</string>
+    <string name="project_people_add_only_this_list">Только этот список</string>
+    <string name="project_people_add_whole_project">Весь проект</string>
+    <string name="project_people_add_whole_project_note">Будут видны все списки проекта %1$s, в том числе добавленные позже.</string>
+    <string name="project_people_admin_on_list">Администратор этого списка</string>
+    <string name="project_people_delete_lose_access">Сколько человек потеряет доступ к спискам: %1$s</string>
+    <string name="project_people_group_from_project">Из проекта %1$s</string>
+    <string name="project_people_group_only_on_list">Только в этом списке</string>
+    <string name="project_people_here_through_project">Этот человек здесь благодаря проекту. Удалите его из проекта.</string>
+    <string name="project_people_leave_action">Покинуть проект</string>
+    <string name="project_people_leave_still_on">Вы останетесь в списках: %1$s</string>
+    <string name="project_people_refused_agent">Агенты присоединяются к спискам, а не к проектам</string>
+    <string name="project_people_refused_forbidden">Менять участников проекта может только его владелец или администратор</string>
+    <string name="project_people_refused_goals_only">В этом проекте только цели одного списка, поэтому добавить людей нельзя</string>
+    <string name="project_people_refused_on_github">Кто есть на этой доске, решает GitHub</string>
+    <string name="project_people_refused_owner_fixed">Владельца проекта нельзя изменить или удалить, и он не может покинуть проект</string>
+    <string name="project_people_remove_action">Удалить из проекта %1$s</string>
+    <string name="project_people_remove_also_from_lists">Удалить и оттуда</string>
+    <string name="project_people_remove_loses_lists">Пропадёт доступ к спискам: %1$s</string>
+    <string name="project_people_remove_not_removed">Остаётся в списках: %1$s. Удалить оттуда может только администратор списка.</string>
+    <string name="project_people_remove_still_on">Останется в списках: %1$s</string>
 </resources>

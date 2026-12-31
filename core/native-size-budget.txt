@@ -31,4 +31,7 @@
 # 2026-12-30, raised 12.01 -> 12.10 MB (ADEV-1563): the pin moved 500289f -> f9b5c40, for Astrid
 # answering in a list of one and after her own question (ADEV-1557, ADEV-1562), and brings every list
 # filter to My Tasks (ADEV-1556) and the push token commands (ADEV-1553). Measured 12,077,160 bytes.
-arm64-v8a=12100000
+# 2026-12-31, raised 12.10 -> 12.40 MB (ADEV-1586): the pin moved 510c2d3 -> 4087867b, for the people in a
+# project: the roster rule and its commands (ADEV-1579), and their live events and kept flag (ADEV-1637).
+# Measured 12,383,208 bytes.
+arm64-v8a=12400000
