@@ -1037,7 +1037,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_astrid_uniffi_checksum_method_credentialstore_delete() and 0xFFFF) != 25751) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_astrid_uniffi_checksum_constructor_coreclient_start() and 0xFFFF) != 52649) {
+    if ((lib.uniffi_astrid_uniffi_checksum_constructor_coreclient_start() and 0xFFFF) != 34087) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -2040,9 +2040,9 @@ open class CoreClient: Disposable, AutoCloseable, CoreClientInterface
      * to it.
      *
      * `background` starts the loops that keep the app current without being asked —
-     * [`LoopSet::ALL`]: the sync pass, the Outbox delivery, the live stream, due reminders and the
-     * Google mirror, the same five on every platform. A test, and a UI-test build that must never
-     * reach the network, passes `false`.
+     * [`LoopSet::ALL`]: the sync pass, the Outbox delivery, the live stream, due reminders, the
+     * Google mirror and the read behind an opened list, the same on every platform. A test, and a
+     * UI-test build that must never reach the network, passes `false`.
      */
     @Throws(StartException::class) fun `start`(`configJson`: kotlin.String, `credentials`: CredentialStore, `background`: kotlin.Boolean): CoreClient {
             return FfiConverterTypeCoreClient.lift(
