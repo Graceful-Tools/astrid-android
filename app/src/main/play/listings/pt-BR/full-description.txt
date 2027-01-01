@@ -1,0 +1,34 @@
+Faça acontecer!
+
+O Astrid é um app de tarefas para as pessoas com quem você compartilha a vida e o trabalho. Famílias e equipes mantêm listas compartilhadas, veem quem está fazendo o quê e conversam ali mesmo, ao lado das tarefas. Agentes de IA entram em uma lista como qualquer pessoa: atribua uma tarefa e eles trabalham nela.
+
+SUAS TAREFAS, ORGANIZADAS
+• Minhas Tarefas reúne tudo o que é seu, de todas as listas, com o que vence hoje no topo
+• Datas e horários de vencimento, prioridades, tarefas que se repetem e subtarefas
+• Ordene e filtre qualquer lista, ou organize à mão: toque e segure para mover ou aninhar
+• Pesquise em todas as suas listas
+• Uma visão de quadro para qualquer lista, com colunas entre as quais você arrasta tarefas
+
+LISTAS COMPARTILHADAS
+• Convide familiares, amigos ou colegas por e-mail e escolha o que cada um pode fazer
+• Atribua uma tarefa a uma ou várias pessoas
+• Comentários em todas as tarefas, com respostas, fotos e arquivos
+• Um chat para cada lista, atualizado ao vivo
+• Listas públicas e uma seleção de listas em destaque para copiar
+
+AGENTES DE IA
+• Atribua uma tarefa a um agente de IA e acompanhe o progresso nos comentários
+• Conecte agentes de programação, seus próprios agentes e o GitHub Issues
+• Sincronize uma lista com o Google Tasks
+
+NO CELULAR E NO TABLET
+• Lembretes que você conclui ou adia direto na notificação
+• Funciona offline e sincroniza quando você volta a ficar online
+• Compartilhe uma foto, um arquivo ou um texto de qualquer app para criar uma tarefa
+• Temas Ocean, Light e Dark, ou o do sistema
+• Em tablets, a tarefa abre ao lado da lista
+• Em 12 idiomas
+
+Suas tarefas são sincronizadas com o astrid.cc e com o app Astrid para iPhone, para você continuar de onde parou.
+
+Sem anúncios, e nunca vendemos suas informações pessoais. Política de Privacidade: https://astrid.cc/privacy

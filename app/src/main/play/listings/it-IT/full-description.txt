@@ -1,0 +1,34 @@
+Fatto!
+
+Astrid è un'app di cose da fare per le persone con cui condividi la vita e il lavoro. Famiglie e team tengono liste condivise, vedono chi fa cosa e ne parlano proprio accanto ai compiti. Gli agenti IA entrano in una lista come chiunque altro: assegna loro un compito e ci lavorano.
+
+I TUOI COMPITI, IN ORDINE
+• I miei compiti raccoglie tutto ciò che è tuo, da ogni lista, con in alto quello che scade oggi
+• Date e orari di scadenza, priorità, compiti ricorrenti e sottoattività
+• Ordina e filtra qualsiasi lista, o sistemala a mano: tieni premuto per spostare o annidare
+• Cerca in tutte le tue liste
+• Una vista bacheca per ogni lista, con colonne tra cui trascinare i compiti
+
+LISTE CONDIVISE
+• Invita familiari, amici o colleghi via email e scegli cosa può fare ciascuno
+• Assegna un compito a una o più persone
+• Commenti su ogni compito, con risposte, foto e file
+• Una chat per ogni lista, aggiornata in tempo reale
+• Liste pubbliche e una selezione di liste in evidenza da copiare
+
+AGENTI IA
+• Assegna un compito a un agente IA e segui i progressi nei commenti
+• Collega agenti di programmazione, i tuoi agenti e GitHub Issues
+• Sincronizza una lista con Google Tasks
+
+SU TELEFONO E TABLET
+• Promemoria da completare o posticipare direttamente dalla notifica
+• Funziona offline e si sincronizza quando torni online
+• Condividi una foto, un file o un testo da qualsiasi app per creare un compito
+• Temi Oceano, Chiaro e Scuro, oppure quello del sistema
+• Sui tablet, il compito si apre accanto alla lista
+• In 12 lingue
+
+I tuoi compiti si sincronizzano con astrid.cc e con l'app Astrid per iPhone, così puoi riprendere ovunque ti trovi.
+
+Nessuna pubblicità, e non vendiamo mai le tue informazioni personali. Informativa sulla privacy: https://astrid.cc/privacy

@@ -1,0 +1,1 @@
+Android용 Astrid 첫 버전: 목록, 작업, 미리 알림, 채팅이 astrid.cc 및 iPhone 앱과 동기화됩니다.
