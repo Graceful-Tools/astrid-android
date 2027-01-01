@@ -31,6 +31,45 @@ class PlayListingTest {
     }
 
     @Test
+    fun `AATD-19 every language the app speaks has a listing that fits Play's limits`() {
+        // Play's own locale for each `res/values-<language>` the app ships.
+        val locales = mapOf(
+            "de" to "de-DE", "es" to "es-ES", "fr" to "fr-FR", "it" to "it-IT", "ja" to "ja-JP", "ko" to "ko-KR",
+            "nl" to "nl-NL", "pt" to "pt-BR", "ru" to "ru-RU", "b+zh+Hans" to "zh-CN", "b+zh+Hant" to "zh-TW",
+        )
+        val shipped = File("src/main/res").list()!!
+            .filter { it.startsWith("values-") && File("src/main/res/$it/strings.xml").exists() }
+            .map { it.removePrefix("values-") }.toSet()
+        assertEquals(shipped, locales.keys)
+        for (locale in locales.values) {
+            val limits = mapOf(
+                "listings/$locale/title.txt" to 30,
+                "listings/$locale/short-description.txt" to 80,
+                "listings/$locale/full-description.txt" to 4000,
+                "release-notes/$locale/default.txt" to 500,
+            )
+            for ((path, limit) in limits) {
+                val body = text(path)
+                assertTrue("$path is empty", body.isNotBlank())
+                assertTrue("$path is ${body.length} characters; Play allows $limit", body.length <= limit)
+            }
+        }
+    }
+
+    @Test
+    fun `AATD-19 no listing claims there is no tracking, and each links the privacy policy`() {
+        // The privacy policy says usage data is collected, so the listing may not say otherwise.
+        val listings = File(play, "listings").listFiles()!!.map { File(it, "full-description.txt") }
+        for (file in listings) {
+            assertTrue("$file", "https://astrid.cc/privacy" in file.readText())
+            assertTrue("$file", "no tracking" !in file.readText())
+        }
+        // Each translation keeps every point of the English one.
+        val points = listings.associate { it.parentFile!!.name to it.readLines().count { line -> line.startsWith("•") } }
+        assertEquals(setOf(points.getValue("en-US")), points.values.toSet())
+    }
+
+    @Test
     fun `AATD-19 every permission the manifest asks for is declared`() {
         val asked = Regex("""uses-permission\s+android:name="([^"]+)"""")
             .findAll(File("src/main/AndroidManifest.xml").readText())

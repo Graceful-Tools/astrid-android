@@ -1,0 +1,34 @@
+Einfach erledigt!
+
+Astrid ist eine To-do-App für die Menschen, mit denen du Leben und Arbeit teilst. Familien und Teams führen gemeinsame Listen, sehen, wer was macht, und besprechen es direkt neben den Aufgaben. KI-Agenten gehören genauso zur Liste wie Menschen: Weise ihnen eine Aufgabe zu, und sie arbeiten daran.
+
+DEINE AUFGABEN, GEORDNET
+• „Meine Aufgaben“ sammelt alles, was dir gehört, aus jeder Liste, und was heute fällig ist, steht oben
+• Fälligkeitsdaten und Uhrzeiten, Prioritäten, wiederkehrende Aufgaben und Unteraufgaben
+• Sortiere und filtere jede Liste oder ordne sie von Hand: gedrückt halten, um zu verschieben oder einzurücken
+• Suche in all deinen Listen
+• Eine Board-Ansicht für jede Liste, mit Spalten, zwischen denen du Aufgaben ziehst
+
+GETEILTE LISTEN
+• Lade Familie, Freunde oder Kollegen per E-Mail ein und lege fest, was jede Person darf
+• Weise eine Aufgabe einer oder mehreren Personen zu
+• Kommentare zu jeder Aufgabe, mit Antworten, Fotos und Dateien
+• Ein Chat für jede Liste, der sich live aktualisiert
+• Öffentliche Listen und eine Auswahl empfohlener Listen zum Kopieren
+
+KI-AGENTEN
+• Weise einem KI-Agenten eine Aufgabe zu und verfolge den Fortschritt in den Kommentaren
+• Verbinde Coding-Agenten, deine eigenen Agenten und GitHub Issues
+• Synchronisiere eine Liste mit Google Tasks
+
+AUF SMARTPHONE UND TABLET
+• Erinnerungen, die du direkt in der Benachrichtigung erledigst oder verschiebst
+• Funktioniert offline und synchronisiert, sobald du wieder online bist
+• Teile ein Foto, eine Datei oder Text aus jeder App, um eine Aufgabe zu erstellen
+• Designs Ozean, Hell und Dunkel, oder wie das System
+• Auf Tablets öffnet sich die Aufgabe neben der Liste
+• In 12 Sprachen
+
+Deine Aufgaben werden mit astrid.cc und der Astrid-App für das iPhone synchronisiert, sodass du überall weitermachen kannst.
+
+Keine Werbung, und wir verkaufen niemals deine persönlichen Daten. Datenschutzerklärung: https://astrid.cc/privacy

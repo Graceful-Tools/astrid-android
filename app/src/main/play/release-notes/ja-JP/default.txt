@@ -1,0 +1,1 @@
+Android版Astridの最初のバージョンです。リスト、タスク、リマインダー、チャットがastrid.ccとiPhone版アプリに同期されます。

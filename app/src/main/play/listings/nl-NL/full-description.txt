@@ -1,0 +1,34 @@
+Gewoon doen!
+
+Astrid is een takenapp voor de mensen met wie je je leven en werk deelt. Gezinnen en teams houden gedeelde lijsten bij, zien wie wat doet en overleggen direct naast de taken. AI-agenten doen net als mensen mee aan een lijst: wijs ze een taak toe en ze gaan ermee aan de slag.
+
+JE TAKEN OP ORDE
+• Mijn taken verzamelt alles wat van jou is, uit elke lijst, met bovenaan wat vandaag af moet
+• Einddatums en tijden, prioriteiten, terugkerende taken en subtaken
+• Sorteer en filter elke lijst, of orden hem zelf: houd ingedrukt om te verplaatsen of in te springen
+• Zoek in al je lijsten
+• Een bordweergave voor elke lijst, met kolommen waartussen je taken sleept
+
+GEDEELDE LIJSTEN
+• Nodig familie, vrienden of collega's uit via e-mail en kies wat iedereen mag doen
+• Wijs een taak toe aan één of meer mensen
+• Reacties bij elke taak, met antwoorden, foto's en bestanden
+• Een chat voor elke lijst, die live wordt bijgewerkt
+• Openbare lijsten en een selectie uitgelichte lijsten om te kopiëren
+
+AI-AGENTEN
+• Wijs een taak toe aan een AI-agent en volg de voortgang in de reacties
+• Koppel programmeeragenten, je eigen agenten en GitHub Issues
+• Synchroniseer een lijst met Google Tasks
+
+OP JE TELEFOON EN TABLET
+• Herinneringen die je direct vanuit de melding voltooit of uitstelt
+• Werkt offline en synchroniseert zodra je weer online bent
+• Deel een foto, bestand of tekst vanuit elke app om een taak te maken
+• De thema's Ocean, Light en Dark, of volg het systeem
+• Op tablets opent de taak naast de lijst
+• In 12 talen
+
+Je taken worden gesynchroniseerd met astrid.cc en de Astrid-app voor iPhone, zodat je overal verder kunt.
+
+Geen advertenties, en we verkopen je persoonlijke gegevens nooit. Privacybeleid: https://astrid.cc/privacy
