@@ -34,4 +34,6 @@
 # 2026-12-31, raised 12.10 -> 12.42 MB (ADEV-1586): the pin moved 510c2d3 -> 4087867b, for the people in a
 # project: the roster rule and its commands (ADEV-1579), and their live events and kept flag (ADEV-1637).
 # Measured 12,409,544 bytes by CI (a Windows build of the same pin is 26 KB smaller).
-arm64-v8a=12420000
+# 2026-12-31, raised 12.42 -> 12.45 MB (ADEV-1644): the pin moved 4087867b -> f9da691, for keeping a private
+# list's own board columns and fetching them when it is opened (ADEV-1630). Measured 12,436,480 bytes.
+arm64-v8a=12450000

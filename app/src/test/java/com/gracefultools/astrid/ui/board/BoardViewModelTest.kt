@@ -69,6 +69,20 @@ class BoardViewModelTest {
     }
 
     @Test
+    fun `ADEV-1644 a private list's own columns show when the core has fetched them`() = runTest {
+        // Somebody on one list only does not hold its project: the core fetches the columns after
+        // the first `board`, then says `synced` naming the list (astrid-core ADEV-1630).
+        val core = FakeCore().apply { answer("board", board) }
+        val vm = BoardViewModel(core, UnconfinedTestDispatcher())
+        vm.open("l1")
+        core.answer("board", """{"projectId":"p1","listId":"l1","columns":[
+            {"id":"todo","name":"To do","kind":"status","total":0,"cards":[]},
+            {"id":"legal","name":"Legal review","kind":"status","total":0,"cards":[]}]}""")
+        core.emit("synced", """{"change":"synced","taskIds":[],"listIds":["l1"]}""")
+        assertEquals(listOf("To do", "Legal review"), vm.state.value.board!!.columns.map { it.name })
+    }
+
+    @Test
     fun `AATD-12 Move to sends moveTaskToColumn for this board's list`() = runTest {
         val core = FakeCore().apply { answer("board", board) }
         val vm = BoardViewModel(core, UnconfinedTestDispatcher())
